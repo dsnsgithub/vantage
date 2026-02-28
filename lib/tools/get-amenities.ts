@@ -10,6 +10,10 @@ interface OverpassElement {
   lon: number;
   tags?: {
     name?: string;
+    amenity?: string;
+    leisure?: string;
+    highway?: string;
+    shop?: string;
   };
 }
 
@@ -64,6 +68,26 @@ function getOverpassFilter(type: string): string {
   return overpassTagMap[type] ?? `[amenity=${type}]`;
 }
 
+function inferAmenityType(element: OverpassElement, requestedTypes: string[]): string {
+  const tagValues = [
+    element.tags?.amenity,
+    element.tags?.leisure,
+    element.tags?.highway,
+    element.tags?.shop,
+  ].filter((value): value is string => Boolean(value));
+
+  const directMatch = requestedTypes.find((type) => tagValues.includes(type));
+  if (directMatch) {
+    return directMatch;
+  }
+
+  if (element.tags?.shop === "bicycle" && requestedTypes.includes("bicycle_shop")) {
+    return "bicycle_shop";
+  }
+
+  return requestedTypes[0] ?? "amenity";
+}
+
 export async function getAmenities(
   lat: number,
   lng: number,
@@ -110,7 +134,7 @@ out body;`;
 
     return (data.elements ?? [])
       .map((element) => ({
-        type: normalizedTypes[0],
+        type: inferAmenityType(element, normalizedTypes),
         name: element.tags?.name ?? "Unnamed",
         lat: element.lat,
         lng: element.lon,
