@@ -49,8 +49,8 @@ flowchart TD
 
 ### Step 1: Chat Landing Page
 
-- Full-screen landing with centered chat input on a dark, sleek background
-- Prompt suggestions as clickable chips with subtle hover glow: "Quiet family home near good schools in Irvine under $800k", "Walkable studio near transit, I bike everywhere", "Low-risk investment property with strong rental potential"
+- Full-screen landing with centered chat input on a cream, parchment-inspired background that feels calm and editorial
+- Prompt suggestions as clickable chips with subtle warm hover emphasis: "Quiet family home near good schools in Irvine under $800k", "Walkable studio near transit, I bike everywhere", "Low-risk investment property with strong rental potential"
 - Smooth animated transition to split view (chat left, map right) on first submission
 - The transition itself should feel polished -- the chat input slides to the sidebar while the map fades in
 
@@ -73,11 +73,11 @@ Status stream during processing: "Searching properties..." -> "Analyzing 5 stree
 
 The initial map view should communicate key information **without requiring any clicks**:
 
-- Mapbox dark-style map centered on the target area
-- Property markers with **ambient glow effect**: green glow = great match, amber glow = decent, red glow = poor. Glow intensity correlates with score strength. The #1 pick pulses gently.
+- Mapbox streets-style map centered on the target area, tuned to feel like a modern field guide rather than a dashboard
+- Property markers with **soft halo emphasis**: sage = great match, ochre = decent, terracotta = poor. Halo intensity correlates with score strength. The #1 pick pulses gently.
 - **User priority indicators on the map by default**: If the user asked about schools, the top 2-3 nearest schools per top property are shown as small labeled pins with faint connecting path lines. If they asked about transit, bus/train stops appear. The agent's structured response includes which amenity types to display by default based on user priorities.
 - Left sidebar: scrollable result cards with address, price, mini score bar (colored segments per dimension), 1-sentence AI summary
-- **Preference glow chips** at the top of the sidebar: the user's extracted priorities (e.g., "Low Crime", "Good Schools", "Under $800k") shown as glowing tag chips. Highly-scored preferences glow green; poorly-scored ones glow amber/red. Hovering a chip highlights which properties score best on that dimension.
+- **Preference chips** at the top of the sidebar: the user's extracted priorities (e.g., "Low Crime", "Good Schools", "Under $800k") shown as softly lit tag chips. Highly-scored preferences lean sage; tradeoffs lean ochre/terracotta. Hovering a chip highlights which properties score best on that dimension.
 - Chat input persists at the bottom of the sidebar for follow-up queries
 
 ### Step 4: Property Detail Panel (Drill-Down)
@@ -237,19 +237,19 @@ The design should feel like a premium product, not a hackathon prototype.
 
 ### Visual Language
 
-- **Dark base theme** with light text. Think: dark map + frosted glass panels.
-- **Glassmorphism / frosted-glass** for sidebar and detail panels (backdrop-blur, subtle border, low opacity background).
-- **Ambient glow** as the primary visual signal for scoring. No harsh solid colors -- soft, radiant glows that communicate quality at a glance.
-- **Minimal chrome**. No visible borders, no heavy drop shadows. Let the map and the glow do the work.
+- **Cream parchment base theme** with ink-toned text. Think: refined field guide + traditional map table, not a dark dashboard.
+- **Warm translucent panels** for sidebar and detail panels (soft blur, subtle border, paper-like surface).
+- **Soft halo emphasis** as the primary visual signal for scoring. No neon colors -- use muted sage, ochre, and terracotta accents that feel calm and legible.
+- **Minimal chrome**. Prefer soft borders and layered paper shadows over hard UI framing.
 
 ### At-a-Glance Map View (No Click Required)
 
 When results first load, the user should understand the top recommendations and their key tradeoffs WITHOUT clicking anything:
 
-- Property markers emit **colored glow halos** (green = great, amber = decent, red = poor). The glow is CSS/Mapbox-powered, not just a colored dot.
+- Property markers emit **soft score halos** (sage = great, ochre = decent, terracotta = poor). The halo is CSS/Mapbox-powered, not just a colored dot.
 - The #1 pick marker has a gentle **pulse animation**.
 - **Top priority amenities are drawn on the map by default.** If the user asked about schools, the nearest schools to the top 3 properties appear as small labeled pins with faint path lines connecting them to the properties. This is NOT a click-to-reveal feature -- it's the first thing the user sees.
-- **Preference glow chips** in the sidebar header: the user's extracted priorities ("Low Crime", "Good Schools", "Under $800k") rendered as tag chips with ambient glow. Green glow = this preference is well-satisfied across results. Amber/red = tradeoff exists. Hovering a chip highlights which properties score best/worst on that dimension.
+- **Preference chips** in the sidebar header: the user's extracted priorities ("Low Crime", "Good Schools", "Under $800k") rendered as softly highlighted tags. Sage = this preference is well-satisfied across results. Ochre/terracotta = tradeoff exists. Hovering a chip highlights which properties score best/worst on that dimension.
 
 ### Transitions
 
@@ -277,7 +277,7 @@ The track calls out specific categories. Here's how Vantage v3 hits each one:
 | **Clearer valuation and climate risk insights** | Real FEMA flood data + valuation analysis with comparable sales reasoning. The AI explains WHY a property is priced the way it is and whether climate risk should concern the buyer. |
 | **AI's transformative potential** | Computer vision on actual Street View imagery. The AI literally "looks" at the street and tells you what it sees. Combined with real crime data for composite safety scoring. |
 | **Practical technical execution** | 6-tool agentic architecture on Gemini 3.1 Pro, real external data sources (FEMA, OSM, Street View, crime stats), streaming responses with live status. |
-| **Thoughtful UX** | At-a-glance ambient glow scoring. Priority amenities visible on the map immediately. Multi-turn refinement. No black-box -- every score is visually provable. |
+| **Thoughtful UX** | At-a-glance soft-halo scoring. Priority amenities visible on the map immediately. Multi-turn refinement. No black-box -- every score is visually provable. |
 
 ---
 
@@ -300,8 +300,8 @@ See `AGENTS.md` for detailed file ownership and phase-by-phase task assignments.
 
 ### Person B (Map + Visualization)
 
-- Mapbox GL JS dark theme map integration
-- Property markers with ambient glow halos, pulse animation on #1
+- Mapbox GL JS traditional-map integration
+- Property markers with soft score halos, pulse animation on #1
 - At-a-glance amenity overlay (default-visible paths/pins for user priorities)
 - Detail panel: radar chart (Recharts), reasoning display, Street View photo
 - Drill-down overlays: amenity markers + Mapbox Directions walking paths
@@ -314,8 +314,8 @@ See `AGENTS.md` for detailed file ownership and phase-by-phase task assignments.
 - Smooth chat -> split-view transition (Framer Motion)
 - Chat sidebar with message list, input, streaming status bar
 - Sidebar result cards with mini score bars, AI summary
-- Preference glow chips in sidebar header with hover highlighting
-- Glassmorphism panel styling, loading skeletons
+- Preference chips in sidebar header with hover highlighting
+- Warm translucent panel styling, loading skeletons
 - Responsive layout, all transitions and polish
 
 ---
@@ -326,7 +326,7 @@ Each phase ends with a merge checkpoint where all 3 branches merge to main and t
 
 | Phase | Hours | Deliverables |
 |---|---|---|
-| **Phase 1: Foundation** | 0-4 | Deps installed, shared types defined, mock datasets created, dark theme CSS, folder scaffold, empty component shells. Everyone can work independently after this. |
+| **Phase 1: Foundation** | 0-4 | Deps installed, shared types defined, mock datasets created, cream map-inspired theme CSS, folder scaffold, empty component shells. Everyone can work independently after this. |
 | **Phase 2: Core Pipeline** | 4-10 | End-to-end flow: chat input -> Gemini agent -> tool execution -> streamed results -> map pins. Hardest integration point. |
 | **Phase 3: Rich Visualization** | 10-16 | Detail panel with radar chart, glow markers, chat-to-split-view transition, preference chips, result cards. Premium look and feel. |
 | **Phase 4: Overlays & Polish** | 16-22 | Flood/crime/amenity overlays, multi-turn conversation, loading skeletons, responsive layout, transition polish. Feature-complete. |

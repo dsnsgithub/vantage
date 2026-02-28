@@ -4,7 +4,7 @@ Read this file in full before starting any task. See `PRD.md` for the complete p
 
 ## Project Overview
 
-Vantage is a conversational AI homebuyer assistant for the IrvineHacks "Best Use of AI in Real Estate" track. Users describe their ideal living situation in natural language; a Gemini 3.1 Pro agentic backend autonomously gathers data from 5+ real-world sources (Street View vision, FEMA flood, OSM amenities, crime stats, valuation comps), scores properties, and returns ranked results on an ambient-glow Mapbox map with at-a-glance overlays.
+Vantage is a conversational AI homebuyer assistant for the IrvineHacks "Best Use of AI in Real Estate" track. Users describe their ideal living situation in natural language; a Gemini 3.1 Pro agentic backend autonomously gathers data from 5+ real-world sources (Street View vision, FEMA flood, OSM amenities, crime stats, valuation comps), scores properties, and returns ranked results on a warm, map-inspired Mapbox canvas with at-a-glance overlays.
 
 ## Tech Stack
 
@@ -276,8 +276,8 @@ Person A produces this stream. Person C consumes it. Person B reads `AgentRespon
 ### Styling
 - Tailwind CSS for all styling. No CSS modules, no styled-components, no inline style objects.
 - Use `globals.css` for shared CSS variables and base utilities only.
-- Dark theme is the only theme. No light mode toggle.
-- Glassmorphism pattern: `bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl`.
+- Cream / parchment theme is the only theme. No dark mode toggle.
+- Warm translucent panel pattern: `bg-[rgba(255,248,235,0.78)] backdrop-blur-xl border border-[rgba(120,102,76,0.16)] rounded-2xl`.
 
 ### Files & Imports
 - Use the `@/` path alias for all imports (`@/lib/types`, `@/app/components/map/MapView`).
@@ -293,6 +293,7 @@ Person A produces this stream. Person C consumes it. Person B reads `AgentRespon
 - Branch naming: `phase-N/person-{a,b,c}` (e.g., `phase-2/person-a`).
 - Conventional commits: `feat(scope): description`, `fix(scope): description`.
 - Scopes: `tools`, `agent`, `chat`, `map`, `detail`, `data`, `types`, `config`.
+- Commit frequently in small, reversible checkpoints. Prefer one logical change per commit.
 - Do not modify files outside your ownership zone on your branch.
 
 ## Merge Order Per Phase
@@ -306,8 +307,8 @@ Person A produces this stream. Person C consumes it. Person B reads `AgentRespon
 
 | Phase | Goal | Person A | Person B | Person C |
 |-------|------|----------|----------|----------|
-| 1 — Foundation | Shared contracts, deps, datasets, skeleton | Install deps, `lib/types.ts`, `lib/constants.ts`, folder scaffold | Mock datasets (`data/*.json`) | Dark theme CSS, `layout.tsx`, empty component shells |
-| 2 — Core Pipeline | End-to-end chat → agent → map pins | `/api/chat` route, all 6 tools, `lib/agent.ts`, streaming | Mapbox dark map, basic markers, click handler | Chat landing page, sidebar, status bar, SSE client |
+| 1 — Foundation | Shared contracts, deps, datasets, skeleton | Install deps, `lib/types.ts`, `lib/constants.ts`, folder scaffold | Mock datasets (`data/*.json`) | Cream map-inspired theme CSS, `layout.tsx`, empty component shells |
+| 2 — Core Pipeline | End-to-end chat → agent → map pins | `/api/chat` route, all 6 tools, `lib/agent.ts`, streaming | Mapbox traditional-style map, basic markers, click handler | Chat landing page, sidebar, status bar, SSE client |
 | 3 — Rich Viz | Premium look, detail panel, glow effects | Refine streaming format, error handling, caching | Detail panel, radar chart, glow markers, pulse | Chat→split-view transition, result cards, preference chips |
 | 4 — Overlays & Polish | Feature-complete | Multi-turn conversation handling | Flood/crime/amenity overlays, walking paths | Loading skeletons, responsive, transition polish |
 | 5 — Demo Prep | Stable demo | All together: integration test, edge cases, rehearse | | |
