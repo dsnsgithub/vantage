@@ -1,5 +1,9 @@
-import { google } from "@ai-sdk/google";
+import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { streamText, tool, stepCountIs } from "ai";
+
+const openrouter = createOpenRouter({
+  apiKey: process.env.OPENROUTER_API_KEY,
+});
 import { z } from "zod";
 import { searchProperties } from "@/lib/tools/search-properties";
 import { analyzeStreetscape } from "@/lib/tools/analyze-streetscape";
@@ -70,7 +74,7 @@ export function createAgentStream(
   messages: { role: "user" | "assistant"; content: string }[]
 ) {
   return streamText({
-    model: google("gemini-2.5-flash"),
+    model: openrouter("stepfun/step-3.5-flash"),
     system: SYSTEM_PROMPT,
     messages,
     tools: {

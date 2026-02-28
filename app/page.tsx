@@ -8,12 +8,10 @@ import type {
   AgentResponse,
   StreamingStatus,
   ScoredProperty,
-  AmenityResult,
 } from "@/lib/types";
 import { ChatInput } from "@/app/components/chat/ChatInput";
 import { PromptChips } from "@/app/components/chat/PromptChips";
 import { ChatSidebar } from "@/app/components/chat/ChatSidebar";
-import { MapView } from "@/app/components/map/MapView";
 import { DetailPanel } from "@/app/components/detail/DetailPanel";
 import { CityScene } from "@/app/components/ui/CityScene";
 
@@ -296,15 +294,6 @@ export default function Home() {
       (p) => p.property.id === selectedPropertyId
     ) ?? null;
 
-  const defaultAmenities: AmenityResult[] =
-    agentResponse?.ranked_properties
-      .slice(0, 3)
-      .flatMap((p) =>
-        p.nearby_amenities.filter((a) =>
-          agentResponse.default_amenity_overlays.includes(a.type)
-        )
-      ) ?? [];
-
   const showDroneLoading = isLoading && !agentResponse;
 
   return (
@@ -388,49 +377,39 @@ export default function Home() {
             </div>
 
             <div className="flex-1 relative h-full">
-              {showDroneLoading ? (
-                <motion.div
-                  key="drone-loading"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.6 }}
-                  className="absolute inset-0 z-30"
-                >
-                  <CityScene
-                    startLng={-117.790}
-                    startLat={33.700}
-                    bearing={-20}
-                    pitch={72}
-                    zoom={15.5}
-                    lightPreset="dusk"
-                    panSpeed={0.00000015}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-primary)]/50 to-transparent pointer-events-none" />
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <CityScene
+                startLng={-117.790}
+                startLat={33.700}
+                bearing={-20}
+                pitch={72}
+                zoom={15.5}
+                lightPreset="dusk"
+                panSpeed={0.00000015}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-primary)]/40 to-transparent pointer-events-none z-10" />
+
+              <AnimatePresence>
+                {showDroneLoading && (
+                  <motion.div
+                    key="loading-steps"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.4 }}
+                    className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none"
+                  >
                     <LoadingSteps
                       currentStatus={streamingStatus}
                       completedStatuses={completedStatuses}
                     />
-                  </div>
-                </motion.div>
-              ) : (
-                <>
-                  <MapView
-                    properties={agentResponse?.ranked_properties ?? []}
-                    selectedPropertyId={selectedPropertyId}
-                    onSelectProperty={setSelectedPropertyId}
-                    defaultAmenityOverlays={defaultAmenities}
-                    amenityTypes={
-                      agentResponse?.default_amenity_overlays ?? []
-                    }
-                  />
-                  <DetailPanel
-                    property={selectedProperty}
-                    onClose={() => setSelectedPropertyId(null)}
-                  />
-                </>
-              )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <DetailPanel
+                property={selectedProperty}
+                onClose={() => setSelectedPropertyId(null)}
+              />
             </div>
           </motion.div>
         )}

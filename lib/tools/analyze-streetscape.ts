@@ -1,9 +1,13 @@
 import type { StreetscapeResult } from "@/lib/types";
 import { STREET_VIEW_BASE_URL } from "@/lib/constants";
-import { google } from "@ai-sdk/google";
+import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { generateObject } from "ai";
 import { z } from "zod";
 import { getCached, setCache, cacheKey } from "@/lib/cache";
+
+const openrouter = createOpenRouter({
+  apiKey: process.env.OPENROUTER_API_KEY,
+});
 
 function getStreetViewUrl(lat: number, lng: number): string {
   const key = process.env.GOOGLE_STREET_VIEW_API_KEY;
@@ -30,7 +34,7 @@ export async function analyzeStreetscape(
     }
 
     const result = await generateObject({
-      model: google("gemini-2.5-flash"),
+      model: openrouter("stepfun/step-3.5-flash"),
       messages: [
         {
           role: "user",
