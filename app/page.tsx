@@ -15,6 +15,7 @@ import { PromptChips } from "@/app/components/chat/PromptChips";
 import { ChatSidebar } from "@/app/components/chat/ChatSidebar";
 import { MapView } from "@/app/components/map/MapView";
 import { DetailPanel } from "@/app/components/detail/DetailPanel";
+import { GlobeAnimation } from "@/app/components/ui/GlobeAnimation";
 
 type AppView = "landing" | "split";
 
@@ -207,44 +208,55 @@ export default function Home() {
             initial={{ opacity: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.4 }}
-            className="flex flex-col items-center justify-center h-full px-4 gap-8"
+            className="relative h-full"
           >
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="text-center space-y-3"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 1.2, ease: "easeOut" }}
+              className="absolute inset-0"
             >
-              <h1 className="text-5xl font-bold tracking-tight bg-gradient-to-r from-white via-purple-200 to-purple-400 bg-clip-text text-transparent">
-                Vantage
-              </h1>
-              <p className="text-[var(--text-secondary)] text-lg max-w-md">
-                Describe your ideal home. Our AI will analyze neighborhoods,
-                safety, schools, and more.
-              </p>
+              <GlobeAnimation />
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="w-full max-w-2xl"
-            >
-              <ChatInput
-                onSubmit={sendMessage}
-                disabled={isLoading}
-                isLanding
-                placeholder="Describe your ideal home in Irvine..."
-              />
-            </motion.div>
+            <div className="relative z-10 flex flex-col items-center justify-end h-full pb-[12vh] px-4 gap-6">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="text-center space-y-3"
+              >
+                <h1 className="text-5xl font-bold tracking-tight bg-gradient-to-r from-white via-purple-200 to-purple-400 bg-clip-text text-transparent drop-shadow-lg">
+                  Vantage
+                </h1>
+                <p className="text-[var(--text-secondary)] text-lg max-w-md">
+                  Describe your ideal home. Our AI will analyze neighborhoods,
+                  safety, schools, and more.
+                </p>
+              </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-            >
-              <PromptChips onSelect={sendMessage} />
-            </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.6 }}
+                className="w-full max-w-2xl"
+              >
+                <ChatInput
+                  onSubmit={sendMessage}
+                  disabled={isLoading}
+                  isLanding
+                  placeholder="Describe your ideal home in Irvine..."
+                />
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.8 }}
+              >
+                <PromptChips onSelect={sendMessage} />
+              </motion.div>
+            </div>
           </motion.div>
         ) : (
           <motion.div
