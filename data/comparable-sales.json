@@ -1,0 +1,1002 @@
+[
+  {
+    "address": "129 Barranca Pkwy, Irvine, CA 92612",
+    "lat": 33.677613,
+    "lng": -117.799897,
+    "sold_price": 915488,
+    "sold_date": "2025-06-11",
+    "sqft": 2477,
+    "beds": 3,
+    "baths": 3
+  },
+  {
+    "address": "171 Yale Ave, Irvine, CA 92613",
+    "lat": 33.676281,
+    "lng": -117.794702,
+    "sold_price": 696042,
+    "sold_date": "2025-07-04",
+    "sqft": 1676,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "213 Jeffrey Rd, Irvine, CA 92614",
+    "lat": 33.67308,
+    "lng": -117.799471,
+    "sold_price": 830761,
+    "sold_date": "2025-04-21",
+    "sqft": 2057,
+    "beds": 3,
+    "baths": 2
+  },
+  {
+    "address": "255 Alton Pkwy, Irvine, CA 92615",
+    "lat": 33.674121,
+    "lng": -117.799403,
+    "sold_price": 1195358,
+    "sold_date": "2025-09-14",
+    "sqft": 3399,
+    "beds": 4,
+    "baths": 3
+  },
+  {
+    "address": "297 West Yale Loop, Irvine, CA 92616",
+    "lat": 33.6757,
+    "lng": -117.798529,
+    "sold_price": 616719,
+    "sold_date": "2025-10-25",
+    "sqft": 1153,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "339 Blue Lake N, Irvine, CA 92617",
+    "lat": 33.672688,
+    "lng": -117.800563,
+    "sold_price": 1151313,
+    "sold_date": "2025-10-13",
+    "sqft": 3563,
+    "beds": 5,
+    "baths": 4
+  },
+  {
+    "address": "381 Barranca Pkwy, Irvine, CA 92618",
+    "lat": 33.675437,
+    "lng": -117.799235,
+    "sold_price": 1460406,
+    "sold_date": "2025-11-02",
+    "sqft": 2519,
+    "beds": 3,
+    "baths": 3
+  },
+  {
+    "address": "423 Yale Ave, Irvine, CA 92619",
+    "lat": 33.675681,
+    "lng": -117.797137,
+    "sold_price": 1064804,
+    "sold_date": "2025-05-02",
+    "sqft": 2585,
+    "beds": 3,
+    "baths": 2
+  },
+  {
+    "address": "465 Jeffrey Rd, Irvine, CA 92620",
+    "lat": 33.680456,
+    "lng": -117.796073,
+    "sold_price": 818729,
+    "sold_date": "2025-07-24",
+    "sqft": 1856,
+    "beds": 2,
+    "baths": 3
+  },
+  {
+    "address": "507 Alton Pkwy, Irvine, CA 92621",
+    "lat": 33.678018,
+    "lng": -117.796908,
+    "sold_price": 862731,
+    "sold_date": "2025-12-19",
+    "sqft": 2692,
+    "beds": 4,
+    "baths": 3
+  },
+  {
+    "address": "419 University Dr, Irvine, CA 92613",
+    "lat": 33.643501,
+    "lng": -117.80461,
+    "sold_price": 970155,
+    "sold_date": "2026-02-10",
+    "sqft": 1270,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "461 Ridgeline Dr, Irvine, CA 92614",
+    "lat": 33.636599,
+    "lng": -117.800482,
+    "sold_price": 1305181,
+    "sold_date": "2025-12-28",
+    "sqft": 3323,
+    "beds": 5,
+    "baths": 4
+  },
+  {
+    "address": "503 Shady Canyon Dr, Irvine, CA 92615",
+    "lat": 33.641442,
+    "lng": -117.799868,
+    "sold_price": 785779,
+    "sold_date": "2025-05-11",
+    "sqft": 1262,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "545 Sunnyhill Dr, Irvine, CA 92616",
+    "lat": 33.642911,
+    "lng": -117.808051,
+    "sold_price": 1276216,
+    "sold_date": "2025-04-08",
+    "sqft": 3067,
+    "beds": 5,
+    "baths": 4
+  },
+  {
+    "address": "587 Canyoncrest, Irvine, CA 92617",
+    "lat": 33.644154,
+    "lng": -117.80191,
+    "sold_price": 563242,
+    "sold_date": "2025-09-19",
+    "sqft": 904,
+    "beds": 1,
+    "baths": 1
+  },
+  {
+    "address": "629 Turtle Rock Dr, Irvine, CA 92618",
+    "lat": 33.6412,
+    "lng": -117.806081,
+    "sold_price": 1539331,
+    "sold_date": "2025-08-30",
+    "sqft": 3377,
+    "beds": 4,
+    "baths": 4
+  },
+  {
+    "address": "671 University Dr, Irvine, CA 92619",
+    "lat": 33.640061,
+    "lng": -117.807618,
+    "sold_price": 663616,
+    "sold_date": "2025-11-07",
+    "sqft": 1049,
+    "beds": 1,
+    "baths": 1
+  },
+  {
+    "address": "713 Ridgeline Dr, Irvine, CA 92620",
+    "lat": 33.639824,
+    "lng": -117.803646,
+    "sold_price": 770060,
+    "sold_date": "2026-01-03",
+    "sqft": 1700,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "755 Shady Canyon Dr, Irvine, CA 92621",
+    "lat": 33.641246,
+    "lng": -117.801517,
+    "sold_price": 1661581,
+    "sold_date": "2025-10-21",
+    "sqft": 3732,
+    "beds": 5,
+    "baths": 4
+  },
+  {
+    "address": "797 Sunnyhill Dr, Irvine, CA 92622",
+    "lat": 33.638328,
+    "lng": -117.799962,
+    "sold_price": 673061,
+    "sold_date": "2025-10-21",
+    "sqft": 1294,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "709 Michelson Dr, Irvine, CA 92614",
+    "lat": 33.658829,
+    "lng": -117.786431,
+    "sold_price": 1069649,
+    "sold_date": "2025-09-02",
+    "sqft": 3375,
+    "beds": 4,
+    "baths": 3
+  },
+  {
+    "address": "751 Raintree Ln, Irvine, CA 92615",
+    "lat": 33.65267,
+    "lng": -117.786425,
+    "sold_price": 648808,
+    "sold_date": "2025-05-07",
+    "sqft": 1189,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "793 Whispering Oak, Irvine, CA 92616",
+    "lat": 33.658694,
+    "lng": -117.788437,
+    "sold_price": 1250973,
+    "sold_date": "2025-05-26",
+    "sqft": 3189,
+    "beds": 3,
+    "baths": 2
+  },
+  {
+    "address": "835 Park Vista, Irvine, CA 92617",
+    "lat": 33.65851,
+    "lng": -117.787178,
+    "sold_price": 521818,
+    "sold_date": "2025-08-29",
+    "sqft": 969,
+    "beds": 1,
+    "baths": 1
+  },
+  {
+    "address": "877 Culver Dr, Irvine, CA 92618",
+    "lat": 33.658005,
+    "lng": -117.786827,
+    "sold_price": 548827,
+    "sold_date": "2026-01-30",
+    "sqft": 1209,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "919 University Dr, Irvine, CA 92619",
+    "lat": 33.653232,
+    "lng": -117.791372,
+    "sold_price": 954321,
+    "sold_date": "2025-10-16",
+    "sqft": 2452,
+    "beds": 3,
+    "baths": 3
+  },
+  {
+    "address": "961 Michelson Dr, Irvine, CA 92620",
+    "lat": 33.655802,
+    "lng": -117.785453,
+    "sold_price": 591443,
+    "sold_date": "2025-11-20",
+    "sqft": 1184,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "133 Raintree Ln, Irvine, CA 92621",
+    "lat": 33.658788,
+    "lng": -117.791199,
+    "sold_price": 993963,
+    "sold_date": "2025-09-03",
+    "sqft": 2617,
+    "beds": 3,
+    "baths": 3
+  },
+  {
+    "address": "175 Whispering Oak, Irvine, CA 92622",
+    "lat": 33.653631,
+    "lng": -117.792074,
+    "sold_price": 788376,
+    "sold_date": "2025-06-16",
+    "sqft": 1895,
+    "beds": 3,
+    "baths": 2
+  },
+  {
+    "address": "217 Park Vista, Irvine, CA 92623",
+    "lat": 33.655559,
+    "lng": -117.789727,
+    "sold_price": 583379,
+    "sold_date": "2025-08-05",
+    "sqft": 1255,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "129 Yale Ave, Irvine, CA 92615",
+    "lat": 33.725082,
+    "lng": -117.775355,
+    "sold_price": 595999,
+    "sold_date": "2025-09-02",
+    "sqft": 1279,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "171 Culver Dr, Irvine, CA 92616",
+    "lat": 33.723021,
+    "lng": -117.773963,
+    "sold_price": 617373,
+    "sold_date": "2026-01-05",
+    "sqft": 1087,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "213 Brywood, Irvine, CA 92617",
+    "lat": 33.727538,
+    "lng": -117.7745,
+    "sold_price": 617468,
+    "sold_date": "2026-02-03",
+    "sqft": 1042,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "255 Trabuco Rd, Irvine, CA 92618",
+    "lat": 33.722552,
+    "lng": -117.772789,
+    "sold_price": 1423738,
+    "sold_date": "2026-02-18",
+    "sqft": 3439,
+    "beds": 4,
+    "baths": 4
+  },
+  {
+    "address": "297 Jeffrey Rd, Irvine, CA 92619",
+    "lat": 33.727161,
+    "lng": -117.774117,
+    "sold_price": 1041329,
+    "sold_date": "2025-04-16",
+    "sqft": 2718,
+    "beds": 4,
+    "baths": 3
+  },
+  {
+    "address": "339 Irvine Blvd, Irvine, CA 92620",
+    "lat": 33.727746,
+    "lng": -117.774399,
+    "sold_price": 544763,
+    "sold_date": "2025-06-02",
+    "sqft": 849,
+    "beds": 1,
+    "baths": 1
+  },
+  {
+    "address": "381 Yale Ave, Irvine, CA 92621",
+    "lat": 33.729093,
+    "lng": -117.769831,
+    "sold_price": 527409,
+    "sold_date": "2025-06-16",
+    "sqft": 951,
+    "beds": 1,
+    "baths": 1
+  },
+  {
+    "address": "423 Culver Dr, Irvine, CA 92622",
+    "lat": 33.728981,
+    "lng": -117.776057,
+    "sold_price": 778000,
+    "sold_date": "2026-02-19",
+    "sqft": 1906,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "465 Brywood, Irvine, CA 92623",
+    "lat": 33.726788,
+    "lng": -117.771318,
+    "sold_price": 1149290,
+    "sold_date": "2025-04-19",
+    "sqft": 3636,
+    "beds": 5,
+    "baths": 4
+  },
+  {
+    "address": "507 Trabuco Rd, Irvine, CA 92624",
+    "lat": 33.723571,
+    "lng": -117.772611,
+    "sold_price": 1307621,
+    "sold_date": "2025-06-01",
+    "sqft": 3282,
+    "beds": 4,
+    "baths": 3
+  },
+  {
+    "address": "419 Tompkins, Irvine, CA 92616",
+    "lat": 33.704054,
+    "lng": -117.737669,
+    "sold_price": 592032,
+    "sold_date": "2025-12-26",
+    "sqft": 922,
+    "beds": 1,
+    "baths": 1
+  },
+  {
+    "address": "461 Irvine Blvd, Irvine, CA 92617",
+    "lat": 33.710185,
+    "lng": -117.736471,
+    "sold_price": 582341,
+    "sold_date": "2026-01-14",
+    "sqft": 1127,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "503 Portola Pkwy, Irvine, CA 92618",
+    "lat": 33.707801,
+    "lng": -117.729431,
+    "sold_price": 1308690,
+    "sold_date": "2025-05-01",
+    "sqft": 3555,
+    "beds": 5,
+    "baths": 4
+  },
+  {
+    "address": "545 Jeffrey Rd, Irvine, CA 92619",
+    "lat": 33.704928,
+    "lng": -117.730166,
+    "sold_price": 569141,
+    "sold_date": "2025-06-14",
+    "sqft": 1083,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "587 Sand Canyon Ave, Irvine, CA 92620",
+    "lat": 33.708471,
+    "lng": -117.733392,
+    "sold_price": 1151213,
+    "sold_date": "2025-04-28",
+    "sqft": 2565,
+    "beds": 3,
+    "baths": 2
+  },
+  {
+    "address": "629 Modjeska, Irvine, CA 92621",
+    "lat": 33.707089,
+    "lng": -117.733766,
+    "sold_price": 1043800,
+    "sold_date": "2025-11-08",
+    "sqft": 2853,
+    "beds": 4,
+    "baths": 4
+  },
+  {
+    "address": "671 Tompkins, Irvine, CA 92622",
+    "lat": 33.705089,
+    "lng": -117.735229,
+    "sold_price": 1232026,
+    "sold_date": "2025-04-03",
+    "sqft": 2948,
+    "beds": 4,
+    "baths": 3
+  },
+  {
+    "address": "713 Irvine Blvd, Irvine, CA 92623",
+    "lat": 33.705317,
+    "lng": -117.731838,
+    "sold_price": 625623,
+    "sold_date": "2025-07-29",
+    "sqft": 1330,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "755 Portola Pkwy, Irvine, CA 92624",
+    "lat": 33.709066,
+    "lng": -117.736119,
+    "sold_price": 721682,
+    "sold_date": "2026-02-16",
+    "sqft": 1231,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "797 Jeffrey Rd, Irvine, CA 92610",
+    "lat": 33.70748,
+    "lng": -117.731402,
+    "sold_price": 600067,
+    "sold_date": "2025-05-11",
+    "sqft": 1131,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "709 Seabrook, Irvine, CA 92617",
+    "lat": 33.662202,
+    "lng": -117.742954,
+    "sold_price": 1214680,
+    "sold_date": "2025-10-25",
+    "sqft": 3576,
+    "beds": 5,
+    "baths": 4
+  },
+  {
+    "address": "751 Quail Hill Pkwy, Irvine, CA 92618",
+    "lat": 33.656082,
+    "lng": -117.75075,
+    "sold_price": 869393,
+    "sold_date": "2025-11-24",
+    "sqft": 2047,
+    "beds": 3,
+    "baths": 2
+  },
+  {
+    "address": "793 Shady Canyon Dr, Irvine, CA 92619",
+    "lat": 33.660587,
+    "lng": -117.749255,
+    "sold_price": 509708,
+    "sold_date": "2025-11-14",
+    "sqft": 806,
+    "beds": 1,
+    "baths": 1
+  },
+  {
+    "address": "835 Sand Canyon Ave, Irvine, CA 92620",
+    "lat": 33.658759,
+    "lng": -117.743943,
+    "sold_price": 1247511,
+    "sold_date": "2026-01-26",
+    "sqft": 3400,
+    "beds": 4,
+    "baths": 4
+  },
+  {
+    "address": "877 Alton Pkwy, Irvine, CA 92621",
+    "lat": 33.660219,
+    "lng": -117.74962,
+    "sold_price": 545857,
+    "sold_date": "2025-10-05",
+    "sqft": 1071,
+    "beds": 1,
+    "baths": 1
+  },
+  {
+    "address": "919 Knollcrest, Irvine, CA 92622",
+    "lat": 33.65878,
+    "lng": -117.743083,
+    "sold_price": 883094,
+    "sold_date": "2025-12-14",
+    "sqft": 1944,
+    "beds": 2,
+    "baths": 3
+  },
+  {
+    "address": "961 Seabrook, Irvine, CA 92623",
+    "lat": 33.658066,
+    "lng": -117.748784,
+    "sold_price": 1447119,
+    "sold_date": "2025-09-01",
+    "sqft": 3741,
+    "beds": 5,
+    "baths": 4
+  },
+  {
+    "address": "133 Quail Hill Pkwy, Irvine, CA 92624",
+    "lat": 33.654616,
+    "lng": -117.743988,
+    "sold_price": 1107278,
+    "sold_date": "2025-09-15",
+    "sqft": 2822,
+    "beds": 3,
+    "baths": 2
+  },
+  {
+    "address": "175 Shady Canyon Dr, Irvine, CA 92610",
+    "lat": 33.654985,
+    "lng": -117.744433,
+    "sold_price": 1160848,
+    "sold_date": "2025-11-04",
+    "sqft": 3105,
+    "beds": 4,
+    "baths": 4
+  },
+  {
+    "address": "217 Sand Canyon Ave, Irvine, CA 92611",
+    "lat": 33.658841,
+    "lng": -117.747481,
+    "sold_price": 873877,
+    "sold_date": "2025-10-14",
+    "sqft": 1912,
+    "beds": 3,
+    "baths": 3
+  },
+  {
+    "address": "129 Portola Pkwy, Irvine, CA 92618",
+    "lat": 33.727884,
+    "lng": -117.734534,
+    "sold_price": 599081,
+    "sold_date": "2025-12-30",
+    "sqft": 1069,
+    "beds": 1,
+    "baths": 1
+  },
+  {
+    "address": "171 Jeffrey Rd, Irvine, CA 92619",
+    "lat": 33.729975,
+    "lng": -117.735106,
+    "sold_price": 1039339,
+    "sold_date": "2025-03-27",
+    "sqft": 2142,
+    "beds": 3,
+    "baths": 3
+  },
+  {
+    "address": "213 Irvine Blvd, Irvine, CA 92620",
+    "lat": 33.727672,
+    "lng": -117.731656,
+    "sold_price": 640109,
+    "sold_date": "2025-06-25",
+    "sqft": 1271,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "255 Sand Canyon Ave, Irvine, CA 92621",
+    "lat": 33.729838,
+    "lng": -117.737594,
+    "sold_price": 935018,
+    "sold_date": "2025-05-27",
+    "sqft": 1907,
+    "beds": 2,
+    "baths": 3
+  },
+  {
+    "address": "297 Groveland, Irvine, CA 92622",
+    "lat": 33.727311,
+    "lng": -117.738067,
+    "sold_price": 1142324,
+    "sold_date": "2025-09-04",
+    "sqft": 3054,
+    "beds": 3,
+    "baths": 3
+  },
+  {
+    "address": "339 Overbrook, Irvine, CA 92623",
+    "lat": 33.726784,
+    "lng": -117.737291,
+    "sold_price": 1810934,
+    "sold_date": "2025-03-31",
+    "sqft": 3679,
+    "beds": 5,
+    "baths": 4
+  },
+  {
+    "address": "381 Portola Pkwy, Irvine, CA 92624",
+    "lat": 33.725186,
+    "lng": -117.739399,
+    "sold_price": 1036225,
+    "sold_date": "2025-12-23",
+    "sqft": 3014,
+    "beds": 5,
+    "baths": 4
+  },
+  {
+    "address": "423 Jeffrey Rd, Irvine, CA 92610",
+    "lat": 33.726575,
+    "lng": -117.738772,
+    "sold_price": 660156,
+    "sold_date": "2026-02-05",
+    "sqft": 1253,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "465 Irvine Blvd, Irvine, CA 92611",
+    "lat": 33.725029,
+    "lng": -117.738889,
+    "sold_price": 1119638,
+    "sold_date": "2025-10-18",
+    "sqft": 3150,
+    "beds": 5,
+    "baths": 4
+  },
+  {
+    "address": "507 Sand Canyon Ave, Irvine, CA 92612",
+    "lat": 33.730057,
+    "lng": -117.733161,
+    "sold_price": 904484,
+    "sold_date": "2025-05-05",
+    "sqft": 1821,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "419 Jeffrey Rd, Irvine, CA 92619",
+    "lat": 33.699376,
+    "lng": -117.762996,
+    "sold_price": 608661,
+    "sold_date": "2025-12-17",
+    "sqft": 1228,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "461 Sand Canyon Ave, Irvine, CA 92620",
+    "lat": 33.705271,
+    "lng": -117.767622,
+    "sold_price": 1236027,
+    "sold_date": "2026-01-31",
+    "sqft": 3330,
+    "beds": 4,
+    "baths": 4
+  },
+  {
+    "address": "503 Roosevelt, Irvine, CA 92621",
+    "lat": 33.700982,
+    "lng": -117.761015,
+    "sold_price": 985609,
+    "sold_date": "2025-03-17",
+    "sqft": 2410,
+    "beds": 3,
+    "baths": 3
+  },
+  {
+    "address": "545 Cypress Village Dr, Irvine, CA 92622",
+    "lat": 33.702761,
+    "lng": -117.767908,
+    "sold_price": 1012359,
+    "sold_date": "2025-09-02",
+    "sqft": 2232,
+    "beds": 3,
+    "baths": 2
+  },
+  {
+    "address": "587 Irvine Blvd, Irvine, CA 92623",
+    "lat": 33.702333,
+    "lng": -117.765233,
+    "sold_price": 595326,
+    "sold_date": "2025-11-29",
+    "sqft": 942,
+    "beds": 1,
+    "baths": 1
+  },
+  {
+    "address": "629 Trabuco Rd, Irvine, CA 92624",
+    "lat": 33.701019,
+    "lng": -117.767782,
+    "sold_price": 598748,
+    "sold_date": "2026-02-07",
+    "sqft": 1232,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "671 Jeffrey Rd, Irvine, CA 92610",
+    "lat": 33.701354,
+    "lng": -117.761869,
+    "sold_price": 1067044,
+    "sold_date": "2025-05-14",
+    "sqft": 3217,
+    "beds": 4,
+    "baths": 3
+  },
+  {
+    "address": "713 Sand Canyon Ave, Irvine, CA 92611",
+    "lat": 33.698705,
+    "lng": -117.76249,
+    "sold_price": 1146576,
+    "sold_date": "2025-07-08",
+    "sqft": 2608,
+    "beds": 3,
+    "baths": 2
+  },
+  {
+    "address": "755 Roosevelt, Irvine, CA 92612",
+    "lat": 33.698369,
+    "lng": -117.765981,
+    "sold_price": 560494,
+    "sold_date": "2025-06-16",
+    "sqft": 1106,
+    "beds": 1,
+    "baths": 1
+  },
+  {
+    "address": "797 Cypress Village Dr, Irvine, CA 92613",
+    "lat": 33.698682,
+    "lng": -117.759677,
+    "sold_price": 1177402,
+    "sold_date": "2025-11-23",
+    "sqft": 3657,
+    "beds": 5,
+    "baths": 4
+  },
+  {
+    "address": "709 Beacon, Irvine, CA 92620",
+    "lat": 33.670909,
+    "lng": -117.731642,
+    "sold_price": 640279,
+    "sold_date": "2025-05-22",
+    "sqft": 1055,
+    "beds": 1,
+    "baths": 1
+  },
+  {
+    "address": "751 Irvine Blvd, Irvine, CA 92621",
+    "lat": 33.670127,
+    "lng": -117.727218,
+    "sold_price": 1457120,
+    "sold_date": "2025-05-04",
+    "sqft": 3725,
+    "beds": 5,
+    "baths": 4
+  },
+  {
+    "address": "793 Bosal, Irvine, CA 92622",
+    "lat": 33.676963,
+    "lng": -117.730359,
+    "sold_price": 849559,
+    "sold_date": "2025-05-15",
+    "sqft": 1992,
+    "beds": 3,
+    "baths": 3
+  },
+  {
+    "address": "835 Ridge Valley, Irvine, CA 92623",
+    "lat": 33.675529,
+    "lng": -117.725663,
+    "sold_price": 836626,
+    "sold_date": "2025-11-19",
+    "sqft": 1859,
+    "beds": 3,
+    "baths": 3
+  },
+  {
+    "address": "877 Great Park Blvd, Irvine, CA 92624",
+    "lat": 33.674516,
+    "lng": -117.726593,
+    "sold_price": 632350,
+    "sold_date": "2025-07-30",
+    "sqft": 1250,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "919 Cadence, Irvine, CA 92610",
+    "lat": 33.67307,
+    "lng": -117.727819,
+    "sold_price": 867091,
+    "sold_date": "2026-02-02",
+    "sqft": 2048,
+    "beds": 3,
+    "baths": 3
+  },
+  {
+    "address": "961 Beacon, Irvine, CA 92611",
+    "lat": 33.677669,
+    "lng": -117.733555,
+    "sold_price": 627285,
+    "sold_date": "2025-06-11",
+    "sqft": 1263,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "133 Irvine Blvd, Irvine, CA 92612",
+    "lat": 33.676509,
+    "lng": -117.728899,
+    "sold_price": 1209718,
+    "sold_date": "2025-07-13",
+    "sqft": 2704,
+    "beds": 4,
+    "baths": 3
+  },
+  {
+    "address": "175 Bosal, Irvine, CA 92613",
+    "lat": 33.673394,
+    "lng": -117.727177,
+    "sold_price": 699272,
+    "sold_date": "2025-07-11",
+    "sqft": 1272,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "217 Ridge Valley, Irvine, CA 92614",
+    "lat": 33.670633,
+    "lng": -117.731775,
+    "sold_price": 1469085,
+    "sold_date": "2025-08-21",
+    "sqft": 3709,
+    "beds": 5,
+    "baths": 4
+  },
+  {
+    "address": "129 Sand Canyon Ave, Irvine, CA 92621",
+    "lat": 33.658493,
+    "lng": -117.743547,
+    "sold_price": 771633,
+    "sold_date": "2025-06-15",
+    "sqft": 1640,
+    "beds": 2,
+    "baths": 3
+  },
+  {
+    "address": "171 Gateway, Irvine, CA 92622",
+    "lat": 33.658011,
+    "lng": -117.742409,
+    "sold_price": 1565476,
+    "sold_date": "2026-01-02",
+    "sqft": 3040,
+    "beds": 3,
+    "baths": 3
+  },
+  {
+    "address": "213 Muirlands, Irvine, CA 92623",
+    "lat": 33.652611,
+    "lng": -117.746785,
+    "sold_price": 603101,
+    "sold_date": "2025-06-30",
+    "sqft": 1113,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "255 Irvine Center Dr, Irvine, CA 92624",
+    "lat": 33.657838,
+    "lng": -117.743774,
+    "sold_price": 642337,
+    "sold_date": "2025-06-18",
+    "sqft": 1255,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "297 Spectrum Center Dr, Irvine, CA 92610",
+    "lat": 33.656108,
+    "lng": -117.739044,
+    "sold_price": 828577,
+    "sold_date": "2025-05-26",
+    "sqft": 1978,
+    "beds": 3,
+    "baths": 3
+  },
+  {
+    "address": "339 Alton Pkwy, Irvine, CA 92611",
+    "lat": 33.656329,
+    "lng": -117.73799,
+    "sold_price": 889393,
+    "sold_date": "2025-08-06",
+    "sqft": 2042,
+    "beds": 3,
+    "baths": 3
+  },
+  {
+    "address": "381 Sand Canyon Ave, Irvine, CA 92612",
+    "lat": 33.660028,
+    "lng": -117.745897,
+    "sold_price": 601148,
+    "sold_date": "2025-04-09",
+    "sqft": 1088,
+    "beds": 1,
+    "baths": 1
+  },
+  {
+    "address": "423 Gateway, Irvine, CA 92613",
+    "lat": 33.652966,
+    "lng": -117.7396,
+    "sold_price": 1303472,
+    "sold_date": "2025-05-23",
+    "sqft": 3225,
+    "beds": 5,
+    "baths": 4
+  },
+  {
+    "address": "465 Muirlands, Irvine, CA 92614",
+    "lat": 33.656255,
+    "lng": -117.743642,
+    "sold_price": 1091030,
+    "sold_date": "2025-11-18",
+    "sqft": 2731,
+    "beds": 3,
+    "baths": 3
+  },
+  {
+    "address": "507 Irvine Center Dr, Irvine, CA 92615",
+    "lat": 33.658456,
+    "lng": -117.744936,
+    "sold_price": 556697,
+    "sold_date": "2025-08-19",
+    "sqft": 1025,
+    "beds": 2,
+    "baths": 2
+  }
+]

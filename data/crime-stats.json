@@ -1,0 +1,482 @@
+[
+  {
+    "zone_name": "Woodbridge",
+    "zone_polygon": [
+      [
+        33.667,
+        -117.813
+      ],
+      [
+        33.687,
+        -117.813
+      ],
+      [
+        33.687,
+        -117.786
+      ],
+      [
+        33.667,
+        -117.786
+      ],
+      [
+        33.667,
+        -117.813
+      ]
+    ],
+    "violent_crime_rate_per_100k": 34,
+    "property_crime_rate_per_100k": 1330,
+    "total_incidents_2024": 92,
+    "comparison_to_city_avg": "average",
+    "comparison_to_national_avg": "well_below"
+  },
+  {
+    "zone_name": "Turtle Rock",
+    "zone_polygon": [
+      [
+        33.632,
+        -117.815
+      ],
+      [
+        33.649,
+        -117.815
+      ],
+      [
+        33.649,
+        -117.789
+      ],
+      [
+        33.632,
+        -117.789
+      ],
+      [
+        33.632,
+        -117.815
+      ]
+    ],
+    "violent_crime_rate_per_100k": 14,
+    "property_crime_rate_per_100k": 560,
+    "total_incidents_2024": 24,
+    "comparison_to_city_avg": "below",
+    "comparison_to_national_avg": "well_below"
+  },
+  {
+    "zone_name": "University Park",
+    "zone_polygon": [
+      [
+        33.649,
+        -117.801
+      ],
+      [
+        33.665,
+        -117.801
+      ],
+      [
+        33.665,
+        -117.774
+      ],
+      [
+        33.649,
+        -117.774
+      ],
+      [
+        33.649,
+        -117.801
+      ]
+    ],
+    "violent_crime_rate_per_100k": 37,
+    "property_crime_rate_per_100k": 1460,
+    "total_incidents_2024": 88,
+    "comparison_to_city_avg": "average",
+    "comparison_to_national_avg": "well_below"
+  },
+  {
+    "zone_name": "Northwood",
+    "zone_polygon": [
+      [
+        33.717,
+        -117.786
+      ],
+      [
+        33.734,
+        -117.786
+      ],
+      [
+        33.734,
+        -117.759
+      ],
+      [
+        33.717,
+        -117.759
+      ],
+      [
+        33.717,
+        -117.786
+      ]
+    ],
+    "violent_crime_rate_per_100k": 31,
+    "property_crime_rate_per_100k": 1260,
+    "total_incidents_2024": 86,
+    "comparison_to_city_avg": "below",
+    "comparison_to_national_avg": "well_below"
+  },
+  {
+    "zone_name": "Northwood Pointe",
+    "zone_polygon": [
+      [
+        33.734,
+        -117.777
+      ],
+      [
+        33.748,
+        -117.777
+      ],
+      [
+        33.748,
+        -117.752
+      ],
+      [
+        33.734,
+        -117.752
+      ],
+      [
+        33.734,
+        -117.777
+      ]
+    ],
+    "violent_crime_rate_per_100k": 20,
+    "property_crime_rate_per_100k": 840,
+    "total_incidents_2024": 41,
+    "comparison_to_city_avg": "below",
+    "comparison_to_national_avg": "well_below"
+  },
+  {
+    "zone_name": "Portola Springs",
+    "zone_polygon": [
+      [
+        33.699,
+        -117.747
+      ],
+      [
+        33.716,
+        -117.747
+      ],
+      [
+        33.716,
+        -117.722
+      ],
+      [
+        33.699,
+        -117.722
+      ],
+      [
+        33.699,
+        -117.747
+      ]
+    ],
+    "violent_crime_rate_per_100k": 24,
+    "property_crime_rate_per_100k": 910,
+    "total_incidents_2024": 54,
+    "comparison_to_city_avg": "below",
+    "comparison_to_national_avg": "well_below"
+  },
+  {
+    "zone_name": "Quail Hill",
+    "zone_polygon": [
+      [
+        33.649,
+        -117.758
+      ],
+      [
+        33.665,
+        -117.758
+      ],
+      [
+        33.665,
+        -117.737
+      ],
+      [
+        33.649,
+        -117.737
+      ],
+      [
+        33.649,
+        -117.758
+      ]
+    ],
+    "violent_crime_rate_per_100k": 29,
+    "property_crime_rate_per_100k": 1210,
+    "total_incidents_2024": 57,
+    "comparison_to_city_avg": "below",
+    "comparison_to_national_avg": "well_below"
+  },
+  {
+    "zone_name": "Stonegate",
+    "zone_polygon": [
+      [
+        33.721,
+        -117.746
+      ],
+      [
+        33.737,
+        -117.746
+      ],
+      [
+        33.737,
+        -117.726
+      ],
+      [
+        33.721,
+        -117.726
+      ],
+      [
+        33.721,
+        -117.746
+      ]
+    ],
+    "violent_crime_rate_per_100k": 27,
+    "property_crime_rate_per_100k": 1060,
+    "total_incidents_2024": 63,
+    "comparison_to_city_avg": "below",
+    "comparison_to_national_avg": "well_below"
+  },
+  {
+    "zone_name": "Cypress Village",
+    "zone_polygon": [
+      [
+        33.694,
+        -117.773
+      ],
+      [
+        33.709,
+        -117.773
+      ],
+      [
+        33.709,
+        -117.754
+      ],
+      [
+        33.694,
+        -117.754
+      ],
+      [
+        33.694,
+        -117.773
+      ]
+    ],
+    "violent_crime_rate_per_100k": 30,
+    "property_crime_rate_per_100k": 1180,
+    "total_incidents_2024": 68,
+    "comparison_to_city_avg": "average",
+    "comparison_to_national_avg": "well_below"
+  },
+  {
+    "zone_name": "Great Park",
+    "zone_polygon": [
+      [
+        33.666,
+        -117.741
+      ],
+      [
+        33.683,
+        -117.741
+      ],
+      [
+        33.683,
+        -117.719
+      ],
+      [
+        33.666,
+        -117.719
+      ],
+      [
+        33.666,
+        -117.741
+      ]
+    ],
+    "violent_crime_rate_per_100k": 45,
+    "property_crime_rate_per_100k": 1680,
+    "total_incidents_2024": 104,
+    "comparison_to_city_avg": "above",
+    "comparison_to_national_avg": "below"
+  },
+  {
+    "zone_name": "Spectrum/Irvine Business Complex",
+    "zone_polygon": [
+      [
+        33.645,
+        -117.753
+      ],
+      [
+        33.662,
+        -117.753
+      ],
+      [
+        33.662,
+        -117.731
+      ],
+      [
+        33.645,
+        -117.731
+      ],
+      [
+        33.645,
+        -117.753
+      ]
+    ],
+    "violent_crime_rate_per_100k": 72,
+    "property_crime_rate_per_100k": 2520,
+    "total_incidents_2024": 231,
+    "comparison_to_city_avg": "above",
+    "comparison_to_national_avg": "average"
+  },
+  {
+    "zone_name": "West Irvine",
+    "zone_polygon": [
+      [
+        33.706,
+        -117.834
+      ],
+      [
+        33.724,
+        -117.834
+      ],
+      [
+        33.724,
+        -117.806
+      ],
+      [
+        33.706,
+        -117.806
+      ],
+      [
+        33.706,
+        -117.834
+      ]
+    ],
+    "violent_crime_rate_per_100k": 28,
+    "property_crime_rate_per_100k": 1120,
+    "total_incidents_2024": 49,
+    "comparison_to_city_avg": "below",
+    "comparison_to_national_avg": "well_below"
+  },
+  {
+    "zone_name": "El Camino Real",
+    "zone_polygon": [
+      [
+        33.681,
+        -117.825
+      ],
+      [
+        33.697,
+        -117.825
+      ],
+      [
+        33.697,
+        -117.799
+      ],
+      [
+        33.681,
+        -117.799
+      ],
+      [
+        33.681,
+        -117.825
+      ]
+    ],
+    "violent_crime_rate_per_100k": 42,
+    "property_crime_rate_per_100k": 1540,
+    "total_incidents_2024": 79,
+    "comparison_to_city_avg": "above",
+    "comparison_to_national_avg": "below"
+  },
+  {
+    "zone_name": "Oak Creek",
+    "zone_polygon": [
+      [
+        33.647,
+        -117.779
+      ],
+      [
+        33.661,
+        -117.779
+      ],
+      [
+        33.661,
+        -117.756
+      ],
+      [
+        33.647,
+        -117.756
+      ],
+      [
+        33.647,
+        -117.779
+      ]
+    ],
+    "violent_crime_rate_per_100k": 38,
+    "property_crime_rate_per_100k": 1490,
+    "total_incidents_2024": 73,
+    "comparison_to_city_avg": "average",
+    "comparison_to_national_avg": "below"
+  },
+  {
+    "zone_name": "Shady Canyon",
+    "zone_polygon": [
+      [
+        33.651,
+        -117.791
+      ],
+      [
+        33.67,
+        -117.791
+      ],
+      [
+        33.67,
+        -117.768
+      ],
+      [
+        33.651,
+        -117.768
+      ],
+      [
+        33.651,
+        -117.791
+      ]
+    ],
+    "violent_crime_rate_per_100k": 11,
+    "property_crime_rate_per_100k": 430,
+    "total_incidents_2024": 17,
+    "comparison_to_city_avg": "below",
+    "comparison_to_national_avg": "well_below"
+  },
+  {
+    "zone_name": "Orchard Hills",
+    "zone_polygon": [
+      [
+        33.736,
+        -117.749
+      ],
+      [
+        33.751,
+        -117.749
+      ],
+      [
+        33.751,
+        -117.723
+      ],
+      [
+        33.736,
+        -117.723
+      ],
+      [
+        33.736,
+        -117.749
+      ]
+    ],
+    "violent_crime_rate_per_100k": 18,
+    "property_crime_rate_per_100k": 710,
+    "total_incidents_2024": 34,
+    "comparison_to_city_avg": "below",
+    "comparison_to_national_avg": "well_below"
+  }
+]
