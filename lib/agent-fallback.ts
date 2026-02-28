@@ -210,24 +210,29 @@ function getDimensionScores(
   amenitiesCount: Record<string, number>,
   valuation: ValuationResult,
 ): DimensionScores {
-  const transit = clampScore(4 + amenitiesCount.bus_stop * 1.8 + streetscape.walkability * 0.2);
+  const count = (type: string) => amenitiesCount[type] ?? 0;
+  const transit = clampScore(4 + count("bus_stop") * 1.8 + streetscape.walkability * 0.2);
   const schools = clampScore(
     4 +
-      (amenitiesCount.school + amenitiesCount.library + amenitiesCount.playground) *
-        1.3,
+      (count("school") + count("library") + count("playground")) * 1.3,
   );
   const walkability = clampScore(
-    streetscape.walkability * 0.75 + Math.min(3, Object.values(amenitiesCount).reduce((sum, count) => sum + count, 0) * 0.2),
+    streetscape.walkability * 0.75 +
+      Math.min(
+        3,
+        Object.values(amenitiesCount).reduce((sum, value) => sum + value, 0) * 0.2,
+      ),
   );
   const safety = scoreSafety(streetscape, crime);
   const noise = clampScore(
     7 +
       streetscape.greenness * 0.2 -
-      (amenitiesCount.bus_stop + amenitiesCount.restaurant + amenitiesCount.cafe) *
-        0.7,
+      (count("bus_stop") + count("restaurant") + count("cafe")) * 0.7,
   );
   const greenness = clampScore(
-    streetscape.greenness * 0.75 + amenitiesCount.park * 1.2 + amenitiesCount.playground * 0.4,
+    streetscape.greenness * 0.75 +
+      count("park") * 1.2 +
+      count("playground") * 0.4,
   );
   const financialHealth = scoreFinancialHealth(valuation);
   const climateRisk = scoreClimate(climate);
