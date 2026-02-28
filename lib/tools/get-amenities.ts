@@ -1,14 +1,153 @@
+import {
+  DEFAULT_AMENITY_RADIUS_METERS,
+  OVERPASS_API_URL,
+} from "@/lib/constants";
 import type { AmenityResult } from "@/lib/types";
+
+interface OverpassElement {
+  id: number;
+  lat: number;
+  lon: number;
+  tags?: {
+    name?: string;
+    amenity?: string;
+    leisure?: string;
+    highway?: string;
+    shop?: string;
+  };
+}
+
+interface OverpassResponse {
+  elements?: OverpassElement[];
+}
+
+const overpassTagMap: Record<string, string> = {
+  school: "[amenity=school]",
+  library: "[amenity=library]",
+  park: "[leisure=park]",
+  playground: "[leisure=playground]",
+  bus_stop: "[highway=bus_stop]",
+  supermarket: "[shop=supermarket]",
+  restaurant: "[amenity=restaurant]",
+  cafe: "[amenity=cafe]",
+  hospital: "[amenity=hospital]",
+  kindergarten: "[amenity=kindergarten]",
+  childcare: "[amenity=childcare]",
+  bicycle_rental: "[amenity=bicycle_rental]",
+  bicycle_shop: "[shop=bicycle]",
+  fitness_centre: "[leisure=fitness_centre]",
+  sports_centre: "[leisure=sports_centre]",
+  marketplace: "[amenity=marketplace]",
+  fast_food: "[amenity=fast_food]",
+};
+
+function toRadians(value: number): number {
+  return (value * Math.PI) / 180;
+}
+
+function getDistanceMeters(
+  originLat: number,
+  originLng: number,
+  destinationLat: number,
+  destinationLng: number,
+): number {
+  const earthRadiusMeters = 6371000;
+  const deltaLat = toRadians(destinationLat - originLat);
+  const deltaLng = toRadians(destinationLng - originLng);
+
+  const a =
+    Math.sin(deltaLat / 2) ** 2 +
+    Math.cos(toRadians(originLat)) *
+      Math.cos(toRadians(destinationLat)) *
+      Math.sin(deltaLng / 2) ** 2;
+
+  return 2 * earthRadiusMeters * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function getOverpassFilter(type: string): string {
+  return overpassTagMap[type] ?? `[amenity=${type}]`;
+}
+
+function inferAmenityType(element: OverpassElement, requestedTypes: string[]): string {
+  const tagValues = [
+    element.tags?.amenity,
+    element.tags?.leisure,
+    element.tags?.highway,
+    element.tags?.shop,
+  ].filter((value): value is string => Boolean(value));
+
+  const directMatch = requestedTypes.find((type) => tagValues.includes(type));
+  if (directMatch) {
+    return directMatch;
+  }
+
+  if (element.tags?.shop === "bicycle" && requestedTypes.includes("bicycle_shop")) {
+    return "bicycle_shop";
+  }
+
+  return requestedTypes[0] ?? "amenity";
+}
 
 export async function getAmenities(
   lat: number,
   lng: number,
   types: string[],
-  radiusMeters: number,
+  radiusMeters: number = DEFAULT_AMENITY_RADIUS_METERS,
 ): Promise<AmenityResult[]> {
-  void lat;
-  void lng;
-  void types;
-  void radiusMeters;
-  throw new Error("[get-amenities] Not implemented — Phase 2");
+  const normalizedTypes =
+    types.length > 0
+      ? Array.from(new Set(types.map((type) => type.trim()).filter(Boolean)))
+      : ["school", "bus_stop", "supermarket", "park"];
+
+  const query = `[out:json][timeout:5];
+(
+${normalizedTypes
+  .map(
+    (type) =>
+      `  node(around:${radiusMeters},${lat},${lng})${getOverpassFilter(type)};`,
+  )
+  .join("\n")}
+);
+out body;`;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+  try {
+    const response = await fetch(OVERPASS_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+      },
+      body: new URLSearchParams({ data: query }).toString(),
+      signal: controller.signal,
+    });
+
+    clearTimeout(timeoutId);
+
+    if (!response.ok) {
+      console.error(`[get-amenities] Overpass returned ${response.status}`);
+      return [];
+    }
+
+    const data = (await response.json()) as OverpassResponse;
+
+    return (data.elements ?? [])
+      .map((element) => ({
+        type: inferAmenityType(element, normalizedTypes),
+        name: element.tags?.name ?? "Unnamed",
+        lat: element.lat,
+        lng: element.lon,
+        distance_meters: Math.round(
+          getDistanceMeters(lat, lng, element.lat, element.lon),
+        ),
+      }))
+      .sort((left, right) => left.distance_meters - right.distance_meters)
+      .slice(0, 30);
+  } catch (error) {
+    console.error("[get-amenities] Failed to fetch amenities:", error);
+    return [];
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
