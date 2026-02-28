@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --bg-primary: #0a0a0f;
-  --bg-secondary: #12121a;
-  --bg-tertiary: #171722;
-  --bg-glass: rgba(255, 255, 255, 0.05);
-  --border-glass: rgba(255, 255, 255, 0.1);
-  --text-primary: #f0f0f5;
-  --text-secondary: #9b9bb1;
-  --text-muted: #66667c;
-  --glow-green: rgba(74, 222, 128, 0.6);
-  --glow-amber: rgba(251, 191, 36, 0.6);
-  --glow-red: rgba(248, 113, 113, 0.6);
-  --glow-green-soft: rgba(74, 222, 128, 0.15);
-  --glow-amber-soft: rgba(251, 191, 36, 0.15);
-  --glow-red-soft: rgba(248, 113, 113, 0.15);
-  --accent: rgba(71, 174, 255, 0.85);
-  --accent-soft: rgba(71, 174, 255, 0.16);
+  --bg-primary: #f7f0e2;
+  --bg-secondary: #f1e6d3;
+  --bg-tertiary: #e4d5bb;
+  --bg-glass: rgba(255, 250, 240, 0.76);
+  --border-glass: rgba(119, 100, 71, 0.16);
+  --text-primary: #352b1f;
+  --text-secondary: #655640;
+  --text-muted: #938269;
+  --glow-green: rgba(111, 143, 108, 0.44);
+  --glow-amber: rgba(192, 145, 79, 0.42);
+  --glow-red: rgba(185, 114, 91, 0.4);
+  --glow-green-soft: rgba(111, 143, 108, 0.18);
+  --glow-amber-soft: rgba(192, 145, 79, 0.16);
+  --glow-red-soft: rgba(185, 114, 91, 0.14);
+  --accent: rgba(106, 124, 84, 0.96);
+  --accent-soft: rgba(106, 124, 84, 0.14);
 }
 
 @theme inline {
@@ -32,20 +32,46 @@
 
 html {
   background:
-    radial-gradient(circle at top, rgba(71, 174, 255, 0.12), transparent 32%),
-    radial-gradient(circle at bottom left, rgba(74, 222, 128, 0.1), transparent 28%),
+    radial-gradient(circle at top left, rgba(197, 175, 136, 0.34), transparent 34%),
+    radial-gradient(circle at bottom right, rgba(122, 147, 117, 0.16), transparent 32%),
     var(--bg-primary);
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   background:
-    radial-gradient(circle at top, rgba(71, 174, 255, 0.08), transparent 24%),
-    linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 35%, #05050a 100%);
+    radial-gradient(circle at top left, rgba(205, 183, 142, 0.28), transparent 28%),
+    radial-gradient(circle at 85% 15%, rgba(116, 142, 112, 0.16), transparent 24%),
+    linear-gradient(180deg, #fbf6eb 0%, var(--bg-primary) 42%, #efe4d0 100%);
   color: var(--text-primary);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    repeating-radial-gradient(
+      circle at 18% 22%,
+      rgba(119, 100, 71, 0.055) 0 1px,
+      transparent 1px 22px
+    ),
+    repeating-radial-gradient(
+      circle at 82% 28%,
+      rgba(119, 100, 71, 0.04) 0 1px,
+      transparent 1px 26px
+    ),
+    linear-gradient(rgba(119, 100, 71, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(119, 100, 71, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 72px 72px, 72px 72px;
+  opacity: 0.55;
 }
 
 a {
@@ -54,7 +80,7 @@ a {
 }
 
 ::selection {
-  background: rgba(71, 174, 255, 0.22);
+  background: rgba(106, 124, 84, 0.2);
 }
 
 .glass {
@@ -63,6 +89,9 @@ a {
   -webkit-backdrop-filter: blur(24px);
   border: 1px solid var(--border-glass);
   border-radius: 1rem;
+  box-shadow:
+    0 20px 60px rgba(123, 100, 69, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .glow-green {
@@ -104,7 +133,7 @@ a {
   background: linear-gradient(
     90deg,
     var(--bg-secondary) 25%,
-    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 250, 240, 0.7) 50%,
     var(--bg-secondary) 75%
   );
   background-size: 200% 100%;
@@ -121,10 +150,10 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(119, 100, 71, 0.24);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(119, 100, 71, 0.34);
 }
