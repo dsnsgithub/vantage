@@ -2,6 +2,7 @@ import type { CrimeStatsResult, CrimeZone } from "@/lib/types";
 import crimeData from "@/data/crime-stats.json";
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import { point, polygon } from "@turf/helpers";
+import { getCached, setCache, cacheKey as makeCacheKey } from "@/lib/cache";
 
 const crimeZones = crimeData as CrimeZone[];
 
@@ -26,13 +27,17 @@ export async function getCrimeStats(
   lat: number,
   lng: number
 ): Promise<CrimeStatsResult> {
+  const key = makeCacheKey("crime", lat, lng);
+  const cached = getCached<CrimeStatsResult>(key);
+  if (cached) return cached;
+
   const pt = point([lng, lat]);
 
   for (const zone of crimeZones) {
     try {
       const poly = toGeoJsonPolygon(zone.zone_polygon);
       if (booleanPointInPolygon(pt, poly)) {
-        return {
+        const result: CrimeStatsResult = {
           neighborhood: zone.zone_name,
           violent_crime_rate: zone.violent_crime_rate_per_100k,
           property_crime_rate: zone.property_crime_rate_per_100k,
@@ -44,6 +49,8 @@ export async function getCrimeStats(
             zone.property_crime_rate_per_100k
           ),
         };
+        setCache(key, result);
+        return result;
       }
     } catch (error) {
       console.error(`[get-crime-stats] Error checking zone ${zone.zone_name}:`, error);
@@ -64,7 +71,7 @@ export async function getCrimeStats(
     }
   }
 
-  return {
+  const result: CrimeStatsResult = {
     neighborhood: nearest.zone_name,
     violent_crime_rate: nearest.violent_crime_rate_per_100k,
     property_crime_rate: nearest.property_crime_rate_per_100k,
@@ -76,4 +83,6 @@ export async function getCrimeStats(
       nearest.property_crime_rate_per_100k
     ),
   };
+  setCache(key, result);
+  return result;
 }

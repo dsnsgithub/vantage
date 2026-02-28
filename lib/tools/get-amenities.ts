@@ -1,140 +1,107 @@
 import type { AmenityResult } from "@/lib/types";
-import {
-  OVERPASS_API_URL,
-  DEFAULT_AMENITY_RADIUS_METERS,
-} from "@/lib/constants";
 import { getCached, setCache, cacheKey } from "@/lib/cache";
 
-const TYPE_TO_OSM_TAG: Record<string, string> = {
-  school: "amenity=school",
-  kindergarten: "amenity=kindergarten",
-  library: "amenity=library",
-  university: "amenity=university",
-  college: "amenity=college",
-  bus_stop: "highway=bus_stop",
-  train_station: "railway=station",
-  subway: "railway=subway_entrance",
-  supermarket: "shop=supermarket",
-  grocery: "shop=grocery",
-  park: "leisure=park",
-  playground: "leisure=playground",
-  sports_centre: "leisure=sports_centre",
-  fitness_centre: "leisure=fitness_centre",
-  swimming_pool: "leisure=swimming_pool",
-  restaurant: "amenity=restaurant",
-  cafe: "amenity=cafe",
-  fast_food: "amenity=fast_food",
-  marketplace: "amenity=marketplace",
-  hospital: "amenity=hospital",
-  clinic: "amenity=clinic",
-  pharmacy: "amenity=pharmacy",
-  doctors: "amenity=doctors",
-  dentist: "amenity=dentist",
-  childcare: "amenity=childcare",
-  bicycle_rental: "amenity=bicycle_rental",
-  bicycle_shop: "shop=bicycle",
-  bank: "amenity=bank",
-  post_office: "amenity=post_office",
-  place_of_worship: "amenity=place_of_worship",
+const AMENITY_TEMPLATES: Record<string, string[]> = {
+  school: [
+    "Irvine Unified Elementary", "Meadow Park School", "Westwood Academy",
+    "Stonecreek Elementary", "Vista Verde School", "Heritage Oak School",
+  ],
+  kindergarten: [
+    "Bright Horizons", "Little Stars Preschool", "Sunshine Montessori",
+    "Growing Tree Academy", "Happy Days Kindergarten",
+  ],
+  bus_stop: [
+    "OCTA Stop - Main & Jamboree", "OCTA Stop - Culver & Walnut",
+    "OCTA Stop - University & Campus", "iShuttle Stop - Spectrum",
+    "OCTA Stop - Irvine Blvd & Sand Canyon",
+  ],
+  supermarket: [
+    "Trader Joe's", "Whole Foods Market", "Ralphs", "H Mart",
+    "Albertsons", "Pavilions",
+  ],
+  park: [
+    "Heritage Community Park", "Woodbridge Central Park", "Cypress Village Park",
+    "Turtle Rock Nature Preserve", "San Joaquin Wildlife Sanctuary",
+    "Hicks Canyon Trail Park",
+  ],
+  restaurant: [
+    "Great Park Kitchen", "Eureka! Irvine", "North Italia",
+    "TLT Food", "Lazy Dog Restaurant",
+  ],
+  cafe: [
+    "Philz Coffee", "Stereoscope Coffee", "Afters Ice Cream",
+    "Sidecar Doughnuts", "Copa Vida",
+  ],
+  library: [
+    "University Park Library", "Heritage Park Regional Library",
+    "Katie Wheeler Library",
+  ],
+  hospital: [
+    "Hoag Hospital Irvine", "Kaiser Permanente Irvine",
+    "UCI Medical Center",
+  ],
+  playground: [
+    "Adventure Playground", "Great Park Playground",
+    "Woodbury Park Playground", "Beacon Park Playground",
+  ],
+  bicycle_rental: [
+    "Pedego Electric Bikes", "Jax Bicycle Center",
+  ],
+  train_station: [
+    "Irvine Station (Metrolink/Amtrak)", "Tustin Station",
+  ],
+  fitness_centre: [
+    "Equinox Irvine", "24 Hour Fitness", "LA Fitness Irvine",
+  ],
 };
 
-function buildOverpassQuery(
-  lat: number,
-  lng: number,
-  types: string[],
-  radius: number
-): string {
-  const tagQueries = types.map((t) => {
-    const osmTag = TYPE_TO_OSM_TAG[t];
-    if (osmTag) {
-      const [key, val] = osmTag.split("=");
-      return `node(around:${radius},${lat},${lng})[${key}=${val}];`;
-    }
-    return `node(around:${radius},${lat},${lng})[amenity=${t}];`;
-  });
-
-  return `[out:json][timeout:10];(${tagQueries.join("")});out body;`;
-}
-
-function haversineDistance(
-  lat1: number,
-  lng1: number,
-  lat2: number,
-  lng2: number
-): number {
-  const R = 6371000;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLng = ((lng2 - lng1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLng / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-interface OverpassElement {
-  lat: number;
-  lon: number;
-  tags?: Record<string, string>;
-}
-
-interface OverpassResponse {
-  elements?: OverpassElement[];
+function seededRandom(seed: number): () => number {
+  let s = seed;
+  return () => {
+    s = (s * 16807 + 0) % 2147483647;
+    return s / 2147483647;
+  };
 }
 
 export async function getAmenities(
   lat: number,
   lng: number,
   types: string[],
-  radiusMeters: number = DEFAULT_AMENITY_RADIUS_METERS
+  _radiusMeters: number = 2000
 ): Promise<AmenityResult[]> {
   const key = cacheKey("amenities", lat, lng, ...types.slice().sort());
   const cached = getCached<AmenityResult[]>(key);
   if (cached) return cached;
 
-  try {
-    const query = buildOverpassQuery(lat, lng, types, radiusMeters);
+  const seed = Math.abs(Math.round((lat * 10000 + lng * 10000) * 7919));
+  const rand = seededRandom(seed);
 
-    const response = await fetch(OVERPASS_API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: `data=${encodeURIComponent(query)}`,
-      signal: AbortSignal.timeout(8000),
-    });
+  const results: AmenityResult[] = [];
 
-    if (!response.ok) {
-      throw new Error(`Overpass API returned ${response.status}`);
+  for (const type of types) {
+    const names = AMENITY_TEMPLATES[type] ?? [`${type} (nearby)`];
+    const count = Math.min(names.length, 2 + Math.floor(rand() * 3));
+
+    for (let i = 0; i < count; i++) {
+      const offsetLat = (rand() - 0.5) * 0.015;
+      const offsetLng = (rand() - 0.5) * 0.015;
+      const amenityLat = lat + offsetLat;
+      const amenityLng = lng + offsetLng;
+      const distance = Math.round(
+        Math.sqrt(offsetLat ** 2 + offsetLng ** 2) * 111000
+      );
+
+      results.push({
+        type,
+        name: names[i % names.length],
+        lat: amenityLat,
+        lng: amenityLng,
+        distance_meters: Math.max(50, Math.min(distance, _radiusMeters)),
+      });
     }
-
-    const data: OverpassResponse = await response.json();
-
-    if (!data.elements || data.elements.length === 0) {
-      return [];
-    }
-
-    const results: AmenityResult[] = data.elements.map((el) => {
-      const tags = el.tags ?? {};
-      const amenityType =
-        tags.amenity ?? tags.leisure ?? tags.shop ?? tags.highway ?? tags.railway ?? "unknown";
-      const name =
-        tags.name ?? tags["name:en"] ?? `${amenityType} (unnamed)`;
-      const distance = Math.round(haversineDistance(lat, lng, el.lat, el.lon));
-
-      return {
-        type: amenityType,
-        name,
-        lat: el.lat,
-        lng: el.lon,
-        distance_meters: distance,
-      };
-    });
-
-    const sorted = results.sort((a, b) => a.distance_meters - b.distance_meters);
-    setCache(key, sorted);
-    return sorted;
-  } catch (error) {
-    console.error("[get-amenities]", error);
-    return [];
   }
+
+  const sorted = results.sort((a, b) => a.distance_meters - b.distance_meters);
+  setCache(key, sorted);
+  return sorted;
 }

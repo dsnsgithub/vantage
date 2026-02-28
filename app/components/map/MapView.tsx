@@ -31,27 +31,32 @@ function createMarkerEl(
   isTopPick: boolean,
   isSelected: boolean
 ): HTMLDivElement {
+  const wrapper = document.createElement("div");
+  wrapper.style.cssText = "cursor: pointer;";
+
   const el = document.createElement("div");
   const color = getMarkerColor(score);
   el.className = "vantage-marker";
   el.style.cssText = `
     width: 32px; height: 32px; border-radius: 50%;
     background: ${color}; display: flex; align-items: center;
-    justify-content: center; cursor: pointer; color: #2C2416;
+    justify-content: center; color: #2C2416;
     font-weight: 700; font-size: 12px;
     box-shadow: 0 0 20px ${color}88, 0 0 60px ${color}33;
-    transition: transform 0.2s, box-shadow 0.2s;
-    ${isSelected ? "transform: scale(1.3); ring: 2px solid white;" : ""}
+    transition: scale 0.2s ease;
+    scale: ${isSelected ? "1.3" : "1"};
     ${isTopPick ? "animation: pulse-glow 2s ease-in-out infinite;" : ""}
   `;
   el.textContent = String(rank);
-  el.addEventListener("mouseenter", () => {
-    el.style.transform = "scale(1.2)";
+
+  wrapper.appendChild(el);
+  wrapper.addEventListener("mouseenter", () => {
+    el.style.scale = "1.2";
   });
-  el.addEventListener("mouseleave", () => {
-    el.style.transform = isSelected ? "scale(1.3)" : "scale(1)";
+  wrapper.addEventListener("mouseleave", () => {
+    el.style.scale = isSelected ? "1.3" : "1";
   });
-  return el;
+  return wrapper;
 }
 
 function createAmenityMarkerEl(amenity: AmenityResult): HTMLDivElement {
@@ -98,10 +103,19 @@ export function MapView({
     mapboxgl.accessToken = token;
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
-      style: MAP_STYLE,
+      style: "mapbox://styles/mapbox/standard",
       center: [IRVINE_CENTER.lng, IRVINE_CENTER.lat],
       zoom: MAP_DEFAULT_ZOOM,
+      pitch: 55,
+      bearing: -15,
+      antialias: true,
       attributionControl: false,
+    });
+
+    map.current.on("style.load", () => {
+      map.current!.setConfigProperty("basemap", "lightPreset", "dusk");
+      map.current!.setConfigProperty("basemap", "showPointOfInterestLabels", false);
+      map.current!.setConfigProperty("basemap", "showTransitLabels", false);
     });
 
     map.current.addControl(

@@ -2,6 +2,7 @@ import type { ValuationResult, ComparableSale, Property } from "@/lib/types";
 import { VALUATION_COMP_RADIUS_MILES } from "@/lib/constants";
 import propertiesData from "@/data/properties.json";
 import compsData from "@/data/comparable-sales.json";
+import { getCached, setCache } from "@/lib/cache";
 
 const properties = propertiesData as Property[];
 const allComps = compsData as ComparableSale[];
@@ -11,6 +12,10 @@ const MILES_TO_DEG = 1 / 69;
 export async function getValuation(
   propertyId: string
 ): Promise<ValuationResult> {
+  const key = `valuation:${propertyId}`;
+  const cached = getCached<ValuationResult>(key);
+  if (cached) return cached;
+
   const property = properties.find((p) => p.id === propertyId);
 
   if (!property) {
@@ -74,11 +79,13 @@ export async function getValuation(
     assessment = `Priced ${Math.round(pctDiff)}% above the area median per square foot. Premium pricing — verify what justifies the premium.`;
   }
 
-  return {
+  const result: ValuationResult = {
     asking_price_per_sqft: Math.round(askingPpsf),
     area_median_per_sqft: Math.round(medianPpsf),
     percentile,
     comparable_sales: nearbyComps,
     assessment,
   };
+  setCache(key, result);
+  return result;
 }

@@ -23,18 +23,18 @@ You have 6 tools at your disposal. Use them autonomously to gather comprehensive
 5. get_amenities - Find nearby amenities (YOU decide which types based on user's lifestyle)
 6. get_valuation - Compare property pricing against recent sales
 
-WORKFLOW:
-1. First, call search_properties to find matching listings
-2. For the top 5 candidates, call analyze_streetscape, get_crime_stats, get_climate_risk, and get_valuation
-3. Reason about which amenity types matter based on the user's query:
-   - "kids" or "family" → school, kindergarten, playground, childcare, park
-   - "bike" or "cycling" → bicycle_rental, bicycle_shop, park
-   - "food" or "restaurants" → restaurant, cafe, marketplace
-   - "quiet" → park, library (avoid nightlife areas)
+WORKFLOW — MINIMIZE TOOL CALLS:
+1. Call search_properties ONCE to find matching listings
+2. Pick the TOP 3 candidates only. For each, call ALL of: analyze_streetscape, get_crime_stats, get_climate_risk, and get_valuation.
+3. Call get_amenities ONCE per candidate with all relevant types in a single call. Choose types based on the user's query:
+   - "kids" or "family" → school, kindergarten, playground, park
+   - "bike" or "cycling" → bicycle_rental, park
+   - "food" or "restaurants" → restaurant, cafe
+   - "quiet" → park, library
    - "transit" or "commute" → bus_stop, train_station
    - Default: school, bus_stop, supermarket, park
-4. Call get_amenities with the reasoned types for each top candidate
-5. Synthesize all data into a ranked recommendation
+4. Synthesize all data into a ranked recommendation
+IMPORTANT: Do NOT call the same tool twice with identical arguments. Keep total tool calls under 20.
 
 RESPONSE FORMAT:
 After gathering all data, respond with a JSON block wrapped in \`\`\`json markers containing an AgentResponse object with this structure:
@@ -74,7 +74,7 @@ export function createAgentStream(
   messages: { role: "user" | "assistant"; content: string }[]
 ) {
   return streamText({
-    model: openrouter("stepfun/step-3.5-flash"),
+    model: openrouter("google/gemini-2.5-flash"),
     system: SYSTEM_PROMPT,
     messages,
     tools: {

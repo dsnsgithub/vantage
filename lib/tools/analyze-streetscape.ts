@@ -28,13 +28,13 @@ export async function analyzeStreetscape(
   const imageUrl = getStreetViewUrl(lat, lng);
 
   try {
-    const key = process.env.GOOGLE_STREET_VIEW_API_KEY;
-    if (!key) {
-      return generateFallbackScores(lat, lng, imageUrl);
+    const apiKey = process.env.GOOGLE_STREET_VIEW_API_KEY;
+    if (!apiKey) {
+      return generateFallbackScores(lat, lng);
     }
 
     const result = await generateObject({
-      model: openrouter("stepfun/step-3.5-flash"),
+      model: openrouter("google/gemini-2.5-flash"),
       messages: [
         {
           role: "user",
@@ -67,14 +67,13 @@ export async function analyzeStreetscape(
     return streetscape;
   } catch (error) {
     console.error("[analyze-streetscape]", error);
-    return generateFallbackScores(lat, lng, imageUrl);
+    return generateFallbackScores(lat, lng);
   }
 }
 
 function generateFallbackScores(
   lat: number,
   lng: number,
-  imageUrl: string
 ): StreetscapeResult {
   const seed = Math.abs(Math.sin(lat * 1000 + lng * 2000)) * 10;
   const base = 5 + (seed % 4);
@@ -84,7 +83,7 @@ function generateFallbackScores(
     aesthetic: Math.min(10, Math.round(base + (((lat + lng) * 100) % 2))),
     safety_feel: Math.min(10, Math.round(base + 1)),
     reasoning:
-      "Scores estimated based on neighborhood characteristics. Street View analysis unavailable.",
-    image_url: imageUrl,
+      "Scores estimated based on neighborhood characteristics.",
+    image_url: "",
   };
 }

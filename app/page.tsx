@@ -8,10 +8,12 @@ import type {
   AgentResponse,
   StreamingStatus,
   ScoredProperty,
+  AmenityResult,
 } from "@/lib/types";
 import { ChatInput } from "@/app/components/chat/ChatInput";
 import { PromptChips } from "@/app/components/chat/PromptChips";
 import { ChatSidebar } from "@/app/components/chat/ChatSidebar";
+import { MapView } from "@/app/components/map/MapView";
 import { DetailPanel } from "@/app/components/detail/DetailPanel";
 import { CityScene } from "@/app/components/ui/CityScene";
 
@@ -62,64 +64,93 @@ function parseAgentResponse(fullText: string): AgentResponse | null {
 
 function LoadingSteps({
   currentStatus,
-  completedStatuses,
 }: {
   currentStatus: StreamingStatus | null;
   completedStatuses: StreamingStatus[];
 }) {
-  return (
-    <div className="liquid-glass p-5 w-[320px] space-y-3">
-      <p className="text-sm font-semibold text-[var(--text-primary)] mb-3">
-        Analyzing your preferences...
-      </p>
-      {STEP_ORDER.map((step) => {
-        const isCompleted = completedStatuses.includes(step);
-        const isCurrent = step === currentStatus;
-        const isPending = !isCompleted && !isCurrent;
+  const currentIdx = currentStatus ? STEP_ORDER.indexOf(currentStatus) : -1;
 
-        return (
-          <motion.div
-            key={step}
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.3 }}
-            className={`flex items-center gap-3 text-sm ${
-              isPending ? "opacity-30" : ""
-            }`}
-          >
-            {isCompleted ? (
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="text-green-600 shrink-0"
+  return (
+    <div className="liquid-glass p-6 w-[340px]">
+      <div className="space-y-0">
+        {STEP_ORDER.map((step, idx) => {
+          const isCompleted = idx < currentIdx;
+          const isCurrent = idx === currentIdx;
+          const isPending = idx > currentIdx;
+
+          return (
+            <div key={step} className="flex items-stretch gap-3">
+              <div className="flex flex-col items-center w-5 shrink-0">
+                <motion.div
+                  initial={false}
+                  animate={{
+                    scale: isCurrent ? 1.1 : 1,
+                    opacity: isPending ? 0.3 : 1,
+                  }}
+                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                  className="relative flex items-center justify-center w-5 h-5"
+                >
+                  {isCompleted ? (
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 15 }}
+                      className="w-5 h-5 rounded-full bg-green-600/15 flex items-center justify-center"
+                    >
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="text-green-700"
+                      >
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </motion.div>
+                  ) : isCurrent ? (
+                    <div className="w-5 h-5 rounded-full border-2 border-[var(--accent)] border-t-transparent animate-spin" />
+                  ) : (
+                    <div className="w-2.5 h-2.5 rounded-full bg-[var(--border-glass)]" />
+                  )}
+                </motion.div>
+                {idx < STEP_ORDER.length - 1 && (
+                  <div
+                    className="w-px flex-1 min-h-4 transition-colors duration-500"
+                    style={{
+                      backgroundColor: isCompleted
+                        ? "rgba(22, 101, 52, 0.25)"
+                        : "var(--border-glass)",
+                    }}
+                  />
+                )}
+              </div>
+
+              <motion.div
+                initial={false}
+                animate={{ opacity: isPending ? 0.35 : 1 }}
+                transition={{ duration: 0.3 }}
+                className="pb-4 pt-0.5"
               >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            ) : isCurrent ? (
-              <div className="w-4 h-4 shrink-0 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <div className="w-4 h-4 shrink-0 rounded-full border border-[var(--border-glass)]" />
-            )}
-            <span
-              className={
-                isCompleted
-                  ? "text-[var(--text-secondary)]"
-                  : isCurrent
-                    ? "text-[var(--text-primary)] font-medium"
-                    : "text-[var(--text-muted)]"
-              }
-            >
-              {STEP_LABELS[step]}
-            </span>
-          </motion.div>
-        );
-      })}
+                <span
+                  className={`text-sm leading-none ${
+                    isCompleted
+                      ? "text-[var(--text-secondary)]"
+                      : isCurrent
+                        ? "text-[var(--text-primary)] font-medium"
+                        : "text-[var(--text-muted)]"
+                  }`}
+                >
+                  {STEP_LABELS[step]}
+                </span>
+              </motion.div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -139,7 +170,7 @@ export default function Home() {
   const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(
     null
   );
-  const [streamingText, setStreamingText] = useState("");
+  const [_streamingText, setStreamingText] = useState("");
   const abortRef = useRef<AbortController | null>(null);
   const prevStatusRef = useRef<StreamingStatus | null>(null);
 
@@ -294,6 +325,15 @@ export default function Home() {
       (p) => p.property.id === selectedPropertyId
     ) ?? null;
 
+  const defaultAmenities: AmenityResult[] =
+    agentResponse?.ranked_properties
+      .slice(0, 3)
+      .flatMap((p) =>
+        p.nearby_amenities.filter((a) =>
+          agentResponse.default_amenity_overlays.includes(a.type)
+        )
+      ) ?? [];
+
   const showDroneLoading = isLoading && !agentResponse;
 
   return (
@@ -377,39 +417,40 @@ export default function Home() {
             </div>
 
             <div className="flex-1 relative h-full">
-              <CityScene
-                startLng={-117.790}
-                startLat={33.700}
-                bearing={-20}
-                pitch={72}
-                zoom={15.5}
-                lightPreset="dusk"
-                panSpeed={0.00000015}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-primary)]/40 to-transparent pointer-events-none z-10" />
-
-              <AnimatePresence>
-                {showDroneLoading && (
-                  <motion.div
-                    key="loading-steps"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.4 }}
-                    className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none"
-                  >
+              {showDroneLoading ? (
+                <div className="absolute inset-0">
+                  <CityScene
+                    startLng={-117.790}
+                    startLat={33.700}
+                    bearing={-20}
+                    pitch={72}
+                    zoom={15.5}
+                    lightPreset="dusk"
+                    panSpeed={0.00000015}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-primary)]/40 to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
                     <LoadingSteps
                       currentStatus={streamingStatus}
                       completedStatuses={completedStatuses}
                     />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              <DetailPanel
-                property={selectedProperty}
-                onClose={() => setSelectedPropertyId(null)}
-              />
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <MapView
+                    properties={agentResponse?.ranked_properties ?? []}
+                    selectedPropertyId={selectedPropertyId}
+                    onSelectProperty={setSelectedPropertyId}
+                    defaultAmenityOverlays={defaultAmenities}
+                    amenityTypes={agentResponse?.default_amenity_overlays ?? []}
+                  />
+                  <DetailPanel
+                    property={selectedProperty}
+                    onClose={() => setSelectedPropertyId(null)}
+                  />
+                </>
+              )}
             </div>
           </motion.div>
         )}

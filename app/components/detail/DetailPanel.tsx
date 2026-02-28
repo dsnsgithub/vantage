@@ -112,83 +112,93 @@ export function DetailPanel({
               <span className="text-sm text-[var(--text-muted)]">/ 10 overall</span>
             </div>
 
-            <RadarChart
-              scores={property.dimension_scores}
-              onDimensionClick={onToggleOverlay}
-            />
+            {property.dimension_scores && (
+              <>
+                <RadarChart
+                  scores={property.dimension_scores}
+                  onDimensionClick={onToggleOverlay}
+                />
 
-            <div className="space-y-2">
-              <ScoreRow label="Transit" value={property.dimension_scores.transit} />
-              <ScoreRow label="Walkability" value={property.dimension_scores.walkability} />
-              <ScoreRow label="Schools" value={property.dimension_scores.schools} />
-              <ScoreRow label="Safety" value={property.dimension_scores.safety} />
-              <ScoreRow label="Noise" value={property.dimension_scores.noise} />
-              <ScoreRow label="Greenness" value={property.dimension_scores.greenness} />
-              <ScoreRow label="Value" value={property.dimension_scores.financial_health} />
-              <ScoreRow label="Climate" value={property.dimension_scores.climate_risk} />
-            </div>
+                <div className="space-y-2">
+                  <ScoreRow label="Transit" value={property.dimension_scores.transit} />
+                  <ScoreRow label="Walkability" value={property.dimension_scores.walkability} />
+                  <ScoreRow label="Schools" value={property.dimension_scores.schools} />
+                  <ScoreRow label="Safety" value={property.dimension_scores.safety} />
+                  <ScoreRow label="Noise" value={property.dimension_scores.noise} />
+                  <ScoreRow label="Greenness" value={property.dimension_scores.greenness} />
+                  <ScoreRow label="Value" value={property.dimension_scores.financial_health} />
+                  <ScoreRow label="Climate" value={property.dimension_scores.climate_risk} />
+                </div>
+              </>
+            )}
 
-            <div className="glass p-3 space-y-2">
-              <h3 className="text-sm font-semibold">Safety Analysis</h3>
-              <div className="flex items-center gap-2">
-                <GradeBadge grade={property.crime.safety_grade} />
-                <span className="text-xs text-[var(--text-secondary)]">
-                  {property.crime.neighborhood}
-                </span>
-              </div>
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                Violent: {property.crime.violent_crime_rate}/100k &middot;
-                Property: {property.crime.property_crime_rate}/100k &middot;
-                vs. city: {property.crime.vs_city_avg} &middot;
-                vs. national: {property.crime.vs_national_avg}
-              </p>
-              {property.streetscape.reasoning && (
-                <p className="text-xs text-[var(--text-muted)] italic">
-                  Street view: &ldquo;{property.streetscape.reasoning}&rdquo;
+            {property.crime && (
+              <div className="glass p-3 space-y-2">
+                <h3 className="text-sm font-semibold">Safety Analysis</h3>
+                <div className="flex items-center gap-2">
+                  <GradeBadge grade={property.crime.safety_grade} />
+                  <span className="text-xs text-[var(--text-secondary)]">
+                    {property.crime.neighborhood}
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  Violent: {property.crime.violent_crime_rate}/100k &middot;
+                  Property: {property.crime.property_crime_rate}/100k &middot;
+                  vs. city: {property.crime.vs_city_avg} &middot;
+                  vs. national: {property.crime.vs_national_avg}
                 </p>
-              )}
-            </div>
-
-            <div className="glass p-3 space-y-2">
-              <h3 className="text-sm font-semibold">Climate Risk</h3>
-              <p className="text-xs text-[var(--text-secondary)]">
-                <span
-                  className={`font-medium ${
-                    property.climate.risk_level === "minimal"
-                      ? "text-green-400"
-                      : property.climate.risk_level === "moderate"
-                        ? "text-amber-400"
-                        : "text-red-400"
-                  }`}
-                >
-                  {property.climate.risk_level.toUpperCase()}
-                </span>{" "}
-                &mdash; {property.climate.description}
-              </p>
-            </div>
-
-            <div className="glass p-3 space-y-2">
-              <h3 className="text-sm font-semibold">Valuation</h3>
-              <div className="flex items-center gap-4 text-xs">
-                <div>
-                  <span className="text-[var(--text-muted)]">Asking: </span>
-                  <span className="font-medium">
-                    ${property.valuation.asking_price_per_sqft}/sqft
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[var(--text-muted)]">Area median: </span>
-                  <span className="font-medium">
-                    ${property.valuation.area_median_per_sqft}/sqft
-                  </span>
-                </div>
+                {property.streetscape?.reasoning && (
+                  <p className="text-xs text-[var(--text-muted)] italic">
+                    Street view: &ldquo;{property.streetscape.reasoning}&rdquo;
+                  </p>
+                )}
               </div>
-              <p className="text-xs text-[var(--text-secondary)]">
-                {property.valuation.assessment}
-              </p>
-            </div>
+            )}
 
-            {property.streetscape.image_url && (
+            {property.climate && (
+              <div className="glass p-3 space-y-2">
+                <h3 className="text-sm font-semibold">Climate Risk</h3>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  <span
+                    className={`font-medium ${
+                      property.climate.risk_level === "minimal"
+                        ? "text-green-400"
+                        : property.climate.risk_level === "moderate"
+                          ? "text-amber-400"
+                          : "text-red-400"
+                    }`}
+                  >
+                    {property.climate.risk_level.toUpperCase()}
+                  </span>{" "}
+                  &mdash; {property.climate.description}
+                </p>
+              </div>
+            )}
+
+            {property.valuation && (
+              <div className="glass p-3 space-y-2">
+                <h3 className="text-sm font-semibold">Valuation</h3>
+                <div className="flex items-center gap-4 text-xs">
+                  <div>
+                    <span className="text-[var(--text-muted)]">Asking: </span>
+                    <span className="font-medium">
+                      ${property.valuation.asking_price_per_sqft}/sqft
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[var(--text-muted)]">Area median: </span>
+                    <span className="font-medium">
+                      ${property.valuation.area_median_per_sqft}/sqft
+                    </span>
+                  </div>
+                </div>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {property.valuation.assessment}
+                </p>
+              </div>
+            )}
+
+            {property.streetscape?.image_url && (
               <div>
                 <h3 className="text-sm font-semibold mb-2">Street View</h3>
                 <StreetViewPhoto
@@ -198,7 +208,7 @@ export function DetailPanel({
               </div>
             )}
 
-            {property.nearby_amenities.length > 0 && (
+            {property.nearby_amenities?.length > 0 && (
               <div className="glass p-3 space-y-2">
                 <h3 className="text-sm font-semibold">Nearby Amenities</h3>
                 <div className="space-y-1 max-h-40 overflow-y-auto">

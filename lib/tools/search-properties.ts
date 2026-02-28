@@ -1,11 +1,15 @@
 import type { Property, SearchPropertiesInput } from "@/lib/types";
 import propertiesData from "@/data/properties.json";
+import { getCached, setCache } from "@/lib/cache";
 
 const properties = propertiesData as Property[];
 
 export async function searchProperties(
   input: SearchPropertiesInput
 ): Promise<Property[]> {
+  const key = `search:${input.location ?? ""}:${input.max_price ?? ""}:${input.min_beds ?? ""}:${input.property_type ?? ""}`;
+  const cached = getCached<Property[]>(key);
+  if (cached) return cached;
   let results = [...properties];
 
   if (input.max_price) {
@@ -41,5 +45,7 @@ export async function searchProperties(
     }
   }
 
-  return results.slice(0, 12);
+  const final = results.slice(0, 12);
+  setCache(key, final);
+  return final;
 }
