@@ -1,65 +1,314 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useCallback, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { nanoid } from "nanoid";
+import type {
+  ChatMessage as ChatMessageType,
+  AgentResponse,
+  StreamingStatus,
+  ScoredProperty,
+  AmenityResult,
+} from "@/lib/types";
+import { ChatInput } from "@/app/components/chat/ChatInput";
+import { PromptChips } from "@/app/components/chat/PromptChips";
+import { ChatSidebar } from "@/app/components/chat/ChatSidebar";
+import { MapView } from "@/app/components/map/MapView";
+import { DetailPanel } from "@/app/components/detail/DetailPanel";
+
+type AppView = "landing" | "split";
+
+function parseAgentResponse(fullText: string): AgentResponse | null {
+  const jsonMatch = fullText.match(/```json\s*([\s\S]*?)```/);
+  if (jsonMatch) {
+    try {
+      return JSON.parse(jsonMatch[1]) as AgentResponse;
+    } catch {
+      /* ignore */
+    }
+  }
+  try {
+    const braceStart = fullText.indexOf("{");
+    const braceEnd = fullText.lastIndexOf("}");
+    if (braceStart !== -1 && braceEnd > braceStart) {
+      const candidate = fullText.substring(braceStart, braceEnd + 1);
+      const parsed = JSON.parse(candidate);
+      if (parsed.ranked_properties) return parsed as AgentResponse;
+    }
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
 
 export default function Home() {
+  const [view, setView] = useState<AppView>("landing");
+  const [messages, setMessages] = useState<ChatMessageType[]>([]);
+  const [agentResponse, setAgentResponse] = useState<AgentResponse | null>(
+    null
+  );
+  const [streamingStatus, setStreamingStatus] =
+    useState<StreamingStatus | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(
+    null
+  );
+  const [streamingText, setStreamingText] = useState("");
+  const abortRef = useRef<AbortController | null>(null);
+
+  const sendMessage = useCallback(
+    async (content: string) => {
+      if (isLoading) return;
+
+      const userMsg: ChatMessageType = {
+        id: nanoid(),
+        role: "user",
+        content,
+        timestamp: Date.now(),
+      };
+
+      const newMessages = [...messages, userMsg];
+      setMessages(newMessages);
+      setIsLoading(true);
+      setStreamingStatus("searching_properties");
+      setStreamingText("");
+
+      if (view === "landing") {
+        setView("split");
+      }
+
+      abortRef.current = new AbortController();
+
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: newMessages.map((m) => ({
+              role: m.role,
+              content: m.content,
+            })),
+          }),
+          signal: abortRef.current.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error(`API error: ${response.status}`);
+        }
+
+        const reader = response.body?.getReader();
+        if (!reader) throw new Error("No response body");
+
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let fullText = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            const jsonStr = line.slice(6).trim();
+            if (!jsonStr) continue;
+
+            try {
+              const event = JSON.parse(jsonStr);
+
+              if (event.type === "status") {
+                setStreamingStatus(event.status as StreamingStatus);
+              } else if (event.type === "text") {
+                fullText += event.content;
+                setStreamingText(fullText);
+              } else if (event.type === "done") {
+                setStreamingStatus(null);
+
+                const parsed = parseAgentResponse(fullText);
+                if (parsed) {
+                  setAgentResponse(parsed);
+                  setSelectedPropertyId(
+                    parsed.ranked_properties[0]?.property.id ?? null
+                  );
+                }
+
+                const displayText = parsed
+                  ? parsed.reasoning
+                  : fullText.replace(/```json[\s\S]*?```/g, "").trim() ||
+                    fullText;
+
+                const assistantMsg: ChatMessageType = {
+                  id: nanoid(),
+                  role: "assistant",
+                  content: displayText,
+                  agent_response: parsed ?? undefined,
+                  timestamp: Date.now(),
+                };
+                setMessages((prev) => [...prev, assistantMsg]);
+              } else if (event.type === "error") {
+                const errMsg: ChatMessageType = {
+                  id: nanoid(),
+                  role: "assistant",
+                  content:
+                    event.message ??
+                    "An error occurred. Please try again.",
+                  timestamp: Date.now(),
+                };
+                setMessages((prev) => [...prev, errMsg]);
+              }
+            } catch {
+              /* ignore parse errors for partial chunks */
+            }
+          }
+        }
+      } catch (error) {
+        if ((error as Error).name !== "AbortError") {
+          console.error("[page] Error:", error);
+          const errMsg: ChatMessageType = {
+            id: nanoid(),
+            role: "assistant",
+            content: "Something went wrong. Please try again.",
+            timestamp: Date.now(),
+          };
+          setMessages((prev) => [...prev, errMsg]);
+        }
+      } finally {
+        setIsLoading(false);
+        setStreamingStatus(null);
+        setStreamingText("");
+      }
+    },
+    [isLoading, messages, view]
+  );
+
+  const selectedProperty: ScoredProperty | null =
+    agentResponse?.ranked_properties.find(
+      (p) => p.property.id === selectedPropertyId
+    ) ?? null;
+
+  const defaultAmenities: AmenityResult[] =
+    agentResponse?.ranked_properties
+      .slice(0, 3)
+      .flatMap((p) =>
+        p.nearby_amenities.filter((a) =>
+          agentResponse.default_amenity_overlays.includes(a.type)
+        )
+      ) ?? [];
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="h-screen w-screen overflow-hidden">
+      <AnimatePresence mode="wait">
+        {view === "landing" ? (
+          <motion.div
+            key="landing"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.4 }}
+            className="flex flex-col items-center justify-center h-full px-4 gap-8"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="text-center space-y-3"
+            >
+              <h1 className="text-5xl font-bold tracking-tight bg-gradient-to-r from-white via-purple-200 to-purple-400 bg-clip-text text-transparent">
+                Vantage
+              </h1>
+              <p className="text-[var(--text-secondary)] text-lg max-w-md">
+                Describe your ideal home. Our AI will analyze neighborhoods,
+                safety, schools, and more.
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="w-full max-w-2xl"
+            >
+              <ChatInput
+                onSubmit={sendMessage}
+                disabled={isLoading}
+                isLanding
+                placeholder="Describe your ideal home in Irvine..."
+              />
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+            >
+              <PromptChips onSelect={sendMessage} />
+            </motion.div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="split"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.4 }}
+            className="flex h-full"
           >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <div className="w-[380px] shrink-0 h-full">
+              <ChatSidebar
+                messages={messages}
+                agentResponse={agentResponse}
+                onSendMessage={sendMessage}
+                isLoading={isLoading}
+                streamingStatus={streamingStatus}
+                onSelectProperty={setSelectedPropertyId}
+                selectedPropertyId={selectedPropertyId}
+              />
+            </div>
+
+            <div className="flex-1 relative h-full">
+              <MapView
+                properties={agentResponse?.ranked_properties ?? []}
+                selectedPropertyId={selectedPropertyId}
+                onSelectProperty={setSelectedPropertyId}
+                defaultAmenityOverlays={defaultAmenities}
+                amenityTypes={agentResponse?.default_amenity_overlays ?? []}
+              />
+
+              <DetailPanel
+                property={selectedProperty}
+                onClose={() => setSelectedPropertyId(null)}
+              />
+
+              {isLoading && !agentResponse && (
+                <div className="absolute inset-0 flex items-center justify-center bg-[var(--bg-primary)]/60 backdrop-blur-sm z-30">
+                  <div className="glass p-6 text-center space-y-3">
+                    <div className="flex justify-center">
+                      <div className="w-8 h-8 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin" />
+                    </div>
+                    <p className="text-sm text-[var(--text-secondary)]">
+                      {streamingStatus
+                        ? (() => {
+                            const labels: Record<string, string> = {
+                              searching_properties: "Searching properties...",
+                              analyzing_streetscapes: "Analyzing streetscapes...",
+                              checking_crime: "Checking crime statistics...",
+                              checking_flood_zones: "Checking flood zones...",
+                              finding_amenities: "Finding nearby amenities...",
+                              comparing_valuations: "Comparing valuations...",
+                              generating_response: "Generating recommendations...",
+                            };
+                            return labels[streamingStatus] ?? "Processing...";
+                          })()
+                        : "Analyzing your preferences..."}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </main>
   );
 }
