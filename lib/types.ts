@@ -82,18 +82,6 @@ export interface ValuationResult {
   assessment: string;
 }
 
-export interface ScoredProperty {
-  property: Property;
-  overall_score: number;
-  dimension_scores: DimensionScores;
-  streetscape: StreetscapeResult;
-  crime: CrimeStatsResult;
-  climate: ClimateRiskResult;
-  nearby_amenities: AmenityResult[];
-  valuation: ValuationResult;
-  ai_summary: string;
-}
-
 export interface DimensionScores {
   transit: number;
   walkability: number;
@@ -111,6 +99,18 @@ export interface PreferenceChip {
   dimension: keyof DimensionScores;
 }
 
+export interface ScoredProperty {
+  property: Property;
+  overall_score: number;
+  dimension_scores: DimensionScores;
+  streetscape: StreetscapeResult;
+  crime: CrimeStatsResult;
+  climate: ClimateRiskResult;
+  nearby_amenities: AmenityResult[];
+  valuation: ValuationResult;
+  ai_summary: string;
+}
+
 export interface AgentResponse {
   ranked_properties: ScoredProperty[];
   preference_chips: PreferenceChip[];
@@ -124,6 +124,12 @@ export interface ChatMessage {
   content: string;
   agent_response?: AgentResponse;
   timestamp: number;
+}
+
+export interface FloodZoneFeature {
+  type: string;
+  geometry?: unknown;
+  properties?: Record<string, unknown>;
 }
 
 export type StreamingStatus =
