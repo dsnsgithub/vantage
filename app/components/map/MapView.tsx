@@ -1,12 +1,12 @@
 "use client";
 
-import type { AmenityResult, ScoredProperty } from "@/lib/types";
+import type { ScoredProperty } from "@/lib/types";
 
 export interface MapViewProps {
   properties?: ScoredProperty[];
   selectedPropertyId?: string | null;
   onSelectProperty?: (id: string) => void;
-  defaultAmenityOverlays?: AmenityResult[];
+  defaultAmenityOverlays?: string[];
 }
 
 export function MapView({
