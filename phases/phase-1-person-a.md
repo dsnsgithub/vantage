@@ -81,7 +81,7 @@ export const IRVINE_CENTER = { lat: 33.6846, lng: -117.8265 } as const;
 
 // Default map config
 export const MAP_DEFAULT_ZOOM = 12;
-export const MAP_STYLE = "mapbox://styles/mapbox/dark-v11";
+export const MAP_STYLE = "mapbox://styles/mapbox/streets-v12";
 
 // API endpoints
 export const FEMA_NFHL_URL =

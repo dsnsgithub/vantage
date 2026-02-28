@@ -237,7 +237,7 @@ The design should feel like a premium product, not a hackathon prototype.
 
 ### Visual Language
 
-- **Cream parchment base theme** with ink-toned text. Think: refined field guide + traditional map table, not a dark dashboard.
+- **Cream parchment base theme** with ink-toned text. Think: refined field guide + traditional map table, not a high-contrast dashboard.
 - **Warm translucent panels** for sidebar and detail panels (soft blur, subtle border, paper-like surface).
 - **Soft halo emphasis** as the primary visual signal for scoring. No neon colors -- use muted sage, ochre, and terracotta accents that feel calm and legible.
 - **Minimal chrome**. Prefer soft borders and layered paper shadows over hard UI framing.

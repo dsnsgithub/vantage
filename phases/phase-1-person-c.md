@@ -1,7 +1,7 @@
 # Phase 1 — Person C (Chat UI + UX)
 
 **Branch:** `phase-1/person-c`
-**Role:** Set up the dark theme, global CSS, layout, and create empty shell components so everyone can import from them in Phase 2.
+**Role:** Set up the cream theme, global CSS, layout, and create empty shell components so everyone can import from them in Phase 2.
 **Time budget:** ~3 hours
 
 Read `AGENTS.md` at the project root before starting. Follow all coding conventions listed there.
@@ -18,45 +18,45 @@ git checkout -b phase-1/person-c
 
 ## Task 1: Set up `app/globals.css`
 
-Replace the default Next.js globals.css with the Vantage dark theme foundation. This file is SHARED and will be frozen after Phase 1.
+Replace the default Next.js globals.css with the Vantage cream theme foundation. This file is SHARED and will be frozen after Phase 1.
 
 The file should include:
 - Tailwind v4 import
-- CSS custom properties for the dark theme color palette
+- CSS custom properties for the cream palette
 - Glassmorphism utility class
 - Glow effect utilities (green, amber, red)
 - Pulse animation keyframes for the #1 property marker
 - Skeleton shimmer animation for loading states
-- Base body styling (dark background, light text, smooth font rendering)
+- Base body styling (cream background, warm text, smooth font rendering)
 
 ```css
 @import "tailwindcss";
 
 :root {
   /* Base palette */
-  --bg-primary: #0a0a0f;
-  --bg-secondary: #12121a;
-  --bg-glass: rgba(255, 255, 255, 0.05);
-  --border-glass: rgba(255, 255, 255, 0.1);
-  --text-primary: #f0f0f5;
-  --text-secondary: #8a8a9a;
-  --text-muted: #5a5a6a;
+  --bg-primary: #f7f1e6;
+  --bg-secondary: #efe5d4;
+  --bg-glass: rgba(255, 249, 240, 0.82);
+  --border-glass: rgba(137, 114, 82, 0.18);
+  --text-primary: #312518;
+  --text-secondary: #625340;
+  --text-muted: #8d7a63;
 
   /* Glow colors */
-  --glow-green: rgba(74, 222, 128, 0.6);
-  --glow-amber: rgba(251, 191, 36, 0.6);
-  --glow-red: rgba(248, 113, 113, 0.6);
-  --glow-green-soft: rgba(74, 222, 128, 0.15);
-  --glow-amber-soft: rgba(251, 191, 36, 0.15);
-  --glow-red-soft: rgba(248, 113, 113, 0.15);
+  --glow-green: rgba(115, 139, 108, 0.34);
+  --glow-amber: rgba(188, 150, 95, 0.32);
+  --glow-red: rgba(181, 118, 97, 0.3);
+  --glow-green-soft: rgba(115, 139, 108, 0.16);
+  --glow-amber-soft: rgba(188, 150, 95, 0.14);
+  --glow-red-soft: rgba(181, 118, 97, 0.12);
 
   /* Accent */
-  --accent: rgba(139, 92, 246, 0.8);
-  --accent-soft: rgba(139, 92, 246, 0.15);
+  --accent: rgba(120, 135, 94, 0.95);
+  --accent-soft: rgba(120, 135, 94, 0.12);
 }
 
 body {
-  background: var(--bg-primary);
+  background: linear-gradient(180deg, #fcf8f0 0%, var(--bg-primary) 48%, #f1e7d6 100%);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -108,7 +108,7 @@ body {
   border-radius: 0.5rem;
 }
 
-/* Scrollbar styling for dark theme */
+/* Scrollbar styling for cream theme */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -116,11 +116,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(137, 114, 82, 0.24);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(137, 114, 82, 0.34);
 }
 ```
 
@@ -159,7 +159,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]`}
       >
@@ -455,12 +455,12 @@ Note: If Person A's `lib/types.ts` isn't merged yet, you can temporarily create 
 
 ## Completion checklist
 
-- [ ] `app/globals.css` — dark theme CSS variables, glassmorphism, glow utilities, pulse + shimmer animations, scrollbar styling
-- [ ] `app/layout.tsx` — Geist fonts, metadata, dark body styling
+- [ ] `app/globals.css` — cream theme CSS variables, glass panels, glow utilities, pulse + shimmer animations, scrollbar styling
+- [ ] `app/layout.tsx` — Geist fonts, metadata, cream body styling
 - [ ] `app/page.tsx` — minimal placeholder with "Vantage" title
 - [ ] `app/components/chat/` — 5 shell components (ChatInput, ChatMessage, ChatSidebar, StatusBar, PromptChips)
 - [ ] `app/components/map/` — 4 shell components (MapView, PropertyMarker, MapOverlays, GlowMarker)
 - [ ] `app/components/detail/` — 3 shell components (DetailPanel, RadarChart, StreetViewPhoto)
 - [ ] All components have correct props interfaces matching the shared types
 - [ ] `pnpm build` succeeds with zero errors
-- [ ] Commit with: `feat(ui): set up dark theme, layout, and component shells`
+- [ ] Commit with: `feat(ui): set up cream theme, layout, and component shells`
