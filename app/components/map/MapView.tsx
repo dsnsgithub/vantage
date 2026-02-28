@@ -8,7 +8,7 @@ import {
   MAP_DEFAULT_ZOOM,
   MAP_STYLE,
 } from "@/lib/constants";
-import type { AmenityResult, ScoredProperty } from "@/lib/types";
+import type { ScoredProperty } from "@/lib/types";
 import { renderAmenityMarkers } from "@/app/components/map/MapOverlays";
 import { createMarkerElement } from "@/app/components/map/PropertyMarker";
 
@@ -16,7 +16,7 @@ export interface MapViewProps {
   properties?: ScoredProperty[];
   selectedPropertyId?: string | null;
   onSelectProperty?: (id: string) => void;
-  defaultAmenityOverlays?: AmenityResult[];
+  defaultAmenityOverlays?: string[];
 }
 
 const mapToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
