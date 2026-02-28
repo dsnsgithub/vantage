@@ -4,7 +4,7 @@
 
 **Product:** Vantage
 **Track:** Best Use of AI in Real Estate -- First American
-**Team Size:** 2
+**Team Size:** 3
 **Timeline:** 30 hours
 **Stack:** Next.js, Gemini 3.1 Pro, Mapbox GL JS
 
@@ -281,28 +281,12 @@ The track calls out specific categories. Here's how Vantage v3 hits each one:
 
 ---
 
-## Work Split (2 People, ~30 Hours)
+## Work Split (3 People, ~30 Hours)
 
-### Person A (Frontend + Map + UX)
+See `AGENTS.md` for detailed file ownership and phase-by-phase task assignments.
 
-- Next.js scaffold, Tailwind, Mapbox dark theme setup
-- Chat landing page with sleek design, prompt chips
-- Smooth chat -> split-view transition (Framer Motion)
-- Map results view: glowing markers, pulse animation on #1, rank badges
-- At-a-glance amenity overlay (default-visible paths/pins for user priorities)
-- Preference glow chips in sidebar header
-- Detail panel: radar chart (Recharts), reasoning display, Street View photo
-- Drill-down overlays: amenity markers + Mapbox Directions walking paths
-- Climate risk overlay: flood zone polygon on map
-- Crime overlay: neighborhood color coding
-- Multi-turn: chat persists, results update on map
-- Polish: glassmorphism panels, loading skeletons, streaming status bar, responsive
+### Person A (Backend + AI Agent)
 
-### Person B (Backend + AI Agent + Data)
-
-- Mock property dataset (use an LLM to generate realistic Irvine listings)
-- Mock comparable sales dataset
-- Irvine crime stats dataset (curate from public FBI CDE + Irvine PD data)
 - `/api/chat` route using Vercel AI SDK (`@ai-sdk/google`) with 6 tool definitions
 - Tool implementations: search_properties, analyze_streetscape, get_crime_stats, get_climate_risk, get_amenities (dynamic), get_valuation
 - Google Street View API integration
@@ -311,20 +295,42 @@ The track calls out specific categories. Here's how Vantage v3 hits each one:
 - Overpass API integration with dynamic type mapping
 - System prompt engineering: tool descriptions, output format, amenity reasoning instructions
 - Streaming status events for frontend status bar
+- Multi-turn conversation handling
 - Error handling, fallbacks, caching
+
+### Person B (Map + Visualization)
+
+- Mapbox GL JS dark theme map integration
+- Property markers with ambient glow halos, pulse animation on #1
+- At-a-glance amenity overlay (default-visible paths/pins for user priorities)
+- Detail panel: radar chart (Recharts), reasoning display, Street View photo
+- Drill-down overlays: amenity markers + Mapbox Directions walking paths
+- Climate risk overlay: flood zone polygon on map
+- Crime overlay: neighborhood color coding
+
+### Person C (Chat UI + UX + Transitions)
+
+- Chat landing page with sleek design, prompt chips
+- Smooth chat -> split-view transition (Framer Motion)
+- Chat sidebar with message list, input, streaming status bar
+- Sidebar result cards with mini score bars, AI summary
+- Preference glow chips in sidebar header with hover highlighting
+- Glassmorphism panel styling, loading skeletons
+- Responsive layout, all transitions and polish
 
 ---
 
-## Timeline (30 Hours)
+## Timeline (30 Hours, 3-Person Phased)
+
+Each phase ends with a merge checkpoint where all 3 branches merge to main and the team debugs together before proceeding.
 
 | Phase | Hours | Deliverables |
 |---|---|---|
-| **Scaffold + Foundation** | 0-3 | Next.js + Tailwind + Mapbox dark theme. First Gemini tool-calling working in isolation. Mock datasets (properties, comps, crime) created. |
-| **Core Pipeline** | 3-8 | Chat -> Gemini agent -> property results -> map markers. Implement search_properties + analyze_streetscape + get_crime_stats tools. Basic chat UI with streaming status. |
-| **Full Tool Suite** | 8-14 | Remaining tools (climate risk, dynamic amenities, valuation). Detail panel with radar chart. Amenity markers on map. At-a-glance default overlays. |
-| **Integration** | 14-20 | Walking paths. Flood zone overlay. Crime overlay. Glowing markers + preference chips. Multi-turn conversation. Street View photo in panel. |
-| **Polish** | 20-26 | Integration testing. Edge cases. UI polish -- glassmorphism, glow effects, transitions, skeletons, responsive. Streaming status bar. |
-| **Demo Prep** | 26-30 | Rehearse with 3-4 prompt styles. Final visual polish. Ensure demo path is stable. Presentation. |
+| **Phase 1: Foundation** | 0-4 | Deps installed, shared types defined, mock datasets created, dark theme CSS, folder scaffold, empty component shells. Everyone can work independently after this. |
+| **Phase 2: Core Pipeline** | 4-10 | End-to-end flow: chat input -> Gemini agent -> tool execution -> streamed results -> map pins. Hardest integration point. |
+| **Phase 3: Rich Visualization** | 10-16 | Detail panel with radar chart, glow markers, chat-to-split-view transition, preference chips, result cards. Premium look and feel. |
+| **Phase 4: Overlays & Polish** | 16-22 | Flood/crime/amenity overlays, multi-turn conversation, loading skeletons, responsive layout, transition polish. Feature-complete. |
+| **Phase 5: Demo Prep** | 22-30 | All 3 together: integration testing, edge cases, performance tuning, visual polish, demo rehearsal. |
 
 ---
 
