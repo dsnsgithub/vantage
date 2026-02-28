@@ -13,7 +13,7 @@ export function PromptChips({ onSelect }: PromptChipsProps) {
         <button
           key={suggestion}
           onClick={() => onSelect?.(suggestion)}
-          className="glass px-4 py-2.5 text-sm text-[var(--text-secondary)] transition-all duration-300 hover:text-[var(--text-primary)] hover:border-[var(--accent)] hover:shadow-[0_0_20px_var(--accent-soft)] cursor-pointer"
+          className="liquid-glass px-4 py-2.5 text-sm text-[var(--text-secondary)] transition-all duration-300 hover:text-[var(--text-primary)] hover:border-[var(--accent)] hover:shadow-[0_0_20px_var(--accent-soft)] cursor-pointer"
         >
           {suggestion}
         </button>

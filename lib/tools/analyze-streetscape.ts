@@ -3,6 +3,7 @@ import { STREET_VIEW_BASE_URL } from "@/lib/constants";
 import { google } from "@ai-sdk/google";
 import { generateObject } from "ai";
 import { z } from "zod";
+import { getCached, setCache, cacheKey } from "@/lib/cache";
 
 function getStreetViewUrl(lat: number, lng: number): string {
   const key = process.env.GOOGLE_STREET_VIEW_API_KEY;
@@ -16,6 +17,10 @@ export async function analyzeStreetscape(
   lat: number,
   lng: number
 ): Promise<StreetscapeResult> {
+  const key = cacheKey("streetscape", lat, lng);
+  const cached = getCached<StreetscapeResult>(key);
+  if (cached) return cached;
+
   const imageUrl = getStreetViewUrl(lat, lng);
 
   try {
@@ -50,10 +55,12 @@ export async function analyzeStreetscape(
       }),
     });
 
-    return {
+    const streetscape: StreetscapeResult = {
       ...result.object,
       image_url: imageUrl,
     };
+    setCache(key, streetscape);
+    return streetscape;
   } catch (error) {
     console.error("[analyze-streetscape]", error);
     return generateFallbackScores(lat, lng, imageUrl);

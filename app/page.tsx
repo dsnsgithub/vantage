@@ -15,9 +15,29 @@ import { PromptChips } from "@/app/components/chat/PromptChips";
 import { ChatSidebar } from "@/app/components/chat/ChatSidebar";
 import { MapView } from "@/app/components/map/MapView";
 import { DetailPanel } from "@/app/components/detail/DetailPanel";
-import { GlobeAnimation } from "@/app/components/ui/GlobeAnimation";
+import { CityScene } from "@/app/components/ui/CityScene";
 
 type AppView = "landing" | "split";
+
+const STEP_ORDER: StreamingStatus[] = [
+  "searching_properties",
+  "analyzing_streetscapes",
+  "checking_crime",
+  "checking_flood_zones",
+  "finding_amenities",
+  "comparing_valuations",
+  "generating_response",
+];
+
+const STEP_LABELS: Record<StreamingStatus, string> = {
+  searching_properties: "Searching properties",
+  analyzing_streetscapes: "Analyzing streetscapes",
+  checking_crime: "Checking safety data",
+  checking_flood_zones: "Checking climate risk",
+  finding_amenities: "Finding nearby amenities",
+  comparing_valuations: "Comparing valuations",
+  generating_response: "Generating insights",
+};
 
 function parseAgentResponse(fullText: string): AgentResponse | null {
   const jsonMatch = fullText.match(/```json\s*([\s\S]*?)```/);
@@ -42,6 +62,70 @@ function parseAgentResponse(fullText: string): AgentResponse | null {
   return null;
 }
 
+function LoadingSteps({
+  currentStatus,
+  completedStatuses,
+}: {
+  currentStatus: StreamingStatus | null;
+  completedStatuses: StreamingStatus[];
+}) {
+  return (
+    <div className="liquid-glass p-5 w-[320px] space-y-3">
+      <p className="text-sm font-semibold text-[var(--text-primary)] mb-3">
+        Analyzing your preferences...
+      </p>
+      {STEP_ORDER.map((step) => {
+        const isCompleted = completedStatuses.includes(step);
+        const isCurrent = step === currentStatus;
+        const isPending = !isCompleted && !isCurrent;
+
+        return (
+          <motion.div
+            key={step}
+            initial={{ opacity: 0, x: -8 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.3 }}
+            className={`flex items-center gap-3 text-sm ${
+              isPending ? "opacity-30" : ""
+            }`}
+          >
+            {isCompleted ? (
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="text-green-600 shrink-0"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            ) : isCurrent ? (
+              <div className="w-4 h-4 shrink-0 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <div className="w-4 h-4 shrink-0 rounded-full border border-[var(--border-glass)]" />
+            )}
+            <span
+              className={
+                isCompleted
+                  ? "text-[var(--text-secondary)]"
+                  : isCurrent
+                    ? "text-[var(--text-primary)] font-medium"
+                    : "text-[var(--text-muted)]"
+              }
+            >
+              {STEP_LABELS[step]}
+            </span>
+          </motion.div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function Home() {
   const [view, setView] = useState<AppView>("landing");
   const [messages, setMessages] = useState<ChatMessageType[]>([]);
@@ -50,12 +134,16 @@ export default function Home() {
   );
   const [streamingStatus, setStreamingStatus] =
     useState<StreamingStatus | null>(null);
+  const [completedStatuses, setCompletedStatuses] = useState<
+    StreamingStatus[]
+  >([]);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(
     null
   );
   const [streamingText, setStreamingText] = useState("");
   const abortRef = useRef<AbortController | null>(null);
+  const prevStatusRef = useRef<StreamingStatus | null>(null);
 
   const sendMessage = useCallback(
     async (content: string) => {
@@ -72,6 +160,8 @@ export default function Home() {
       setMessages(newMessages);
       setIsLoading(true);
       setStreamingStatus("searching_properties");
+      setCompletedStatuses([]);
+      prevStatusRef.current = null;
       setStreamingText("");
 
       if (view === "landing") {
@@ -121,11 +211,27 @@ export default function Home() {
               const event = JSON.parse(jsonStr);
 
               if (event.type === "status") {
-                setStreamingStatus(event.status as StreamingStatus);
+                const newStatus = event.status as StreamingStatus;
+                if (prevStatusRef.current && prevStatusRef.current !== newStatus) {
+                  setCompletedStatuses((prev) =>
+                    prev.includes(prevStatusRef.current!)
+                      ? prev
+                      : [...prev, prevStatusRef.current!]
+                  );
+                }
+                prevStatusRef.current = newStatus;
+                setStreamingStatus(newStatus);
               } else if (event.type === "text") {
                 fullText += event.content;
                 setStreamingText(fullText);
               } else if (event.type === "done") {
+                if (prevStatusRef.current) {
+                  setCompletedStatuses((prev) =>
+                    prev.includes(prevStatusRef.current!)
+                      ? prev
+                      : [...prev, prevStatusRef.current!]
+                  );
+                }
                 setStreamingStatus(null);
 
                 const parsed = parseAgentResponse(fullText);
@@ -199,6 +305,8 @@ export default function Home() {
         )
       ) ?? [];
 
+  const showDroneLoading = isLoading && !agentResponse;
+
   return (
     <main className="h-screen w-screen overflow-hidden">
       <AnimatePresence mode="wait">
@@ -213,10 +321,11 @@ export default function Home() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 1.2, ease: "easeOut" }}
+              transition={{ duration: 1.5, ease: "easeOut" }}
               className="absolute inset-0"
             >
-              <GlobeAnimation />
+              <CityScene />
+              <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-primary)] via-[var(--bg-primary)]/60 to-[var(--bg-primary)]/10 pointer-events-none" />
             </motion.div>
 
             <div className="relative z-10 flex flex-col items-center justify-end h-full pb-[12vh] px-4 gap-6">
@@ -226,7 +335,7 @@ export default function Home() {
                 transition={{ delay: 0.4 }}
                 className="text-center space-y-3"
               >
-                <h1 className="text-5xl font-bold tracking-tight bg-gradient-to-r from-white via-purple-200 to-purple-400 bg-clip-text text-transparent drop-shadow-lg">
+                <h1 className="text-5xl font-bold tracking-tight bg-gradient-to-r from-[#3a2e1e] via-[#9c7248] to-[#c4a06a] bg-clip-text text-transparent drop-shadow-lg">
                   Vantage
                 </h1>
                 <p className="text-[var(--text-secondary)] text-lg max-w-md">
@@ -279,43 +388,48 @@ export default function Home() {
             </div>
 
             <div className="flex-1 relative h-full">
-              <MapView
-                properties={agentResponse?.ranked_properties ?? []}
-                selectedPropertyId={selectedPropertyId}
-                onSelectProperty={setSelectedPropertyId}
-                defaultAmenityOverlays={defaultAmenities}
-                amenityTypes={agentResponse?.default_amenity_overlays ?? []}
-              />
-
-              <DetailPanel
-                property={selectedProperty}
-                onClose={() => setSelectedPropertyId(null)}
-              />
-
-              {isLoading && !agentResponse && (
-                <div className="absolute inset-0 flex items-center justify-center bg-[var(--bg-primary)]/60 backdrop-blur-sm z-30">
-                  <div className="glass p-6 text-center space-y-3">
-                    <div className="flex justify-center">
-                      <div className="w-8 h-8 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin" />
-                    </div>
-                    <p className="text-sm text-[var(--text-secondary)]">
-                      {streamingStatus
-                        ? (() => {
-                            const labels: Record<string, string> = {
-                              searching_properties: "Searching properties...",
-                              analyzing_streetscapes: "Analyzing streetscapes...",
-                              checking_crime: "Checking crime statistics...",
-                              checking_flood_zones: "Checking flood zones...",
-                              finding_amenities: "Finding nearby amenities...",
-                              comparing_valuations: "Comparing valuations...",
-                              generating_response: "Generating recommendations...",
-                            };
-                            return labels[streamingStatus] ?? "Processing...";
-                          })()
-                        : "Analyzing your preferences..."}
-                    </p>
+              {showDroneLoading ? (
+                <motion.div
+                  key="drone-loading"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.6 }}
+                  className="absolute inset-0 z-30"
+                >
+                  <CityScene
+                    startLng={-117.790}
+                    startLat={33.700}
+                    bearing={-20}
+                    pitch={72}
+                    zoom={15.5}
+                    lightPreset="dusk"
+                    panSpeed={0.00000015}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-primary)]/50 to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <LoadingSteps
+                      currentStatus={streamingStatus}
+                      completedStatuses={completedStatuses}
+                    />
                   </div>
-                </div>
+                </motion.div>
+              ) : (
+                <>
+                  <MapView
+                    properties={agentResponse?.ranked_properties ?? []}
+                    selectedPropertyId={selectedPropertyId}
+                    onSelectProperty={setSelectedPropertyId}
+                    defaultAmenityOverlays={defaultAmenities}
+                    amenityTypes={
+                      agentResponse?.default_amenity_overlays ?? []
+                    }
+                  />
+                  <DetailPanel
+                    property={selectedProperty}
+                    onClose={() => setSelectedPropertyId(null)}
+                  />
+                </>
               )}
             </div>
           </motion.div>

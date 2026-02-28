@@ -36,7 +36,7 @@ export function ChatInput({
     <div
       className={`relative ${isLanding ? "w-full max-w-2xl" : "w-full"}`}
     >
-      <div className="glass flex items-end gap-2 p-3">
+      <div className={`${isLanding ? "liquid-glass p-4" : "glass p-3"} flex items-end gap-2`}>
         <textarea
           ref={inputRef}
           value={value}
@@ -45,13 +45,13 @@ export function ChatInput({
           placeholder={placeholder}
           disabled={disabled}
           rows={1}
-          className="flex-1 resize-none bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none text-sm leading-6 max-h-32 scrollbar-none px-2 py-1"
+          className={`flex-1 resize-none bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none leading-6 max-h-32 scrollbar-none px-2 py-1 ${isLanding ? "text-base" : "text-sm"}`}
           style={{ minHeight: "24px" }}
         />
         <button
           onClick={handleSubmit}
           disabled={disabled || !value.trim()}
-          className="shrink-0 rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition-all hover:brightness-110 disabled:opacity-30 disabled:cursor-not-allowed"
+          className={`shrink-0 rounded-xl bg-[var(--accent)] text-sm font-medium text-[#faf6f1] transition-all hover:brightness-110 disabled:opacity-30 disabled:cursor-not-allowed ${isLanding ? "px-5 py-2.5" : "px-4 py-2"}`}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"

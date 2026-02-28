@@ -47,7 +47,7 @@ function ScoreRow({
       <span className="text-xs text-[var(--text-secondary)] w-20 shrink-0">
         {label}
       </span>
-      <div className="flex-1 h-1.5 rounded-full bg-white/5 overflow-hidden">
+      <div className="flex-1 h-1.5 rounded-full bg-[var(--bg-secondary)] overflow-hidden">
         <div
           className={`h-full rounded-full ${color} transition-all duration-500`}
           style={{ width: `${pct}%` }}
@@ -73,7 +73,7 @@ export function DetailPanel({
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: "100%", opacity: 0 }}
           transition={{ type: "spring", damping: 25, stiffness: 200 }}
-          className="absolute top-0 right-0 w-[380px] h-full z-20 bg-[var(--bg-primary)]/90 backdrop-blur-2xl border-l border-white/5 overflow-y-auto"
+          className="absolute top-0 right-0 w-[380px] h-full z-20 bg-[var(--bg-primary)]/90 backdrop-blur-2xl border-l border-[var(--border-glass)] overflow-y-auto"
         >
           <div className="p-5 space-y-5">
             <div className="flex items-start justify-between">

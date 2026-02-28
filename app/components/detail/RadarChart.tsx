@@ -49,10 +49,10 @@ export function RadarChart({ scores, onDimensionClick }: RadarChartProps) {
     >
       <ResponsiveContainer width="100%" height="100%">
         <RechartsRadarChart cx="50%" cy="50%" outerRadius="70%" data={data}>
-          <PolarGrid stroke="rgba(255,255,255,0.1)" />
+          <PolarGrid stroke="rgba(160, 140, 110, 0.2)" />
           <PolarAngleAxis
             dataKey="dimension"
-            tick={{ fill: "#8a8a9a", fontSize: 10 }}
+            tick={{ fill: "#7A6E5D", fontSize: 10 }}
           />
           <PolarRadiusAxis
             angle={90}
@@ -63,8 +63,8 @@ export function RadarChart({ scores, onDimensionClick }: RadarChartProps) {
           <Radar
             name="Score"
             dataKey="value"
-            stroke="rgba(139, 92, 246, 0.8)"
-            fill="rgba(139, 92, 246, 0.3)"
+            stroke="rgba(156, 114, 72, 0.85)"
+            fill="rgba(156, 114, 72, 0.25)"
             strokeWidth={2}
           />
         </RechartsRadarChart>

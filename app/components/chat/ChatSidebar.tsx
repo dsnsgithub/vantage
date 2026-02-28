@@ -128,7 +128,7 @@ function PreferenceChips({
         return (
           <span
             key={chip.label}
-            className={`text-xs px-2.5 py-1 rounded-full border ${glowMap[chip.score]} bg-white/5`}
+            className={`text-xs px-2.5 py-1 rounded-full border ${glowMap[chip.score]} bg-[var(--bg-secondary)]/60`}
           >
             {chip.label}
           </span>
@@ -156,7 +156,7 @@ export function ChatSidebar({
   }, [messages, agentResponse]);
 
   return (
-    <div className="flex flex-col h-full bg-[var(--bg-primary)]/80 backdrop-blur-xl border-r border-white/5">
+    <div className="flex flex-col h-full bg-[var(--bg-primary)]/80 backdrop-blur-xl border-r border-[var(--border-glass)]">
       <div className="px-4 pt-4 pb-2">
         <h1 className="text-lg font-bold tracking-tight">Vantage</h1>
         <p className="text-xs text-[var(--text-muted)]">
@@ -185,7 +185,7 @@ export function ChatSidebar({
           ))}
       </div>
 
-      <div className="border-t border-white/5">
+      <div className="border-t border-[var(--border-glass)]">
         <StatusBar status={streamingStatus ?? null} />
         <div className="p-3">
           <ChatInput

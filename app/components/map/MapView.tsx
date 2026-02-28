@@ -37,7 +37,7 @@ function createMarkerEl(
   el.style.cssText = `
     width: 32px; height: 32px; border-radius: 50%;
     background: ${color}; display: flex; align-items: center;
-    justify-content: center; cursor: pointer; color: white;
+    justify-content: center; cursor: pointer; color: #2C2416;
     font-weight: 700; font-size: 12px;
     box-shadow: 0 0 20px ${color}88, 0 0 60px ${color}33;
     transition: transform 0.2s, box-shadow 0.2s;
@@ -58,7 +58,7 @@ function createAmenityMarkerEl(amenity: AmenityResult): HTMLDivElement {
   const el = document.createElement("div");
   el.style.cssText = `
     width: 8px; height: 8px; border-radius: 50%;
-    background: rgba(139, 92, 246, 0.8); border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(156, 114, 72, 0.8); border: 1px solid rgba(44, 36, 22, 0.2);
     cursor: default;
   `;
   el.title = `${amenity.name} (${amenity.type}) — ${amenity.distance_meters}m`;

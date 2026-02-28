@@ -1,5 +1,6 @@
 import type { ClimateRiskResult } from "@/lib/types";
 import { FEMA_NFHL_URL } from "@/lib/constants";
+import { getCached, setCache, cacheKey } from "@/lib/cache";
 
 interface FemaFeature {
   attributes?: {
@@ -47,6 +48,10 @@ export async function getClimateRisk(
   lat: number,
   lng: number
 ): Promise<ClimateRiskResult> {
+  const key = cacheKey("climate", lat, lng);
+  const cached = getCached<ClimateRiskResult>(key);
+  if (cached) return cached;
+
   try {
     const params = new URLSearchParams({
       geometry: `${lng},${lat}`,
@@ -70,18 +75,22 @@ export async function getClimateRisk(
 
     if (data.features && data.features.length > 0) {
       const zone = data.features[0].attributes?.FLD_ZONE ?? "X";
-      return {
+      const result: ClimateRiskResult = {
         flood_zone: zone,
         ...classifyRisk(zone),
       };
+      setCache(key, result);
+      return result;
     }
 
-    return {
+    const fallback: ClimateRiskResult = {
       flood_zone: "X",
       risk_level: "minimal",
       description:
         "Flood Zone X — minimal flood hazard. Outside the 100-year and 500-year floodplains.",
     };
+    setCache(key, fallback);
+    return fallback;
   } catch (error) {
     console.error("[get-climate-risk]", error);
     return {

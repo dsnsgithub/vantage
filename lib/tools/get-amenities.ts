@@ -3,6 +3,7 @@ import {
   OVERPASS_API_URL,
   DEFAULT_AMENITY_RADIUS_METERS,
 } from "@/lib/constants";
+import { getCached, setCache, cacheKey } from "@/lib/cache";
 
 const TYPE_TO_OSM_TAG: Record<string, string> = {
   school: "amenity=school",
@@ -88,6 +89,10 @@ export async function getAmenities(
   types: string[],
   radiusMeters: number = DEFAULT_AMENITY_RADIUS_METERS
 ): Promise<AmenityResult[]> {
+  const key = cacheKey("amenities", lat, lng, ...types.slice().sort());
+  const cached = getCached<AmenityResult[]>(key);
+  if (cached) return cached;
+
   try {
     const query = buildOverpassQuery(lat, lng, types, radiusMeters);
 
@@ -125,7 +130,9 @@ export async function getAmenities(
       };
     });
 
-    return results.sort((a, b) => a.distance_meters - b.distance_meters);
+    const sorted = results.sort((a, b) => a.distance_meters - b.distance_meters);
+    setCache(key, sorted);
+    return sorted;
   } catch (error) {
     console.error("[get-amenities]", error);
     return [];
