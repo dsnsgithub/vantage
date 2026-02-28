@@ -70,7 +70,7 @@ export function createAgentStream(
   messages: { role: "user" | "assistant"; content: string }[]
 ) {
   return streamText({
-    model: google("gemini-2.5-flash-preview-05-20"),
+    model: google("gemini-2.5-flash"),
     system: SYSTEM_PROMPT,
     messages,
     tools: {

@@ -6,7 +6,7 @@ export const MAP_DEFAULT_ZOOM = 12;
 export const MAP_STYLE = "mapbox://styles/mapbox/dark-v11";
 
 export const FEMA_NFHL_URL =
-  "https://hazards.fema.gov/gis/nfhl/rest/services/public/NFHL/MapServer/28/query";
+  "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query";
 export const OVERPASS_API_URL = "https://overpass-api.de/api/interpreter";
 export const STREET_VIEW_BASE_URL =
   "https://maps.googleapis.com/maps/api/streetview";
