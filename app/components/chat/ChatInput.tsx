@@ -45,7 +45,7 @@ export function ChatInput({
           placeholder={placeholder}
           disabled={disabled}
           rows={1}
-          className="flex-1 resize-none bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none text-sm leading-6 max-h-32 scrollbar-none"
+          className="flex-1 resize-none bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none text-sm leading-6 max-h-32 scrollbar-none px-2 py-1"
           style={{ minHeight: "24px" }}
         />
         <button
