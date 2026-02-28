@@ -3,42 +3,68 @@ import { runAgent } from "@/lib/agent";
 import type { ChatMessage } from "@/lib/types";
 
 export async function POST(request: NextRequest) {
-  const body = (await request.json()) as {
-    messages?: Array<Pick<ChatMessage, "role" | "content">>;
-  };
-  const messages = body.messages ?? [];
+  try {
+    const body = (await request.json()) as {
+      messages?: Array<Pick<ChatMessage, "role" | "content">>;
+    };
+    const messages = body.messages;
 
-  const stream = new ReadableStream({
-    async start(controller) {
-      const encoder = new TextEncoder();
+    if (
+      !Array.isArray(messages) ||
+      messages.length === 0 ||
+      !messages.every(
+        (message) =>
+          typeof message?.role === "string" &&
+          typeof message?.content === "string",
+      )
+    ) {
+      return Response.json(
+        {
+          error:
+            "Invalid request body. Expected a non-empty messages array with role and content strings.",
+        },
+        { status: 400 },
+      );
+    }
 
-      const sendEvent = (event: Record<string, unknown>) => {
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
-      };
+    const stream = new ReadableStream({
+      async start(controller) {
+        const encoder = new TextEncoder();
 
-      try {
-        const result = await runAgent(messages, (status) => {
-          sendEvent({ type: "status", status });
-        });
+        const sendEvent = (event: Record<string, unknown>) => {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+        };
 
-        sendEvent({ type: "result", data: result });
-      } catch (error) {
-        console.error("[api/chat] Agent error:", error);
-        sendEvent({
-          type: "error",
-          message: "Something went wrong. Please try again.",
-        });
-      } finally {
-        controller.close();
-      }
-    },
-  });
+        try {
+          const result = await runAgent(messages, (status) => {
+            sendEvent({ type: "status", status });
+          });
 
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache, no-transform",
-      Connection: "keep-alive",
-    },
-  });
+          sendEvent({ type: "result", data: result });
+        } catch (error) {
+          console.error("[api/chat] Agent error:", error);
+          sendEvent({
+            type: "error",
+            message: "Something went wrong. Please try again.",
+          });
+        } finally {
+          controller.close();
+        }
+      },
+    });
+
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache, no-transform",
+        Connection: "keep-alive",
+      },
+    });
+  } catch (error) {
+    console.error("[api/chat] Request parsing error:", error);
+    return Response.json(
+      { error: "Invalid request body." },
+      { status: 400 },
+    );
+  }
 }

@@ -1,9 +1,19 @@
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import { point, polygon } from "@turf/helpers";
+import { cacheGet, cacheKey, cacheSet, roundCoordinate } from "@/lib/cache";
 import crimeZones from "@/data/crime-stats.json";
 import type { CrimeStatsResult, CrimeZone } from "@/lib/types";
 
 const allCrimeZones = crimeZones as CrimeZone[];
+const cityAverageFallback: CrimeStatsResult = {
+  neighborhood: "Irvine (city average)",
+  violent_crime_rate: 31,
+  property_crime_rate: 1400,
+  total_incidents: 0,
+  vs_city_avg: "average",
+  vs_national_avg: "well_below",
+  safety_grade: "B",
+};
 
 function getSafetyGrade(totalCrimeRate: number): CrimeStatsResult["safety_grade"] {
   if (totalCrimeRate < 600) {
@@ -69,26 +79,48 @@ export async function getCrimeStats(
   lat: number,
   lng: number,
 ): Promise<CrimeStatsResult> {
-  const targetPoint = point([lng, lat]);
-
-  const containingZone = allCrimeZones.find((zone) =>
-    booleanPointInPolygon(targetPoint, polygon([toGeoJsonRing(zone)])),
-  );
-
-  if (containingZone) {
-    return toCrimeStatsResult(containingZone);
+  const key = cacheKey("crime", roundCoordinate(lat), roundCoordinate(lng));
+  const cached = cacheGet<CrimeStatsResult>(key);
+  if (cached) {
+    return cached;
   }
 
-  const nearestZone = allCrimeZones.reduce((closest, zone) => {
-    if (closest == null) {
-      return zone;
+  try {
+    const targetPoint = point([lng, lat]);
+
+    const containingZone = allCrimeZones.find((zone) =>
+      booleanPointInPolygon(targetPoint, polygon([toGeoJsonRing(zone)])),
+    );
+
+    if (containingZone) {
+      const result = toCrimeStatsResult(containingZone);
+      cacheSet(key, result);
+      return result;
     }
 
-    return getDistanceSquared(lat, lng, zone) <
-      getDistanceSquared(lat, lng, closest)
-      ? zone
-      : closest;
-  }, allCrimeZones[0]);
+    const nearestZone = allCrimeZones.reduce((closest, zone) => {
+      if (closest == null) {
+        return zone;
+      }
 
-  return toCrimeStatsResult(nearestZone);
+      return getDistanceSquared(lat, lng, zone) <
+        getDistanceSquared(lat, lng, closest)
+        ? zone
+        : closest;
+    }, allCrimeZones[0]);
+
+    if (!nearestZone) {
+      return cityAverageFallback;
+    }
+
+    const result = toCrimeStatsResult(nearestZone);
+    cacheSet(key, result);
+    return result;
+  } catch (error) {
+    console.error(
+      `[get-crime-stats] Error for ${lat},${lng}:`,
+      error instanceof Error ? error.message : error,
+    );
+    return cityAverageFallback;
+  }
 }

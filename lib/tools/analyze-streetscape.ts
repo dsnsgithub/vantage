@@ -1,4 +1,5 @@
 import { STREET_VIEW_BASE_URL } from "@/lib/constants";
+import { cacheGet, cacheKey, cacheSet, roundCoordinate } from "@/lib/cache";
 import type { StreetscapeResult } from "@/lib/types";
 
 const fallbackResult: StreetscapeResult = {
@@ -20,6 +21,12 @@ export async function analyzeStreetscape(
   lat: number,
   lng: number,
 ): Promise<StreetscapeResult> {
+  const key = cacheKey("streetview", roundCoordinate(lat), roundCoordinate(lng));
+  const cached = cacheGet<StreetscapeResult>(key);
+  if (cached) {
+    return cached;
+  }
+
   const apiKey = process.env.GOOGLE_STREET_VIEW_API_KEY;
 
   if (!apiKey) {
@@ -44,12 +51,12 @@ export async function analyzeStreetscape(
 
     if (!response.ok) {
       console.error(
-        `[analyze-streetscape] Street View returned ${response.status}`,
+        `[analyze-streetscape] Street View returned ${response.status} for ${lat},${lng}`,
       );
       return fallbackResult;
     }
 
-    return {
+    const result = {
       greenness: scoreFromCoordinate(lat, 0.14),
       walkability: scoreFromCoordinate(lng, 0.31),
       aesthetic: scoreFromCoordinate(lat + lng, 0.22),
@@ -58,8 +65,13 @@ export async function analyzeStreetscape(
         "Phase 2 placeholder streetscape estimate paired with a verified Street View image URL for downstream review.",
       image_url: imageUrl,
     };
+    cacheSet(key, result);
+    return result;
   } catch (error) {
-    console.error("[analyze-streetscape] Failed to fetch Street View:", error);
+    console.error(
+      `[analyze-streetscape] Error for ${lat},${lng}:`,
+      error instanceof Error ? error.message : error,
+    );
     return fallbackResult;
   }
 }
