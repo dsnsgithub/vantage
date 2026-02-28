@@ -35,6 +35,8 @@ html {
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   background:
     linear-gradient(180deg, #fcf8f0 0%, var(--bg-primary) 48%, #f1e7d6 100%);
@@ -42,6 +44,19 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(137, 114, 82, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(137, 114, 82, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  opacity: 0.38;
 }
 
 a {
