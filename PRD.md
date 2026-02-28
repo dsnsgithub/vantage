@@ -1,0 +1,341 @@
+# Vantage: Product Requirements Document (v3)
+
+## Agentic AI Real Estate Assistant
+
+**Product:** Vantage
+**Track:** Best Use of AI in Real Estate -- First American
+**Team Size:** 2
+**Timeline:** 30 hours
+**Stack:** Next.js, Gemini 3.1 Pro, Mapbox GL JS
+
+---
+
+## Vision
+
+A conversational AI homebuyer assistant that takes a natural-language description of your ideal living situation and returns a scored, mapped, and visually explained set of property recommendations -- powered by an agentic AI that autonomously gathers real-world data from multiple sources.
+
+---
+
+## Why This Architecture
+
+v1 was a thin LLM wrapper. v2 introduced agentic tool-calling. **v3** upgrades to **Gemini 3.1 Pro** (1M token context, native vision, optimized agentic tool-calling), adds a **crime statistics tool** for composite safety scoring, makes amenity queries **dynamically reasoned** by the AI based on user context, and prioritizes a **beautiful, ambient UI** where key insights are visible at a glance -- no clicking required.
+
+The AI layer is an **agentic system** that autonomously decides what data to gather, performs **real computer vision** on Street View imagery, pulls **real crime data**, **real climate risk data**, queries **real geographic amenity data** (with AI-selected categories), and reasons about **property valuation** -- all orchestrated by Gemini 3.1 Pro with tool-calling. The only mock data is the property listings and comparable sales.
+
+---
+
+## User Flow
+
+```mermaid
+flowchart TD
+    A["Chat Landing Page"] -->|"User: 'quiet family home in Irvine, good schools, under 800k, low crime'"| B["Gemini 3.1 Pro Agent"]
+    B -->|"Tool: search_properties"| C["Mock Property DB"]
+    C -->|"Returns 12 candidates"| B
+    B -->|"Tool: analyze_streetscape x5"| D["Street View + Gemini Vision"]
+    D -->|"Greenness: 8, Walkability: 6, Aesthetic: 7"| B
+    B -->|"Tool: get_crime_stats x5"| CrimeDB["Irvine Crime Dataset"]
+    CrimeDB -->|"Violent: 12/100k, Property: 89/100k"| B
+    B -->|"Tool: get_climate_risk x5"| E["FEMA Flood API"]
+    E -->|"Zone X, minimal risk"| B
+    B -->|"Reasons: user wants schools + quiet"| F_reason["Dynamic Amenity Selection"]
+    F_reason -->|"Tool: get_amenities types=school,library,park,playground"| F["Overpass API"]
+    F -->|"3 schools, 2 parks, 1 library"| B
+    B -->|"Tool: get_valuation x5"| G["Mock Comps"]
+    G -->|"Priced 5% below area median"| B
+    B -->|"Final ranked results"| H["Map View with At-a-Glance Overlays"]
+    H -->|"Click for detail"| I["Detail Panel + Radar Drill-Down"]
+    I -->|"'show me quieter options'"| B
+```
+
+### Step 1: Chat Landing Page
+
+- Full-screen landing with centered chat input on a dark, sleek background
+- Prompt suggestions as clickable chips with subtle hover glow: "Quiet family home near good schools in Irvine under $800k", "Walkable studio near transit, I bike everywhere", "Low-risk investment property with strong rental potential"
+- Smooth animated transition to split view (chat left, map right) on first submission
+- The transition itself should feel polished -- the chat input slides to the sidebar while the map fades in
+
+### Step 2: Agentic AI Processing (~8-15 seconds, streamed with status)
+
+The Gemini 3.1 Pro agent receives the user query and autonomously decides which tools to call and in what order. Streamed status indicators show the user what the AI is doing in real-time:
+
+1. `search_properties(location, budget, bedrooms, ...)` -- filters mock dataset, returns candidates
+2. `analyze_streetscape(lat, lng)` -- fetches Street View image, sends to Gemini 3.1 Pro vision for greenness/walkability/aesthetic/safety scoring
+3. `get_crime_stats(lat, lng)` -- queries pre-curated Irvine crime dataset for neighborhood crime rate, violent/property breakdown, comparison to city and national averages
+4. `get_climate_risk(lat, lng)` -- queries FEMA NFHL API for flood zone + risk level
+5. `get_amenities(lat, lng, types[])` -- the LLM reasons about which amenity types matter based on the user's prompt (e.g., user mentions "kids" -> school, playground, pediatrician, daycare; user mentions "cycling" -> bike lanes, bike shops, trails; user mentions "foodie" -> restaurants, farmers markets, grocery)
+6. `get_valuation(property)` -- compares against mock comparable sales, returns price assessment
+
+Status stream during processing: "Searching properties..." -> "Analyzing 5 streetscapes..." -> "Checking crime statistics..." -> "Checking flood zones..." -> "Finding nearby schools and parks..." -> "Comparing valuations..."
+
+**Why this matters for judges:** The AI autonomously gathers real-world data from 5+ sources, performs genuine computer vision, and reasons about which amenities to even look for based on the user's lifestyle description. This is not a prompt wrapper.
+
+### Step 3: Map Results View (At-a-Glance Design)
+
+The initial map view should communicate key information **without requiring any clicks**:
+
+- Mapbox dark-style map centered on the target area
+- Property markers with **ambient glow effect**: green glow = great match, amber glow = decent, red glow = poor. Glow intensity correlates with score strength. The #1 pick pulses gently.
+- **User priority indicators on the map by default**: If the user asked about schools, the top 2-3 nearest schools per top property are shown as small labeled pins with faint connecting path lines. If they asked about transit, bus/train stops appear. The agent's structured response includes which amenity types to display by default based on user priorities.
+- Left sidebar: scrollable result cards with address, price, mini score bar (colored segments per dimension), 1-sentence AI summary
+- **Preference glow chips** at the top of the sidebar: the user's extracted priorities (e.g., "Low Crime", "Good Schools", "Under $800k") shown as glowing tag chips. Highly-scored preferences glow green; poorly-scored ones glow amber/red. Hovering a chip highlights which properties score best on that dimension.
+- Chat input persists at the bottom of the sidebar for follow-up queries
+
+### Step 4: Property Detail Panel (Drill-Down)
+
+Click a marker or sidebar card to slide open the detail panel. This is the deep-dive view:
+
+- **Radar/spider chart**: Transit, Walkability, Schools, Safety (composite of vision safety_feel + crime stats), Noise, Greenness, Financial Health, Climate Risk
+- **Composite Safety Score**: Merges the vision-based "does this street feel safe?" with the data-driven crime rate. e.g., "Safety: 7/10 -- The street appears well-lit and residential (vision: 8/10), but the broader neighborhood has a slightly elevated property crime rate (crime data: 6/10)."
+- **LLM reasoning paragraph**: Full natural-language explanation of tradeoffs
+- **Street View photo**: The actual image the AI analyzed, displayed in the panel
+- **Full amenity overlays** (toggled by clicking radar chart dimensions):
+  - Schools: school markers with walking paths + distance labels
+  - Transit: bus/train markers + walking routes
+  - Dynamic: whatever the AI queried (playgrounds, bike shops, etc.)
+  - Climate: flood zone polygon overlay shaded by risk level
+  - Crime: neighborhood boundary with color-coded crime density
+
+### Step 5: Multi-Turn Refinement
+
+User can type follow-ups in the persistent chat sidebar:
+
+- "Show me quieter options" -- agent re-scores with elevated noise weight
+- "What about something closer to UCI?" -- agent re-filters by proximity
+- "Compare #1 and #3 side by side" -- agent generates comparison
+- "Why is #2 rated low for safety?" -- agent explains with both Street View observations AND crime data
+- "I also care about restaurants nearby" -- agent calls get_amenities with restaurant type for existing results
+
+Chat history maintained. Gemini's 1M token context window easily holds the full conversation + all prior tool results.
+
+---
+
+## Technical Architecture
+
+```mermaid
+flowchart TB
+    subgraph client ["Frontend: Next.js + Mapbox"]
+        ChatUI["Chat UI with message history"]
+        MapLayer["Mapbox GL JS: markers, glow effects, paths, overlays"]
+        DetailPanel["Detail Panel: radar chart, reasoning, overlays"]
+    end
+
+    subgraph api ["Next.js API Routes"]
+        ChatRoute["/api/chat -- streaming"]
+    end
+
+    subgraph agent ["Agentic LLM: Gemini 3.1 Pro"]
+        LLM["Gemini 3.1 Pro with tool-calling"]
+        T1["search_properties"]
+        T2["analyze_streetscape"]
+        T2b["get_crime_stats"]
+        T3["get_climate_risk"]
+        T4["get_amenities -- dynamic types"]
+        T5["get_valuation"]
+    end
+
+    subgraph data ["Data Sources"]
+        MockDB["Mock Property JSON"]
+        StreetView["Google Street View Static API"]
+        CrimeData["Irvine Crime Stats Dataset"]
+        FEMA["FEMA NFHL REST API"]
+        OSM["Overpass API / OpenStreetMap"]
+        MockComps["Mock Comparable Sales JSON"]
+    end
+
+    ChatUI -->|"POST messages[]"| ChatRoute
+    ChatRoute -->|"System prompt + 6 tools + messages"| LLM
+    LLM --> T1 --> MockDB
+    LLM --> T2 --> StreetView
+    T2 -->|"Image -> Gemini Vision"| LLM
+    LLM --> T2b --> CrimeData
+    LLM --> T3 --> FEMA
+    LLM --> T4 --> OSM
+    LLM --> T5 --> MockComps
+    LLM -->|"Streamed structured response"| ChatRoute
+    ChatRoute -->|"SSE stream"| ChatUI
+    ChatUI --> MapLayer
+    ChatUI --> DetailPanel
+    DetailPanel -->|"Walking paths"| MapLayer
+```
+
+### Stack
+
+- **Frontend**: Next.js 14 (App Router), Tailwind CSS, Mapbox GL JS, Recharts (radar chart), Framer Motion (transitions)
+- **Backend**: Next.js API routes (TypeScript). No separate server.
+- **LLM**: **Gemini 3.1 Pro** via Vercel AI SDK (`@ai-sdk/google`, model: `google/gemini-3.1-pro-preview`). 1M token context, native vision, optimized tool-calling, `thinking_level: "medium"` for cost/speed balance.
+- **Vision**: Gemini 3.1 Pro's native multimodal capability -- send Street View image URL in the tool result, Gemini analyzes it inline.
+- **External APIs** (all free, no auth or free tier):
+  - Google Street View Static API: `https://maps.googleapis.com/maps/api/streetview?size=640x480&location=LAT,LNG&key=KEY` (free tier: 28k/month)
+  - FEMA NFHL: `https://hazards.fema.gov/gis/nfhl/rest/services/public/NFHL/MapServer/28/query?geometry=LNG,LAT&...&f=json` (free, no auth)
+  - Overpass API: `https://overpass-api.de/api/interpreter?data=[out:json];node(around:RADIUS,LAT,LNG)[amenity=school];out;` (free, no auth)
+  - Mapbox Directions API: walking routes (free tier: 100k/month)
+- **Local datasets** (pre-curated, no API risk):
+  - Irvine crime statistics by neighborhood zone (sourced from FBI CDE + Irvine PD public reports)
+
+### Data
+
+- **Mock properties**: ~30-50 JSON entries for Irvine, CA. Fields: `id, address, lat, lng, price, beds, baths, sqft, year_built, property_type, hoa_monthly, description`. No pre-computed scores -- the agent computes scores live using real data from its tools.
+- **Mock comparable sales**: ~100 recent "sales" in the area with `address, lat, lng, sold_price, sold_date, sqft, beds, baths`. Used by the valuation tool.
+- **Irvine crime dataset**: ~15-20 neighborhood zones with `zone_name, zone_polygon (lat/lng bounds), violent_crime_rate_per_100k, property_crime_rate_per_100k, total_incidents_2024, comparison_to_city_avg, comparison_to_national_avg`. Sourced from public FBI CDE data and Irvine PD crime analysis reports. Irvine averages 31.3 violent crimes / 100k (70% below national avg) so there IS variation between neighborhoods to make this interesting.
+- Everything else is **real data** fetched live.
+
+---
+
+## LLM Tool Definitions (6 tools)
+
+### 1. `search_properties`
+
+- **Input**: `{ location: string, max_price?: number, min_beds?: number, property_type?: string }`
+- **Logic**: Filters mock JSON dataset
+- **Returns**: Array of matching properties
+
+### 2. `analyze_streetscape`
+
+- **Input**: `{ lat: number, lng: number }`
+- **Logic**: Fetches Google Street View image URL -> sends to Gemini 3.1 Pro vision with prompt: "Analyze this street view image. Score 1-10 for: tree canopy coverage, sidewalk quality and walkability, building condition and aesthetic appeal, overall sense of safety and enclosure. Provide brief reasoning for each."
+- **Returns**: `{ greenness: number, walkability: number, aesthetic: number, safety_feel: number, reasoning: string, image_url: string }`
+- Note: `image_url` is returned so the frontend can display the actual photo the AI analyzed
+
+### 3. `get_crime_stats`
+
+- **Input**: `{ lat: number, lng: number }`
+- **Logic**: Finds which Irvine neighborhood zone contains the coordinates (point-in-polygon), returns crime stats for that zone
+- **Returns**: `{ neighborhood: string, violent_crime_rate: number, property_crime_rate: number, total_incidents: number, vs_city_avg: string, vs_national_avg: string, safety_grade: "A"|"B"|"C"|"D"|"F" }`
+- Combined with `analyze_streetscape.safety_feel` to produce a **composite safety score** in the final reasoning
+
+### 4. `get_climate_risk`
+
+- **Input**: `{ lat: number, lng: number }`
+- **Logic**: Queries FEMA NFHL REST API for flood zone at coordinates
+- **Returns**: `{ flood_zone: string, risk_level: "minimal"|"moderate"|"high", description: string }`
+
+### 5. `get_amenities` (Dynamic)
+
+- **Input**: `{ lat: number, lng: number, types: string[], radius_meters: number }`
+- **`types` is a free-form string array.** The LLM decides which amenity categories to query based on the user's expressed interests. Examples of valid types:
+  - User says "good schools": `["school", "library"]`
+  - User says "I bike everywhere": `["bicycle_rental", "bicycle_shop", "cycleway"]`
+  - User says "young kids": `["school", "kindergarten", "playground", "childcare"]`
+  - User says "foodie": `["restaurant", "cafe", "marketplace", "fast_food"]`
+  - User says "I run a lot": `["park", "sports_centre", "fitness_centre"]`
+  - Default (no specific preference): `["school", "bus_stop", "supermarket", "park"]`
+- **Logic**: Maps each type to an Overpass API `amenity=` or `leisure=` or `shop=` tag and queries within radius
+- **Returns**: `{ type: string, name: string, lat: number, lng: number, distance_meters: number }[]`
+- The system prompt instructs Gemini to reason about which types are relevant before calling this tool
+
+### 6. `get_valuation`
+
+- **Input**: `{ property_id: string }`
+- **Logic**: Finds property in mock DB, pulls mock comparable sales within 1 mile, computes price-per-sqft stats
+- **Returns**: `{ asking_price_per_sqft: number, area_median_per_sqft: number, percentile: number, comparable_sales: [...], assessment: string }`
+
+---
+
+## UI/UX Design Philosophy
+
+The design should feel like a premium product, not a hackathon prototype.
+
+### Visual Language
+
+- **Dark base theme** with light text. Think: dark map + frosted glass panels.
+- **Glassmorphism / frosted-glass** for sidebar and detail panels (backdrop-blur, subtle border, low opacity background).
+- **Ambient glow** as the primary visual signal for scoring. No harsh solid colors -- soft, radiant glows that communicate quality at a glance.
+- **Minimal chrome**. No visible borders, no heavy drop shadows. Let the map and the glow do the work.
+
+### At-a-Glance Map View (No Click Required)
+
+When results first load, the user should understand the top recommendations and their key tradeoffs WITHOUT clicking anything:
+
+- Property markers emit **colored glow halos** (green = great, amber = decent, red = poor). The glow is CSS/Mapbox-powered, not just a colored dot.
+- The #1 pick marker has a gentle **pulse animation**.
+- **Top priority amenities are drawn on the map by default.** If the user asked about schools, the nearest schools to the top 3 properties appear as small labeled pins with faint path lines connecting them to the properties. This is NOT a click-to-reveal feature -- it's the first thing the user sees.
+- **Preference glow chips** in the sidebar header: the user's extracted priorities ("Low Crime", "Good Schools", "Under $800k") rendered as tag chips with ambient glow. Green glow = this preference is well-satisfied across results. Amber/red = tradeoff exists. Hovering a chip highlights which properties score best/worst on that dimension.
+
+### Transitions
+
+- Chat landing -> split map view: smooth slide + fade transition (Framer Motion)
+- Property card hover: subtle lift + glow intensification
+- Detail panel open: slide-in from right with backdrop blur
+- Amenity overlay toggle: markers fade in with staggered animation
+- Loading states: skeleton shimmer (not spinners)
+
+### Streaming Status
+
+During agentic processing, show a sleek status bar or animated text sequence:
+"Searching properties..." -> "Analyzing streetscapes..." -> "Checking crime data..." -> "Checking flood zones..." -> "Finding nearby amenities..." -> "Comparing valuations..."
+Each step appears as the agent actually reaches it (streamed from the tool-calling loop). This builds anticipation and demonstrates the AI's depth.
+
+---
+
+## Track Alignment: "Best Use of AI in Real Estate"
+
+The track calls out specific categories. Here's how Vantage v3 hits each one:
+
+| Track Criteria | How Vantage Addresses It |
+|---|---|
+| **Smarter search and personalization** | Natural language search with agentic property matching. The user describes their life, and the AI figures out what matters. The AI even decides which amenity types to search for based on the user's lifestyle. |
+| **Clearer valuation and climate risk insights** | Real FEMA flood data + valuation analysis with comparable sales reasoning. The AI explains WHY a property is priced the way it is and whether climate risk should concern the buyer. |
+| **AI's transformative potential** | Computer vision on actual Street View imagery. The AI literally "looks" at the street and tells you what it sees. Combined with real crime data for composite safety scoring. |
+| **Practical technical execution** | 6-tool agentic architecture on Gemini 3.1 Pro, real external data sources (FEMA, OSM, Street View, crime stats), streaming responses with live status. |
+| **Thoughtful UX** | At-a-glance ambient glow scoring. Priority amenities visible on the map immediately. Multi-turn refinement. No black-box -- every score is visually provable. |
+
+---
+
+## Work Split (2 People, ~30 Hours)
+
+### Person A (Frontend + Map + UX)
+
+- Next.js scaffold, Tailwind, Mapbox dark theme setup
+- Chat landing page with sleek design, prompt chips
+- Smooth chat -> split-view transition (Framer Motion)
+- Map results view: glowing markers, pulse animation on #1, rank badges
+- At-a-glance amenity overlay (default-visible paths/pins for user priorities)
+- Preference glow chips in sidebar header
+- Detail panel: radar chart (Recharts), reasoning display, Street View photo
+- Drill-down overlays: amenity markers + Mapbox Directions walking paths
+- Climate risk overlay: flood zone polygon on map
+- Crime overlay: neighborhood color coding
+- Multi-turn: chat persists, results update on map
+- Polish: glassmorphism panels, loading skeletons, streaming status bar, responsive
+
+### Person B (Backend + AI Agent + Data)
+
+- Mock property dataset (use an LLM to generate realistic Irvine listings)
+- Mock comparable sales dataset
+- Irvine crime stats dataset (curate from public FBI CDE + Irvine PD data)
+- `/api/chat` route using Vercel AI SDK (`@ai-sdk/google`) with 6 tool definitions
+- Tool implementations: search_properties, analyze_streetscape, get_crime_stats, get_climate_risk, get_amenities (dynamic), get_valuation
+- Google Street View API integration
+- Gemini 3.1 Pro vision integration for streetscape analysis
+- FEMA NFHL API integration
+- Overpass API integration with dynamic type mapping
+- System prompt engineering: tool descriptions, output format, amenity reasoning instructions
+- Streaming status events for frontend status bar
+- Error handling, fallbacks, caching
+
+---
+
+## Timeline (30 Hours)
+
+| Phase | Hours | Deliverables |
+|---|---|---|
+| **Scaffold + Foundation** | 0-3 | Next.js + Tailwind + Mapbox dark theme. First Gemini tool-calling working in isolation. Mock datasets (properties, comps, crime) created. |
+| **Core Pipeline** | 3-8 | Chat -> Gemini agent -> property results -> map markers. Implement search_properties + analyze_streetscape + get_crime_stats tools. Basic chat UI with streaming status. |
+| **Full Tool Suite** | 8-14 | Remaining tools (climate risk, dynamic amenities, valuation). Detail panel with radar chart. Amenity markers on map. At-a-glance default overlays. |
+| **Integration** | 14-20 | Walking paths. Flood zone overlay. Crime overlay. Glowing markers + preference chips. Multi-turn conversation. Street View photo in panel. |
+| **Polish** | 20-26 | Integration testing. Edge cases. UI polish -- glassmorphism, glow effects, transitions, skeletons, responsive. Streaming status bar. |
+| **Demo Prep** | 26-30 | Rehearse with 3-4 prompt styles. Final visual polish. Ensure demo path is stable. Presentation. |
+
+---
+
+## Risk Mitigation
+
+| Risk | Mitigation |
+|---|---|
+| **Google Street View API key** | Need this on day 1. If blocked, fall back to Mapillary or skip vision and use LLM training knowledge. |
+| **Gemini 3.1 Pro access** | Available via Vercel AI Gateway or Google AI Studio. Get API key early. Model supports `thinking_level: "medium"` for faster responses during demo. |
+| **FEMA API downtime** | Cache known flood zone responses for Irvine as fallback JSON. |
+| **Overpass API rate limits** | Batch queries, cache results per lat/lng. Add 2-second timeout with graceful fallback. |
+| **Crime data accuracy** | Pre-curated dataset from public sources. Ensure enough neighborhood-level variation (e.g., areas near freeways vs. residential cores). |
+| **LLM latency with 6 tool calls** | Agent loop can take 10-20 seconds. Stream status updates -- this makes the demo MORE impressive as the user sees the AI working step by step. |
+| **Budget** | Gemini 3.1 Pro pricing is competitive. With caching and `thinking_level: "medium"`, ~50 demo runs should cost well under $20. |
