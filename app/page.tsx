@@ -6,6 +6,7 @@ import { ChatSidebar } from "@/app/components/chat/ChatSidebar";
 import { PromptChips } from "@/app/components/chat/PromptChips";
 import { StatusBar } from "@/app/components/chat/StatusBar";
 import { streamChat } from "@/app/components/chat/chat-client";
+import { DetailPanel } from "@/app/components/detail/DetailPanel";
 import { MapView } from "@/app/components/map/MapView";
 import type {
   AgentResponse,
@@ -25,6 +26,10 @@ export default function Home() {
     null,
   );
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const selectedProperty =
+    agentResponse?.ranked_properties.find(
+      (entry) => entry.property.id === selectedPropertyId,
+    ) ?? null;
 
   const handleSubmit = async (message: string) => {
     const userMessage: ChatMessage = {
@@ -153,6 +158,8 @@ export default function Home() {
               agentResponse={agentResponse}
               onSendMessage={handleSubmit}
               isLoading={isLoading}
+              selectedPropertyId={selectedPropertyId}
+              onSelectProperty={setSelectedPropertyId}
             />
           </motion.div>
 
@@ -160,13 +167,16 @@ export default function Home() {
             initial={{ opacity: 0, scale: 0.985 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex-1 p-4"
+            className="relative flex-1 p-4 pr-6"
           >
             <div className="h-full overflow-hidden rounded-[32px] shadow-[0_30px_80px_rgba(110,84,56,0.12)]">
               <MapView
                 properties={agentResponse?.ranked_properties}
                 selectedPropertyId={selectedPropertyId}
                 onSelectProperty={setSelectedPropertyId}
+                defaultAmenityOverlays={
+                  agentResponse?.default_amenity_overlays ?? []
+                }
               />
             </div>
             {isLoading && currentStatus ? (
@@ -175,6 +185,14 @@ export default function Home() {
               </div>
             ) : null}
           </motion.div>
+
+          <DetailPanel
+            property={selectedProperty}
+            onClose={() => setSelectedPropertyId(null)}
+            onToggleOverlay={(dimension) => {
+              console.log("Toggle overlay:", dimension);
+            }}
+          />
         </motion.main>
       )}
     </AnimatePresence>

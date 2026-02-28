@@ -4,12 +4,16 @@ import { useEffect, useRef } from "react";
 import type { AgentResponse, ChatMessage as ChatMessageType } from "@/lib/types";
 import { ChatInput } from "@/app/components/chat/ChatInput";
 import { ChatMessage } from "@/app/components/chat/ChatMessage";
+import { PreferenceChips } from "@/app/components/chat/PreferenceChips";
+import { ResultCard } from "@/app/components/chat/ResultCard";
 
 export interface ChatSidebarProps {
   messages?: ChatMessageType[];
   agentResponse?: AgentResponse | null;
   onSendMessage?: (message: string) => void;
   isLoading?: boolean;
+  selectedPropertyId?: string | null;
+  onSelectProperty?: (id: string) => void;
 }
 
 export function ChatSidebar({
@@ -17,8 +21,11 @@ export function ChatSidebar({
   agentResponse,
   onSendMessage,
   isLoading = false,
+  selectedPropertyId = null,
+  onSelectProperty,
 }: ChatSidebarProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
+  const hasResults = (agentResponse?.ranked_properties.length ?? 0) > 0;
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -35,52 +42,39 @@ export function ChatSidebar({
         </h1>
       </div>
 
-      {agentResponse?.ranked_properties.length ? (
+      {hasResults ? (
         <div className="border-b border-[rgba(119,100,71,0.12)] px-4 py-4">
-          <div className="flex flex-wrap gap-2">
-            {agentResponse.preference_chips.map((chip) => (
-              <span
-                key={`${chip.label}-${chip.dimension}`}
-                className="rounded-full border border-[rgba(119,100,71,0.14)] bg-[rgba(255,255,255,0.42)] px-3 py-1 text-xs text-[var(--text-secondary)]"
-              >
-                {chip.label}
-              </span>
-            ))}
-          </div>
-          <div className="mt-4 space-y-2">
-            {agentResponse.ranked_properties.slice(0, 3).map((entry, index) => (
-              <div
-                key={entry.property.id}
-                className="rounded-2xl border border-[rgba(119,100,71,0.1)] bg-[rgba(255,255,255,0.38)] px-3 py-3"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.18em] text-[var(--text-muted)]">
-                      #{index + 1}
-                    </p>
-                    <p className="text-sm font-medium text-[var(--text-primary)]">
-                      {entry.property.address}
-                    </p>
-                  </div>
-                  <p className="text-sm font-semibold text-[var(--text-primary)]">
-                    {entry.overall_score.toFixed(1)}
-                  </p>
-                </div>
-                <p className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">
-                  {entry.ai_summary}
-                </p>
-              </div>
-            ))}
-          </div>
+          <PreferenceChips chips={agentResponse?.preference_chips ?? []} />
         </div>
       ) : null}
 
-      <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
-        {messages.map((message) => (
-          <ChatMessage key={message.id} message={message} />
-        ))}
+      <div className="flex-1 overflow-y-auto px-4 py-4">
+        {hasResults ? (
+          <div className="space-y-2">
+            {agentResponse?.ranked_properties.map((entry, index) => (
+              <ResultCard
+                key={entry.property.id}
+                property={entry}
+                rank={index + 1}
+                isSelected={entry.property.id === selectedPropertyId}
+                onSelect={() => onSelectProperty?.(entry.property.id)}
+              />
+            ))}
+          </div>
+        ) : null}
+
+        {messages.length > 0 ? (
+          <div className={hasResults ? "mt-5 border-t border-[rgba(119,100,71,0.1)] pt-5" : ""}>
+            <div className="space-y-4">
+              {messages.map((message) => (
+                <ChatMessage key={message.id} message={message} />
+              ))}
+            </div>
+          </div>
+        ) : null}
+
         {isLoading ? (
-          <div className="glass skeleton h-20 w-3/4 rounded-2xl rounded-bl-sm" />
+          <div className="glass skeleton mt-4 h-20 w-3/4 rounded-2xl rounded-bl-sm" />
         ) : null}
         <div ref={bottomRef} />
       </div>
