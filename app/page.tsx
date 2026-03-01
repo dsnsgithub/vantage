@@ -233,7 +233,7 @@ export default function Home() {
         />
       </div>
 
-      {/* Landing gradient overlay — fades out on submit */}
+      {/* Light landing gradient — just enough for text contrast */}
       <AnimatePresence>
         {!hasSubmitted && (
           <motion.div
@@ -242,7 +242,7 @@ export default function Home() {
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-none absolute inset-0 z-10"
           >
-            <div className="absolute inset-0 bg-gradient-to-t from-[rgba(255,248,235,0.97)] via-[rgba(255,248,235,0.65)] to-[rgba(255,248,235,0.25)]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[rgba(255,248,235,0.45)] via-[rgba(255,248,235,0.15)] to-transparent" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -295,15 +295,9 @@ export default function Home() {
                 transition: { staggerChildren: 0.05, staggerDirection: -1 },
               },
             }}
-            className="absolute inset-0 z-20 flex items-center justify-center px-6 py-16"
+            className="absolute inset-0 z-20 flex items-center justify-center px-6"
           >
             <div className="flex w-full max-w-5xl flex-col items-center text-center">
-              <motion.p
-                variants={LANDING_FADE_UP}
-                className="mb-4 text-xs uppercase tracking-[0.45em] text-[var(--text-muted)] drop-shadow-[0_1px_2px_rgba(255,248,235,0.8)]"
-              >
-                IrvineHacks 2026
-              </motion.p>
               <motion.h1
                 variants={LANDING_FADE_UP}
                 className="max-w-4xl text-4xl font-semibold tracking-[-0.06em] text-[var(--text-primary)] drop-shadow-[0_2px_8px_rgba(255,248,235,0.9)] sm:text-5xl md:text-7xl"
@@ -312,7 +306,7 @@ export default function Home() {
               </motion.h1>
               <motion.p
                 variants={LANDING_FADE_UP}
-                className="mt-5 max-w-2xl text-lg leading-8 text-[var(--text-secondary)] drop-shadow-[0_1px_3px_rgba(255,248,235,0.9)]"
+                className="mt-3 max-w-2xl text-lg leading-8 text-[var(--text-secondary)] drop-shadow-[0_1px_3px_rgba(255,248,235,0.9)]"
               >
                 Describe your ideal home and neighborhood. Vantage combines
                 pricing, safety, flood, amenities, and street-level context into
@@ -320,14 +314,14 @@ export default function Home() {
               </motion.p>
               <motion.div
                 variants={LANDING_FADE_UP}
-                className="mt-10 w-full max-w-2xl"
+                className="mt-6 w-full max-w-2xl"
               >
                 <ChatInput
                   onSubmit={handleSubmit}
                   placeholder="Describe your ideal home and neighborhood..."
                 />
               </motion.div>
-              <motion.div variants={LANDING_FADE_UP} className="mt-8">
+              <motion.div variants={LANDING_FADE_UP} className="mt-5">
                 <PromptChips onSelect={handleSubmit} />
               </motion.div>
             </div>

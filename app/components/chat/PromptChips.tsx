@@ -8,7 +8,7 @@ export interface PromptChipsProps {
 
 export function PromptChips({ onSelect }: PromptChipsProps) {
   return (
-    <div className="flex max-w-3xl flex-wrap justify-center gap-3">
+    <div className="flex max-w-2xl flex-col items-center gap-2">
       {PROMPT_SUGGESTIONS.map((prompt) => (
         <button
           key={prompt}

@@ -36,7 +36,7 @@ export function startDroneMode(map: mapboxgl.Map): () => void {
   let lat = UCI_CAMPUS.lat;
   let lng = UCI_CAMPUS.lng;
 
-  map.setConfigProperty("basemap", "lightPreset", "dusk");
+  map.setConfigProperty("basemap", "lightPreset", "dawn");
   setDroneLabels(map, false);
 
   map.setTerrain(null);
