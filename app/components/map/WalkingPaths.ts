@@ -29,8 +29,6 @@ async function fetchWalkingRoute(
     const url = `${DIRECTIONS_BASE}/${originLng},${originLat};${destLng},${destLat}?geometries=geojson&overview=simplified&access_token=${token}`;
     const response = await fetch(url, { signal: controller.signal });
 
-    clearTimeout(timeoutId);
-
     if (!response.ok) {
       console.error(`[walking-paths] Directions returned ${response.status}`);
       return null;
