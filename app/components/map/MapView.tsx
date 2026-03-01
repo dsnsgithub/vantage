@@ -183,26 +183,40 @@ export function MapView({
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) {
+    if (!map || properties.length === 0) {
       return;
     }
 
     amenityMarkersRef.current.forEach((marker) => marker.remove());
     amenityMarkersRef.current = [];
 
-    const amenities = (
-      defaultAmenityOverlays.length > 0
-        ? properties
-            .slice(0, 3)
-            .flatMap((property) =>
-              property.nearby_amenities.filter((amenity) =>
-                defaultAmenityOverlays.includes(amenity.type),
-              ),
-            )
-        : properties[0]?.nearby_amenities.slice(0, 8) ?? []
-    ).slice(0, 12);
+    const seen = new Set<string>();
+    const deduped: AmenityResult[] = [];
 
-    amenityMarkersRef.current = renderAmenityMarkers(map, amenities, true);
+    const allAmenities = properties
+      .slice(0, 3)
+      .flatMap((property) => property.nearby_amenities);
+
+    const filtered =
+      defaultAmenityOverlays.length > 0
+        ? allAmenities.filter((amenity) =>
+            defaultAmenityOverlays.includes(amenity.type),
+          )
+        : allAmenities;
+
+    for (const amenity of filtered) {
+      const key = `${amenity.type}:${amenity.lat.toFixed(5)}:${amenity.lng.toFixed(5)}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        deduped.push(amenity);
+      }
+    }
+
+    const toRender = deduped
+      .sort((a, b) => a.distance_meters - b.distance_meters)
+      .slice(0, 20);
+
+    amenityMarkersRef.current = renderAmenityMarkers(map, toRender, true);
   }, [defaultAmenityOverlays, properties]);
 
   useEffect(() => {

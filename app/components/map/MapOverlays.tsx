@@ -47,6 +47,56 @@ function animateOverlayMarker(element: HTMLDivElement, index: number): void {
   });
 }
 
+const AMENITY_ICONS: Record<string, string> = {
+  school: "🏫",
+  library: "📚",
+  kindergarten: "💒",
+  childcare: "💒",
+  park: "🌳",
+  garden: "🌿",
+  playground: "🛝",
+  bus_stop: "🚏",
+  bus_station: "🚌",
+  train_station: "🚉",
+  supermarket: "🛒",
+  marketplace: "🏪",
+  restaurant: "🍽️",
+  cafe: "☕",
+  fast_food: "🍔",
+  hospital: "🏥",
+  clinic: "🩺",
+  pharmacy: "💊",
+  fitness_centre: "🏋️",
+  sports_centre: "⚽",
+  bicycle_rental: "🚲",
+  bicycle_shop: "🚲",
+};
+
+const AMENITY_COLORS: Record<string, string> = {
+  school: "rgba(76, 110, 163, 0.88)",
+  library: "rgba(76, 110, 163, 0.88)",
+  kindergarten: "rgba(76, 110, 163, 0.88)",
+  childcare: "rgba(76, 110, 163, 0.88)",
+  park: "rgba(82, 130, 82, 0.88)",
+  garden: "rgba(82, 130, 82, 0.88)",
+  playground: "rgba(82, 130, 82, 0.88)",
+  bus_stop: "rgba(163, 120, 56, 0.88)",
+  bus_station: "rgba(163, 120, 56, 0.88)",
+  train_station: "rgba(163, 120, 56, 0.88)",
+  supermarket: "rgba(140, 90, 60, 0.88)",
+  marketplace: "rgba(140, 90, 60, 0.88)",
+  restaurant: "rgba(168, 84, 64, 0.88)",
+  cafe: "rgba(148, 104, 74, 0.88)",
+  fast_food: "rgba(168, 84, 64, 0.88)",
+  hospital: "rgba(170, 70, 70, 0.88)",
+  clinic: "rgba(170, 70, 70, 0.88)",
+  pharmacy: "rgba(170, 70, 70, 0.88)",
+  fitness_centre: "rgba(120, 100, 160, 0.88)",
+  sports_centre: "rgba(120, 100, 160, 0.88)",
+  bicycle_rental: "rgba(100, 140, 120, 0.88)",
+  bicycle_shop: "rgba(100, 140, 120, 0.88)",
+};
+
 function createAmenityMarkerElement(
   amenity: AmenityResult,
   index: number,
@@ -56,38 +106,47 @@ function createAmenityMarkerElement(
   element.style.display = "flex";
   element.style.flexDirection = "column";
   element.style.alignItems = "center";
-  element.style.gap = emphasized ? "6px" : "0";
+  element.style.gap = emphasized ? "4px" : "0";
+  element.style.cursor = "pointer";
+
+  const icon = AMENITY_ICONS[amenity.type] ?? "📍";
+  const bgColor =
+    AMENITY_COLORS[amenity.type] ?? "rgba(97, 76, 51, 0.82)";
 
   const pin = document.createElement("div");
-  pin.style.width = emphasized ? "16px" : "10px";
-  pin.style.height = emphasized ? "16px" : "10px";
+  pin.style.display = "flex";
+  pin.style.alignItems = "center";
+  pin.style.justifyContent = "center";
+  pin.style.width = emphasized ? "32px" : "24px";
+  pin.style.height = emphasized ? "32px" : "24px";
   pin.style.borderRadius = "999px";
-  pin.style.backgroundColor = emphasized
-    ? "rgba(97, 76, 51, 0.82)"
-    : "rgba(53, 43, 31, 0.62)";
-  pin.style.border = emphasized
-    ? "2px solid rgba(255,248,235,0.92)"
-    : "1px solid rgba(255,248,235,0.7)";
+  pin.style.backgroundColor = bgColor;
+  pin.style.border = "2px solid rgba(255,248,235,0.92)";
   pin.style.boxShadow = emphasized
-    ? "0 8px 18px rgba(58,45,29,0.24)"
-    : "0 4px 10px rgba(58,45,29,0.18)";
+    ? "0 4px 14px rgba(58,45,29,0.28)"
+    : "0 2px 8px rgba(58,45,29,0.22)";
+  pin.style.fontSize = emphasized ? "15px" : "12px";
+  pin.style.lineHeight = "1";
+  pin.textContent = icon;
 
   element.appendChild(pin);
 
   if (emphasized) {
     const label = document.createElement("div");
     label.textContent = amenity.name || amenity.type.replaceAll("_", " ");
-    label.style.maxWidth = "128px";
+    label.style.maxWidth = "140px";
     label.style.borderRadius = "999px";
     label.style.border = "1px solid rgba(120,102,76,0.18)";
-    label.style.backgroundColor = "rgba(255,248,235,0.92)";
+    label.style.backgroundColor = "rgba(255,248,235,0.94)";
     label.style.padding = "2px 8px";
-    label.style.fontSize = "11px";
+    label.style.fontSize = "10.5px";
+    label.style.fontWeight = "500";
     label.style.lineHeight = "1.35";
     label.style.color = "rgb(63, 48, 31)";
     label.style.whiteSpace = "nowrap";
     label.style.overflow = "hidden";
     label.style.textOverflow = "ellipsis";
+    label.style.boxShadow = "0 1px 4px rgba(58,45,29,0.12)";
     element.appendChild(label);
   }
 
