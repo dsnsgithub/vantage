@@ -298,12 +298,6 @@ export default function Home() {
             className="absolute inset-0 z-20 flex items-center justify-center px-6 py-16"
           >
             <div className="flex w-full max-w-5xl flex-col items-center text-center">
-              <motion.p
-                variants={LANDING_FADE_UP}
-                className="mb-4 text-xs uppercase tracking-[0.45em] text-[var(--text-muted)] drop-shadow-[0_1px_2px_rgba(255,248,235,0.8)]"
-              >
-                IrvineHacks 2026
-              </motion.p>
               <motion.h1
                 variants={LANDING_FADE_UP}
                 className="max-w-4xl text-4xl font-semibold tracking-[-0.06em] text-[var(--text-primary)] drop-shadow-[0_2px_8px_rgba(255,248,235,0.9)] sm:text-5xl md:text-7xl"
