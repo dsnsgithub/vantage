@@ -4,11 +4,19 @@ import { PROMPT_SUGGESTIONS } from "@/lib/constants";
 
 export interface PromptChipsProps {
   onSelect?: (prompt: string) => void;
+  align?: "center" | "left";
 }
 
-export function PromptChips({ onSelect }: PromptChipsProps) {
+export function PromptChips({
+  onSelect,
+  align = "center",
+}: PromptChipsProps) {
   return (
-    <div className="flex max-w-3xl flex-wrap justify-center gap-3">
+    <div
+      className={`flex max-w-3xl flex-wrap gap-3 ${
+        align === "left" ? "justify-start" : "justify-center"
+      }`}
+    >
       {PROMPT_SUGGESTIONS.map((prompt) => (
         <button
           key={prompt}

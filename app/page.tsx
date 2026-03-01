@@ -295,9 +295,9 @@ export default function Home() {
                 transition: { staggerChildren: 0.05, staggerDirection: -1 },
               },
             }}
-            className="absolute inset-0 z-20 flex items-center justify-center px-6 py-16"
+            className="absolute inset-0 z-20 flex items-end justify-start px-6 pb-8 pt-16 sm:px-10 sm:pb-10 md:px-14 md:pb-14"
           >
-            <div className="flex w-full max-w-5xl flex-col items-center text-center">
+            <div className="flex w-full max-w-3xl flex-col items-start text-left">
               <motion.p
                 variants={LANDING_FADE_UP}
                 className="mb-4 text-xs uppercase tracking-[0.45em] text-[var(--text-muted)] drop-shadow-[0_1px_2px_rgba(255,248,235,0.8)]"
@@ -312,7 +312,7 @@ export default function Home() {
               </motion.h1>
               <motion.p
                 variants={LANDING_FADE_UP}
-                className="mt-5 max-w-2xl text-lg leading-8 text-[var(--text-secondary)] drop-shadow-[0_1px_3px_rgba(255,248,235,0.9)]"
+                className="mt-5 max-w-2xl text-base leading-7 text-[var(--text-secondary)] drop-shadow-[0_1px_3px_rgba(255,248,235,0.9)] sm:text-lg sm:leading-8"
               >
                 Describe your ideal home and neighborhood. Vantage combines
                 pricing, safety, flood, amenities, and street-level context into
@@ -320,15 +320,18 @@ export default function Home() {
               </motion.p>
               <motion.div
                 variants={LANDING_FADE_UP}
-                className="mt-10 w-full max-w-2xl"
+                className="mt-8 w-full max-w-2xl sm:mt-10"
               >
                 <ChatInput
                   onSubmit={handleSubmit}
                   placeholder="Describe your ideal home and neighborhood..."
                 />
               </motion.div>
-              <motion.div variants={LANDING_FADE_UP} className="mt-8">
-                <PromptChips onSelect={handleSubmit} />
+              <motion.div
+                variants={LANDING_FADE_UP}
+                className="mt-6 w-full max-w-3xl sm:mt-8"
+              >
+                <PromptChips onSelect={handleSubmit} align="left" />
               </motion.div>
             </div>
           </motion.section>
