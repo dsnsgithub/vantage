@@ -47,8 +47,8 @@ export function RadarChart({ scores, onDimensionClick }: RadarChartProps) {
         <Radar
           name="Score"
           dataKey="score"
-          stroke="rgb(111,143,108)"
-          fill="rgba(111,143,108,0.24)"
+          stroke="rgb(116,150,113)"
+          fill="rgba(116,150,113,0.24)"
           strokeWidth={2}
         />
       </RechartsRadarChart>

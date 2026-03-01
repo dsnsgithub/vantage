@@ -1,15 +1,16 @@
 "use client";
 
+import { SCORE_COLORS } from "@/lib/constants";
 import type { PreferenceChip } from "@/lib/types";
 
 export interface PreferenceChipsProps {
   chips: PreferenceChip[];
 }
 
-const SCORE_COLORS = {
-  high: "rgb(111,143,108)",
-  medium: "rgb(192,145,79)",
-  low: "rgb(185,114,91)",
+const CHIP_COLORS = {
+  high: SCORE_COLORS.great,
+  medium: SCORE_COLORS.decent,
+  low: SCORE_COLORS.low,
 } as const;
 
 export function PreferenceChips({ chips }: PreferenceChipsProps) {
@@ -27,7 +28,7 @@ export function PreferenceChips({ chips }: PreferenceChipsProps) {
         >
           <span
             className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: SCORE_COLORS[chip.score] }}
+            style={{ backgroundColor: CHIP_COLORS[chip.score] }}
           />
           {chip.label}
         </span>

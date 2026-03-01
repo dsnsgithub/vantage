@@ -1,6 +1,6 @@
 "use client";
 
-import { GLOW_THRESHOLDS } from "@/lib/constants";
+import { GLOW_THRESHOLDS, SCORE_COLORS } from "@/lib/constants";
 import type { ScoredProperty } from "@/lib/types";
 
 export interface ResultCardProps {
@@ -11,15 +11,9 @@ export interface ResultCardProps {
 }
 
 function getScoreColor(score: number): string {
-  if (score >= GLOW_THRESHOLDS.great) {
-    return "rgb(111,143,108)";
-  }
-
-  if (score >= GLOW_THRESHOLDS.decent) {
-    return "rgb(192,145,79)";
-  }
-
-  return "rgb(185,114,91)";
+  if (score >= GLOW_THRESHOLDS.great) return SCORE_COLORS.great;
+  if (score >= GLOW_THRESHOLDS.decent) return SCORE_COLORS.decent;
+  return SCORE_COLORS.low;
 }
 
 export function ResultCard({
