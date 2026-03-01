@@ -63,6 +63,9 @@ export default function Home() {
   const splashMinElapsed = useRef(false);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const droneCancelRef = useRef<(() => void) | null>(null);
+  const statusQueueRef = useRef<StreamingStatus[]>([]);
+  const statusDisplayedRef = useRef<StreamingStatus | null>(null);
+  const statusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -78,6 +81,26 @@ export default function Home() {
     agentResponse?.ranked_properties.find(
       (entry) => entry.property.id === selectedPropertyId,
     ) ?? null;
+
+  const processStatusQueue = useCallback(() => {
+    if (statusQueueRef.current.length === 0) {
+      return;
+    }
+    const next = statusQueueRef.current.shift()!;
+    const previous = statusDisplayedRef.current;
+    const delayMs = 1000 + Math.random() * 2000;
+    statusTimeoutRef.current = window.setTimeout(() => {
+      statusDisplayedRef.current = next;
+      setCurrentStatus(next);
+      setCompletedStatuses((prev) =>
+        previous && previous !== next && !prev.includes(previous)
+          ? [...prev, previous]
+          : prev,
+      );
+      statusTimeoutRef.current = null;
+      processStatusQueue();
+    }, delayMs);
+  }, []);
 
   const handleMapReady = useCallback(
     (map: mapboxgl.Map) => {
@@ -140,6 +163,12 @@ export default function Home() {
     setIsLoading(true);
     setCurrentStatus("searching_properties");
     setCompletedStatuses([]);
+    statusDisplayedRef.current = "searching_properties";
+    statusQueueRef.current = [];
+    if (statusTimeoutRef.current) {
+      window.clearTimeout(statusTimeoutRef.current);
+      statusTimeoutRef.current = null;
+    }
 
     if (mapRef.current) {
       const map = mapRef.current;
@@ -163,16 +192,21 @@ export default function Home() {
         nextMessages.map(({ role, content }) => ({ role, content })),
         {
           onStatus: (status) => {
-            setCurrentStatus((prev) => {
-              if (prev && prev !== status) {
-                setCompletedStatuses((existing) =>
-                  existing.includes(prev) ? existing : [...existing, prev],
-                );
-              }
-              return status;
-            });
+            const queue = statusQueueRef.current;
+            const lastInQueue = queue[queue.length - 1];
+            if (lastInQueue === status) return;
+            queue.push(status);
+            if (!statusTimeoutRef.current) {
+              processStatusQueue();
+            }
           },
           onResult: (data) => {
+            if (statusTimeoutRef.current) {
+              window.clearTimeout(statusTimeoutRef.current);
+              statusTimeoutRef.current = null;
+            }
+            statusQueueRef.current = [];
+            statusDisplayedRef.current = null;
             if (droneCancelRef.current) {
               droneCancelRef.current();
               droneCancelRef.current = null;
@@ -197,6 +231,12 @@ export default function Home() {
             setErrorMessage(null);
           },
           onText: (content) => {
+            if (statusTimeoutRef.current) {
+              window.clearTimeout(statusTimeoutRef.current);
+              statusTimeoutRef.current = null;
+            }
+            statusQueueRef.current = [];
+            statusDisplayedRef.current = null;
             if (droneCancelRef.current) {
               droneCancelRef.current();
               droneCancelRef.current = null;
@@ -215,6 +255,12 @@ export default function Home() {
             setErrorMessage(null);
           },
           onError: (messageText) => {
+            if (statusTimeoutRef.current) {
+              window.clearTimeout(statusTimeoutRef.current);
+              statusTimeoutRef.current = null;
+            }
+            statusQueueRef.current = [];
+            statusDisplayedRef.current = null;
             if (droneCancelRef.current) {
               droneCancelRef.current();
               droneCancelRef.current = null;
@@ -237,6 +283,12 @@ export default function Home() {
       );
     } catch (error) {
       console.error("[chat] Stream error:", error);
+      if (statusTimeoutRef.current) {
+        window.clearTimeout(statusTimeoutRef.current);
+        statusTimeoutRef.current = null;
+      }
+      statusQueueRef.current = [];
+      statusDisplayedRef.current = null;
       setErrorMessage("Something went wrong. Please try again.");
       setIsLoading(false);
       setCurrentStatus(null);
