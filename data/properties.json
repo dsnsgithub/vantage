@@ -97,20 +97,7 @@
     "hoa_monthly": 0,
     "description": "Detached Turtle Rock home with 5 beds and updated living spaces. Close to Turtle Rock Community Park and everyday routes along Ridgeline Dr."
   },
-  {
-    "id": "prop-008",
-    "address": "316 Bonita Canyon Dr, Irvine, CA 92614",
-    "lat": 33.64017,
-    "lng": -117.803179,
-    "price": 1014272,
-    "beds": 2,
-    "baths": 2,
-    "sqft": 1873,
-    "year_built": 2017,
-    "property_type": "townhouse",
-    "hoa_monthly": 436,
-    "description": "Multi-level Turtle Rock home with 2 beds and updated living spaces. Close to Shady Canyon greenbelt and everyday routes along Bonita Canyon Dr."
-  },
+
   {
     "id": "prop-009",
     "address": "353 Michelson Dr, Irvine, CA 92612",

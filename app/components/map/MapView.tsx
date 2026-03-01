@@ -321,10 +321,7 @@ export function MapView({
         // Turtle Rock
         { type: "school", name: "Turtle Rock Elementary", lat: 33.6361, lng: -117.7934 },
         { type: "park", name: "Turtle Rock Community Park", lat: 33.6337, lng: -117.7920 },
-        { type: "supermarket", name: "Pavilions — Turtle Rock", lat: 33.6402, lng: -117.7968 },
-        { type: "cafe", name: "Peet's Coffee — Turtle Rock", lat: 33.6408, lng: -117.7964 },
         // University Park
-        { type: "school", name: "Rancho San Joaquin Middle", lat: 33.6568, lng: -117.7912 },
         { type: "park", name: "Harvard Community Park", lat: 33.6630, lng: -117.7992 },
         { type: "supermarket", name: "Ralphs — University Park", lat: 33.6585, lng: -117.7905 },
         { type: "cafe", name: "Starbucks — Michelson", lat: 33.6590, lng: -117.7895 },
