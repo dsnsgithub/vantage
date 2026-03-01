@@ -5,7 +5,10 @@ import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import {
   IRVINE_CENTER,
+  MAP_BEARING,
   MAP_DEFAULT_ZOOM,
+  MAP_LIGHT_PRESET,
+  MAP_PITCH,
   MAP_STYLE,
 } from "@/lib/constants";
 import {
@@ -31,6 +34,7 @@ export interface MapViewProps {
   defaultAmenityOverlays?: string[];
   visibleOverlays?: string[];
   selectedProperty?: ScoredProperty | null;
+  onMapReady?: (map: mapboxgl.Map) => void;
 }
 
 const mapToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
@@ -46,6 +50,7 @@ export function MapView({
   defaultAmenityOverlays = [],
   visibleOverlays = [],
   selectedProperty = null,
+  onMapReady,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -106,9 +111,31 @@ export function MapView({
       style: MAP_STYLE,
       center: [IRVINE_CENTER.lng, IRVINE_CENTER.lat],
       zoom: MAP_DEFAULT_ZOOM,
+      pitch: MAP_PITCH,
+      bearing: MAP_BEARING,
     });
 
-    map.addControl(new mapboxgl.NavigationControl(), "top-right");
+    const applyThreeDimensionalStyle = () => {
+      map.setConfigProperty("basemap", "lightPreset", MAP_LIGHT_PRESET);
+
+      if (!map.getSource("mapbox-dem")) {
+        map.addSource("mapbox-dem", {
+          type: "raster-dem",
+          url: "mapbox://mapbox.mapbox-terrain-dem-v1",
+          tileSize: 512,
+          maxzoom: 14,
+        });
+      }
+
+      map.setTerrain({ source: "mapbox-dem", exaggeration: 1.2 });
+      onMapReady?.(map);
+    };
+
+    map.on("style.load", applyThreeDimensionalStyle);
+    map.addControl(
+      new mapboxgl.NavigationControl({ showCompass: false }),
+      "top-right",
+    );
     mapRef.current = map;
 
     return () => {
@@ -116,10 +143,11 @@ export function MapView({
       amenityMarkersRef.current.forEach((marker) => marker.remove());
       clearOverlayMarkers();
       clearOverlayLayers(map);
+      map.off("style.load", applyThreeDimensionalStyle);
       map.remove();
       mapRef.current = null;
     };
-  }, []);
+  }, [onMapReady]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -134,8 +162,6 @@ export function MapView({
       return;
     }
 
-    const bounds = new mapboxgl.LngLatBounds();
-
     markersRef.current = properties.map((entry, index) => {
       const propertyId = entry.property.id;
       const element = createGlowMarkerElement(
@@ -149,26 +175,9 @@ export function MapView({
         onSelectProperty?.(propertyId);
       });
 
-      bounds.extend([entry.property.lng, entry.property.lat]);
-
-      return new mapboxgl.Marker({ element })
+      return new mapboxgl.Marker({ element, anchor: "bottom" })
         .setLngLat([entry.property.lng, entry.property.lat])
         .addTo(map);
-    });
-
-    if (properties.length === 1) {
-      map.flyTo({
-        center: [properties[0].property.lng, properties[0].property.lat],
-        zoom: 13.5,
-        essential: true,
-      });
-      return;
-    }
-
-    map.fitBounds(bounds, {
-      padding: 60,
-      maxZoom: 13.5,
-      duration: 900,
     });
   }, [onSelectProperty, properties, selectedPropertyId]);
 
@@ -193,7 +202,7 @@ export function MapView({
         : properties[0]?.nearby_amenities.slice(0, 8) ?? []
     ).slice(0, 12);
 
-    amenityMarkersRef.current = renderAmenityMarkers(map, amenities);
+    amenityMarkersRef.current = renderAmenityMarkers(map, amenities, true);
   }, [defaultAmenityOverlays, properties]);
 
   useEffect(() => {

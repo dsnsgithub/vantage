@@ -3,7 +3,10 @@ import type { StreamingStatus } from "@/lib/types";
 export const IRVINE_CENTER = { lat: 33.6846, lng: -117.8265 } as const;
 
 export const MAP_DEFAULT_ZOOM = 12;
-export const MAP_STYLE = "mapbox://styles/mapbox/streets-v12";
+export const MAP_STYLE = "mapbox://styles/mapbox/standard";
+export const MAP_LIGHT_PRESET = "dawn" as const;
+export const MAP_PITCH = 60;
+export const MAP_BEARING = -30;
 
 export const FEMA_NFHL_URL =
   "https://hazards.fema.gov/gis/nfhl/rest/services/public/NFHL/MapServer/28/query";
