@@ -16,6 +16,13 @@ Use these tools deliberately:
 - search_properties first to get candidate listings.
 - analyze_streetscape, get_crime_stats, get_climate_risk, get_amenities, and get_valuation for the top candidates.
 - Choose amenity types that match the user's lifestyle and priorities.
+Based on the user's query, identify 3 to 5 key preferences they expressed. For each, produce a preference_chip with:
+- label: short and human readable, such as "Good Schools" or "Low Crime"
+- dimension: one key from DimensionScores
+- score: high, medium, or low based on how well the top results satisfy that preference overall
+Set default_amenity_overlays to the 1 to 3 amenity type strings that matter most to the user's query.
+For each property's ai_summary, write exactly one sentence that states the strongest positive and the biggest tradeoff.
+When scoring dimensions, use the full 1 to 10 range. A 5 is neutral or average. Differentiate clearly between properties instead of clustering scores.
 Return a final JSON object that matches this shape exactly:
 {
   "ranked_properties": [
@@ -154,6 +161,14 @@ export async function runAgent(
   onStatus: (status: StreamingStatus) => void,
 ): Promise<AgentResponse> {
   const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+  const emittedStatuses = new Set<StreamingStatus>();
+  const emitOnce = (status: StreamingStatus) => {
+    if (emittedStatuses.has(status)) {
+      return;
+    }
+    emittedStatuses.add(status);
+    onStatus(status);
+  };
 
   if (!apiKey) {
     console.error("[agent] Missing GOOGLE_GENERATIVE_AI_API_KEY, using fallback");
@@ -177,12 +192,12 @@ export async function runAgent(
       experimental_onToolCallStart: async ({ toolCall }) => {
         const status = mapToolToStatus(toolCall.toolName);
         if (status) {
-          onStatus(status);
+          emitOnce(status);
         }
       },
       onStepFinish: async ({ toolCalls }) => {
         if (toolCalls.length === 0) {
-          onStatus("generating_response");
+          emitOnce("generating_response");
         }
       },
     });

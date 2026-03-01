@@ -2,6 +2,7 @@ import {
   DEFAULT_AMENITY_RADIUS_METERS,
   OVERPASS_API_URL,
 } from "@/lib/constants";
+import { cacheGet, cacheKey, cacheSet, roundCoordinate } from "@/lib/cache";
 import type { AmenityResult } from "@/lib/types";
 
 interface OverpassElement {
@@ -98,6 +99,17 @@ export async function getAmenities(
     types.length > 0
       ? Array.from(new Set(types.map((type) => type.trim()).filter(Boolean)))
       : ["school", "bus_stop", "supermarket", "park"];
+  const key = cacheKey(
+    "amenities",
+    roundCoordinate(lat),
+    roundCoordinate(lng),
+    [...normalizedTypes].sort().join("+"),
+    radiusMeters,
+  );
+  const cached = cacheGet<AmenityResult[]>(key);
+  if (cached) {
+    return cached;
+  }
 
   const query = `[out:json][timeout:5];
 (
@@ -132,7 +144,7 @@ out body;`;
 
     const data = (await response.json()) as OverpassResponse;
 
-    return (data.elements ?? [])
+    const result = (data.elements ?? [])
       .map((element) => ({
         type: inferAmenityType(element, normalizedTypes),
         name: element.tags?.name ?? "Unnamed",
@@ -144,8 +156,13 @@ out body;`;
       }))
       .sort((left, right) => left.distance_meters - right.distance_meters)
       .slice(0, 30);
+    cacheSet(key, result);
+    return result;
   } catch (error) {
-    console.error("[get-amenities] Failed to fetch amenities:", error);
+    console.error(
+      `[get-amenities] Error for ${lat},${lng}:`,
+      error instanceof Error ? error.message : error,
+    );
     return [];
   } finally {
     clearTimeout(timeoutId);

@@ -10,7 +10,7 @@ import {
 } from "@/lib/constants";
 import type { ScoredProperty } from "@/lib/types";
 import { renderAmenityMarkers } from "@/app/components/map/MapOverlays";
-import { createMarkerElement } from "@/app/components/map/PropertyMarker";
+import { createGlowMarkerElement } from "@/app/components/map/GlowMarker";
 
 export interface MapViewProps {
   properties?: ScoredProperty[];
@@ -76,9 +76,10 @@ export function MapView({
 
     markersRef.current = properties.map((entry, index) => {
       const propertyId = entry.property.id;
-      const element = createMarkerElement(
+      const element = createGlowMarkerElement(
         entry.overall_score,
         index + 1,
+        index === 0,
         selectedPropertyId === propertyId,
       );
 
@@ -118,10 +119,17 @@ export function MapView({
     amenityMarkersRef.current.forEach((marker) => marker.remove());
     amenityMarkersRef.current = [];
 
-    const amenities =
+    const amenities = (
       defaultAmenityOverlays.length > 0
-        ? defaultAmenityOverlays
-        : properties[0]?.nearby_amenities.slice(0, 8) ?? [];
+        ? properties
+            .slice(0, 3)
+            .flatMap((property) =>
+              property.nearby_amenities.filter((amenity) =>
+                defaultAmenityOverlays.includes(amenity.type),
+              ),
+            )
+        : properties[0]?.nearby_amenities.slice(0, 8) ?? []
+    ).slice(0, 12);
 
     amenityMarkersRef.current = renderAmenityMarkers(map, amenities);
   }, [defaultAmenityOverlays, properties]);

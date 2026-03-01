@@ -1,5 +1,6 @@
 import comparableSales from "@/data/comparable-sales.json";
 import properties from "@/data/properties.json";
+import { cacheGet, cacheKey, cacheSet } from "@/lib/cache";
 import type { ComparableSale, Property, ValuationResult } from "@/lib/types";
 
 const allComparableSales = comparableSales as ComparableSale[];
@@ -51,6 +52,12 @@ function getPercentile(values: number[], target: number): number {
 }
 
 export async function getValuation(propertyId: string): Promise<ValuationResult> {
+  const key = cacheKey("valuation", propertyId);
+  const cached = cacheGet<ValuationResult>(key);
+  if (cached) {
+    return cached;
+  }
+
   const property = allProperties.find((entry) => entry.id === propertyId);
 
   if (!property) {
@@ -60,7 +67,7 @@ export async function getValuation(propertyId: string): Promise<ValuationResult>
       area_median_per_sqft: 0,
       percentile: 50,
       comparable_sales: [],
-      assessment: "Valuation data unavailable for this property.",
+      assessment: "Property not found in database.",
     };
   }
 
@@ -111,11 +118,13 @@ export async function getValuation(propertyId: string): Promise<ValuationResult>
     assessment = "Priced below area median. Potential value opportunity.";
   }
 
-  return {
+  const result = {
     asking_price_per_sqft: Math.round(askingPricePerSqft),
     area_median_per_sqft: Math.round(areaMedianPerSqft),
     percentile: getPercentile(compPricePerSqft, askingPricePerSqft),
     comparable_sales: compPool.slice(0, 5).map(({ sale }) => sale),
     assessment,
   };
+  cacheSet(key, result);
+  return result;
 }

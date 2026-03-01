@@ -1,4 +1,5 @@
 import { FEMA_NFHL_URL } from "@/lib/constants";
+import { cacheGet, cacheKey, cacheSet, roundCoordinate } from "@/lib/cache";
 import type { ClimateRiskResult } from "@/lib/types";
 
 interface FemaFeature {
@@ -15,7 +16,8 @@ interface FemaResponse {
 const fallbackClimateRisk: ClimateRiskResult = {
   flood_zone: "Unknown",
   risk_level: "minimal",
-  description: "Flood data temporarily unavailable.",
+  description:
+    "Flood data temporarily unavailable. Irvine generally has minimal flood risk.",
 };
 
 function mapFloodZone(zone: string): ClimateRiskResult {
@@ -56,6 +58,12 @@ export async function getClimateRisk(
   lat: number,
   lng: number,
 ): Promise<ClimateRiskResult> {
+  const key = cacheKey("climate", roundCoordinate(lat), roundCoordinate(lng));
+  const cached = cacheGet<ClimateRiskResult>(key);
+  if (cached) {
+    return cached;
+  }
+
   const searchParams = new URLSearchParams({
     geometry: `${lng},${lat}`,
     geometryType: "esriGeometryPoint",
@@ -85,16 +93,23 @@ export async function getClimateRisk(
     const floodZone = data.features?.[0]?.attributes?.FLD_ZONE;
 
     if (!floodZone) {
-      return {
+      const result: ClimateRiskResult = {
         flood_zone: "X",
         risk_level: "minimal",
         description: "Minimal flood risk. FEMA returned no active flood zone.",
       };
+      cacheSet(key, result);
+      return result;
     }
 
-    return mapFloodZone(floodZone);
+    const result = mapFloodZone(floodZone);
+    cacheSet(key, result);
+    return result;
   } catch (error) {
-    console.error("[get-climate-risk] Failed to fetch FEMA data:", error);
+    console.error(
+      `[get-climate-risk] Error for ${lat},${lng}:`,
+      error instanceof Error ? error.message : error,
+    );
     return fallbackClimateRisk;
   } finally {
     clearTimeout(timeoutId);
