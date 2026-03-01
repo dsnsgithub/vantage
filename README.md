@@ -33,7 +33,8 @@ We are proud of the UI/UX design, the smooth animations, and the clear visualiza
 Beyond the visuals, we were able to successfully build an agentic pipeline. Seeing the system autonomously decide to check FEMA flood maps because a user mentioned "peace of mind," or pull Overpass playground data because they mentioned "toddlers," was a major milestone.
 
 ## What we learned
-We learned the importance of planning, creating a list of requirements before building, and how it is okay to take the time to ideate to refine your idea.
+We learned the importance of planning, creating a list of requirements before building, and how it is okay to take the time to ideate to refine your idea. From a technical perspective, we learned how to use agentic AI to turn a tedious workflow into an autonomous system, complete with tool calling.
+
 
 ## What's next for Vantage 
-Vantage can be augmented with more toolcalls to provide even greater context, such as integrating past pricing data, general community sentiment, etc.
+Vantage can be augmented with more tool calls to provide even greater context, such as integrating past pricing data, general community sentiment, etc. We could also integrate more housing data, including pictures. 
