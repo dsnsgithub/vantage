@@ -34,6 +34,12 @@ function animateOverlayMarker(_element: HTMLDivElement, _index: number): void {
   // no-op: markers render immediately to avoid opacity:0 stuck states
 }
 
+let hoveredRouteKey: string | null = null;
+
+function amenityKey(amenity: AmenityResult): string {
+  return `${amenity.lat.toFixed(5)}:${amenity.lng.toFixed(5)}`;
+}
+
 const AMENITY_COLORS: Record<string, string> = {
   school: "#4670A8",
   library: "#4670A8",
@@ -117,8 +123,7 @@ function createAmenityMarkerElement(
       : amenity.name;
   const label = document.createElement("div");
   label.textContent = displayName;
-  label.style.maxWidth = "130px";
-  label.style.padding = "2px 7px";
+  label.style.padding = "2px 8px";
   label.style.borderRadius = "5px";
   label.style.backgroundColor = "rgba(255,255,255,0.95)";
   label.style.border = `1px solid ${hexToRgba(color, 0.3)}`;
@@ -127,8 +132,6 @@ function createAmenityMarkerElement(
   label.style.lineHeight = "1.3";
   label.style.color = "#312518";
   label.style.whiteSpace = "nowrap";
-  label.style.overflow = "hidden";
-  label.style.textOverflow = "ellipsis";
   label.style.textAlign = "center";
   label.style.boxShadow = "0 2px 6px rgba(0,0,0,0.15)";
   label.style.opacity = "0";
@@ -137,16 +140,19 @@ function createAmenityMarkerElement(
   label.style.pointerEvents = "none";
   wrapper.appendChild(label);
 
+  const key = amenityKey(amenity);
   wrapper.addEventListener("mouseenter", () => {
     label.style.opacity = "1";
     label.style.transform = "translateY(0)";
     halo.style.transform = "scale(1.25)";
     halo.style.transition = "transform 0.18s ease";
+    hoveredRouteKey = key;
   });
   wrapper.addEventListener("mouseleave", () => {
     label.style.opacity = "0";
     label.style.transform = "translateY(2px)";
     halo.style.transform = "scale(1)";
+    hoveredRouteKey = null;
   });
 
   animateOverlayMarker(wrapper, index);
@@ -441,6 +447,7 @@ export function renderAmenityRoutes(
   let cancelled = false;
   const sourceIds: string[] = [];
   const layerIds: string[] = [];
+  const routeKeys: string[] = [];
   let frameId: number | null = null;
 
   const closest = [...amenities]
@@ -475,9 +482,9 @@ export function renderAmenityRoutes(
       source: sourceId,
       paint: {
         "line-color": color,
-        "line-width": 2.5,
-        "line-opacity": 0.15,
-        "line-blur": 1,
+        "line-width": 3.5,
+        "line-opacity": 0,
+        "line-blur": 0,
       },
     });
 
@@ -487,9 +494,9 @@ export function renderAmenityRoutes(
       source: sourceId,
       paint: {
         "line-color": color,
-        "line-width": 2.5,
-        "line-opacity": 0.5,
-        "line-dasharray": [2, 4],
+        "line-width": 3.5,
+        "line-opacity": 0.55,
+        "line-dasharray": [2, 3],
       },
     });
 
@@ -499,6 +506,7 @@ export function renderAmenityRoutes(
 
   void Promise.all(
     closest.map(async (amenity, index) => {
+      routeKeys[index] = amenityKey(amenity);
       const color = AMENITY_COLORS[amenity.type] ?? "#5a4a38";
       const coords = await fetchDrivingRoute(
         propertyLng,
@@ -515,18 +523,25 @@ export function renderAmenityRoutes(
   ).then(() => {
     if (cancelled) return;
 
-    const pulseIds = layerIds.filter((id) => id.includes("-pulse-"));
     let offset = 0;
-
     const animate = () => {
-      offset = (offset + 0.12) % (Math.PI * 2);
-      for (const id of pulseIds) {
-        if (map.getLayer(id)) {
-          map.setPaintProperty(
-            id,
-            "line-opacity",
-            0.3 + 0.25 * Math.sin(offset),
-          );
+      offset = (offset + 0.08) % (Math.PI * 2);
+      const hovered = hoveredRouteKey;
+      const anyHovered = hovered !== null;
+
+      for (let i = 0; i < closest.length; i++) {
+        const baseId = `${ROUTE_PREFIX}-base-${i}`;
+        const pulseId = `${ROUTE_PREFIX}-pulse-${i}`;
+        const isThis = hovered !== null && routeKeys[i] === hovered;
+
+        if (map.getLayer(baseId)) {
+          map.setPaintProperty(baseId, "line-opacity", isThis ? 0.9 : 0);
+          map.setPaintProperty(baseId, "line-width", isThis ? 5.5 : 3.5);
+        }
+        if (map.getLayer(pulseId)) {
+          const dashOpacity = isThis ? 0 : anyHovered ? 0.15 : 0.55;
+          map.setPaintProperty(pulseId, "line-opacity", dashOpacity + (isThis ? 0 : 0.06 * Math.sin(offset)));
+          map.setPaintProperty(pulseId, "line-width", 3.5);
         }
       }
       frameId = requestAnimationFrame(animate);
