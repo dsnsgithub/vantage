@@ -4,6 +4,8 @@ import { cacheGet, cacheKey, cacheSet, roundCoordinate } from "@/lib/cache";
 import crimeZones from "@/data/crime-stats.json";
 import type { CrimeStatsResult, CrimeZone } from "@/lib/types";
 
+const CRIME_CACHE_TTL_MS = 60 * 60 * 1000;
+
 const allCrimeZones = crimeZones as CrimeZone[];
 const cityAverageFallback: CrimeStatsResult = {
   neighborhood: "Irvine (city average)",
@@ -82,6 +84,7 @@ export async function getCrimeStats(
   const key = cacheKey("crime", roundCoordinate(lat), roundCoordinate(lng));
   const cached = cacheGet<CrimeStatsResult>(key);
   if (cached) {
+    console.log(`[get-crime-stats] cache hit ${key}`);
     return cached;
   }
 
@@ -94,7 +97,7 @@ export async function getCrimeStats(
 
     if (containingZone) {
       const result = toCrimeStatsResult(containingZone);
-      cacheSet(key, result);
+      cacheSet(key, result, CRIME_CACHE_TTL_MS);
       return result;
     }
 
@@ -114,7 +117,7 @@ export async function getCrimeStats(
     }
 
     const result = toCrimeStatsResult(nearestZone);
-    cacheSet(key, result);
+    cacheSet(key, result, CRIME_CACHE_TTL_MS);
     return result;
   } catch (error) {
     console.error(

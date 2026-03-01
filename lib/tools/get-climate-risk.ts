@@ -1,6 +1,8 @@
 import { cacheGet, cacheKey, cacheSet, roundCoordinate } from "@/lib/cache";
 import type { ClimateRiskResult } from "@/lib/types";
 
+const CLIMATE_CACHE_TTL_MS = 60 * 60 * 1000;
+
 const FEMA_NFHL_QUERY_URL =
   "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query";
 
@@ -63,6 +65,7 @@ export async function getClimateRisk(
   const key = cacheKey("climate", roundCoordinate(lat), roundCoordinate(lng));
   const cached = cacheGet<ClimateRiskResult>(key);
   if (cached) {
+    console.log(`[get-climate-risk] cache hit ${key}`);
     return cached;
   }
 
@@ -103,12 +106,12 @@ export async function getClimateRisk(
         risk_level: "minimal",
         description: "Minimal flood risk. FEMA returned no active flood zone.",
       };
-      cacheSet(key, result);
+      cacheSet(key, result, CLIMATE_CACHE_TTL_MS);
       return result;
     }
 
     const result = mapFloodZone(floodZone);
-    cacheSet(key, result);
+    cacheSet(key, result, CLIMATE_CACHE_TTL_MS);
     return result;
   } catch (error) {
     console.error(
