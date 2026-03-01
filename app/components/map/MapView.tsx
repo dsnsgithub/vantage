@@ -24,7 +24,6 @@ import {
   renderFloodOverlay,
 } from "@/app/components/map/MapOverlays";
 import { removeWalkingPaths, renderWalkingPaths } from "@/app/components/map/WalkingPaths";
-import { installMapCameraGuards } from "@/app/components/map/map-camera";
 import type { AmenityResult, ScoredProperty } from "@/lib/types";
 import { createGlowMarkerElement } from "@/app/components/map/GlowMarker";
 
@@ -36,33 +35,6 @@ export interface MapViewProps {
   visibleOverlays?: string[];
   selectedProperty?: ScoredProperty | null;
   onMapReady?: (map: mapboxgl.Map) => void;
-}
-
-function getDefaultAmenities(
-  entries: ScoredProperty[],
-  defaultAmenityOverlays: string[],
-): AmenityResult[] {
-  const seen = new Set<string>();
-  const amenities = (
-    defaultAmenityOverlays.length > 0
-      ? entries.slice(0, 3).flatMap((property) =>
-          property.nearby_amenities.filter((amenity) =>
-            defaultAmenityOverlays.includes(amenity.type),
-          ),
-        )
-      : entries[0]?.nearby_amenities.slice(0, 8) ?? []
-  )
-    .filter((amenity) => {
-      const key = `${amenity.type}:${amenity.name}:${amenity.lat.toFixed(4)}:${amenity.lng.toFixed(4)}`;
-      if (seen.has(key)) {
-        return false;
-      }
-      seen.add(key);
-      return true;
-    })
-    .slice(0, defaultAmenityOverlays.length > 0 ? 9 : 6);
-
-  return amenities;
 }
 
 const mapToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
@@ -87,11 +59,6 @@ export function MapView({
   const overlayAmenityMarkersRef = useRef<mapboxgl.Marker[]>([]);
   const walkingPathPrefixRef = useRef<string | null>(null);
   const walkingPathRunRef = useRef(0);
-  const overlayRenderRunRef = useRef(0);
-  const cameraGuardsRef = useRef<ReturnType<typeof installMapCameraGuards> | null>(
-    null,
-  );
-  const mapReadySentRef = useRef(false);
 
   const clearOverlayMarkers = () => {
     overlayAmenityMarkersRef.current.forEach((marker) => marker.remove());
@@ -161,13 +128,9 @@ export function MapView({
       }
 
       map.setTerrain({ source: "mapbox-dem", exaggeration: 1.2 });
-      if (!mapReadySentRef.current) {
-        mapReadySentRef.current = true;
-        onMapReady?.(map);
-      }
+      onMapReady?.(map);
     };
 
-    cameraGuardsRef.current = installMapCameraGuards(map);
     map.on("style.load", applyThreeDimensionalStyle);
     map.addControl(
       new mapboxgl.NavigationControl({ showCompass: false }),
@@ -180,12 +143,9 @@ export function MapView({
       amenityMarkersRef.current.forEach((marker) => marker.remove());
       clearOverlayMarkers();
       clearOverlayLayers(map);
-      cameraGuardsRef.current?.teardown();
-      cameraGuardsRef.current = null;
       map.off("style.load", applyThreeDimensionalStyle);
       map.remove();
       mapRef.current = null;
-      mapReadySentRef.current = false;
     };
   }, [onMapReady]);
 
@@ -230,7 +190,17 @@ export function MapView({
     amenityMarkersRef.current.forEach((marker) => marker.remove());
     amenityMarkersRef.current = [];
 
-    const amenities = getDefaultAmenities(properties, defaultAmenityOverlays);
+    const amenities = (
+      defaultAmenityOverlays.length > 0
+        ? properties
+            .slice(0, 3)
+            .flatMap((property) =>
+              property.nearby_amenities.filter((amenity) =>
+                defaultAmenityOverlays.includes(amenity.type),
+              ),
+            )
+        : properties[0]?.nearby_amenities.slice(0, 8) ?? []
+    ).slice(0, 12);
 
     amenityMarkersRef.current = renderAmenityMarkers(map, amenities, true);
   }, [defaultAmenityOverlays, properties]);
@@ -243,8 +213,6 @@ export function MapView({
     }
 
     let cancelled = false;
-    overlayRenderRunRef.current += 1;
-    const renderRun = overlayRenderRunRef.current;
     const overlayDimensions = AMENITY_OVERLAY_DIMENSIONS.filter((dimension) =>
       visibleOverlays.includes(dimension),
     );
@@ -297,23 +265,21 @@ export function MapView({
           pathPrefix,
         );
 
-        if (cancelled || overlayRenderRunRef.current !== renderRun) {
+        if (cancelled) {
           removeWalkingPaths(map, pathPrefix);
         }
       }
     };
 
     if (!map.isStyleLoaded()) {
-      const handleStyleReady = () => {
-        if (map.isStyleLoaded()) {
-          void applyOverlays();
-        }
+      const handleLoad = () => {
+        void applyOverlays();
       };
-      map.on("styledata", handleStyleReady);
+      map.once("load", handleLoad);
 
       return () => {
         cancelled = true;
-        map.off("styledata", handleStyleReady);
+        map.off("load", handleLoad);
         clearOverlayMarkers();
         clearOverlayLayers(map);
       };
@@ -337,7 +303,7 @@ export function MapView({
           </p>
           <p>
             Add <code>NEXT_PUBLIC_MAPBOX_TOKEN</code> to render the live Irvine
-            map.
+            map in Phase 2.
           </p>
         </div>
       </div>

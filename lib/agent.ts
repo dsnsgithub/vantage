@@ -1,11 +1,6 @@
+import { google } from "@ai-sdk/google";
 import { generateText, stepCountIs, tool } from "ai";
 import { z } from "zod";
-import {
-  getModelPreference,
-  getModelsForPreference,
-  shouldFallback,
-  withTimeout,
-} from "@/lib/model";
 import type { AgentResponse, ChatMessage, StreamingStatus } from "@/lib/types";
 import { runFallbackAgent } from "@/lib/agent-fallback";
 import { analyzeStreetscape } from "@/lib/tools/analyze-streetscape";
@@ -202,7 +197,6 @@ export async function runAgent(
   previousResponse?: AgentResponse | null,
 ): Promise<AgentResponse | string> {
   const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
-  const preference = getModelPreference();
   const emittedStatuses = new Set<StreamingStatus>();
   const emitOnce = (status: StreamingStatus) => {
     if (emittedStatuses.has(status)) {
@@ -217,76 +211,45 @@ export async function runAgent(
     return runFallbackAgent(messages, onStatus, previousResponse);
   }
 
-  console.log(`[agent] Model preference: ${preference}`);
-
-  const prompt = toPrompt(messages, previousResponse);
-  const models = getModelsForPreference(preference);
-
-  for (const [index, modelConfig] of models.entries()) {
-    try {
-      console.log(`[agent] Trying ${modelConfig.label}`);
-
-      const result = await withTimeout(
-        () =>
-          generateText({
-            model: modelConfig.create(),
-            system: systemPrompt,
-            prompt,
-            tools,
-            stopWhen: stepCountIs(10),
-            providerOptions: {
-              google: {
-                thinkingConfig: {
-                  thinkingLevel: "medium",
-                },
-              },
-            },
-            experimental_onToolCallStart: async ({ toolCall }) => {
-              const status = mapToolToStatus(toolCall.toolName);
-              if (status) {
-                emitOnce(status);
-              }
-            },
-            onStepFinish: async ({ toolCalls }) => {
-              if (toolCalls.length === 0) {
-                emitOnce("generating_response");
-              }
-            },
-          }),
-        modelConfig.timeoutMs,
-        modelConfig.label,
-      );
-
-      const text = result.text.trim();
-      if (!text) {
-        throw new Error(`[agent] ${modelConfig.label} returned an empty response`);
-      }
-
-      if (/```json\s*[\s\S]*?```/i.test(text)) {
-        return extractJson(text);
-      }
-
-      return text;
-    } catch (error) {
-      const lastModel = index === models.length - 1;
-      console.error(`[agent] ${modelConfig.label} failed:`, error);
-
-      if (!lastModel && shouldFallback(error)) {
-        console.warn(
-          `[agent] ${modelConfig.label} failed with a retryable error, trying the next model`,
-        );
-        continue;
-      }
-
-      break;
-    }
-  }
-
-  console.warn("[agent] Hosted models exhausted, using fallback");
   try {
-    return runFallbackAgent(messages, onStatus, previousResponse);
+    const result = await generateText({
+      model: google("gemini-3.1-pro-preview"),
+      system: systemPrompt,
+      prompt: toPrompt(messages, previousResponse),
+      tools,
+      stopWhen: stepCountIs(10),
+      providerOptions: {
+        google: {
+          thinkingConfig: {
+            thinkingLevel: "medium",
+          },
+        },
+      },
+      experimental_onToolCallStart: async ({ toolCall }) => {
+        const status = mapToolToStatus(toolCall.toolName);
+        if (status) {
+          emitOnce(status);
+        }
+      },
+      onStepFinish: async ({ toolCalls }) => {
+        if (toolCalls.length === 0) {
+          emitOnce("generating_response");
+        }
+      },
+    });
+
+    const text = result.text.trim();
+    if (!text) {
+      throw new Error("[agent] Model returned an empty response");
+    }
+
+    if (/```json\s*[\s\S]*?```/i.test(text)) {
+      return extractJson(text);
+    }
+
+    return text;
   } catch (error) {
-    console.error("[agent] Fallback agent failed:", error);
-    throw error;
+    console.error("[agent] Falling back after LLM/tool-loop failure:", error);
+    return runFallbackAgent(messages, onStatus, previousResponse);
   }
 }

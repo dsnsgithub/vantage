@@ -77,19 +77,17 @@ function createAmenityMarkerElement(
   if (emphasized) {
     const label = document.createElement("div");
     label.textContent = amenity.name || amenity.type.replaceAll("_", " ");
-    label.style.maxWidth = "118px";
+    label.style.maxWidth = "128px";
     label.style.borderRadius = "999px";
     label.style.border = "1px solid rgba(120,102,76,0.18)";
-    label.style.backgroundColor = "rgba(255,248,235,0.96)";
-    label.style.padding = "3px 8px";
-    label.style.fontSize = "10px";
-    label.style.fontWeight = "600";
+    label.style.backgroundColor = "rgba(255,248,235,0.92)";
+    label.style.padding = "2px 8px";
+    label.style.fontSize = "11px";
     label.style.lineHeight = "1.35";
     label.style.color = "rgb(63, 48, 31)";
     label.style.whiteSpace = "nowrap";
     label.style.overflow = "hidden";
     label.style.textOverflow = "ellipsis";
-    label.style.boxShadow = "0 10px 18px rgba(80,60,30,0.08)";
     element.appendChild(label);
   }
 
@@ -118,7 +116,7 @@ export function renderAmenityMarkers(
   return amenities.map((amenity, index) => {
     const element = createAmenityMarkerElement(amenity, index, emphasized);
 
-    return new mapboxgl.Marker({ element, anchor: "bottom" })
+    return new mapboxgl.Marker({ element })
       .setLngLat([amenity.lng, amenity.lat])
       .setPopup(
         new mapboxgl.Popup({ offset: 10 }).setHTML(

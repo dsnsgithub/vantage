@@ -4,7 +4,6 @@ import { AnimatePresence, LayoutGroup, motion, type Variants } from "framer-moti
 import type mapboxgl from "mapbox-gl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChatSidebar } from "@/app/components/chat/ChatSidebar";
-import type { ChatSidebarNotice } from "@/app/components/chat/ChatSidebar";
 import { PromptChips } from "@/app/components/chat/PromptChips";
 import { AgentProgress } from "@/app/components/chat/AgentProgress";
 import { streamChat } from "@/app/components/chat/chat-client";
@@ -59,11 +58,6 @@ export default function Home() {
   const [listingProperty, setListingProperty] =
     useState<ScoredProperty | null>(null);
   const [splashDone, setSplashDone] = useState(false);
-  const [lastSubmittedPrompt, setLastSubmittedPrompt] = useState<string | null>(
-    null,
-  );
-  const [requestNotice, setRequestNotice] =
-    useState<ChatSidebarNotice | null>(null);
 
   const isMobile = useMediaQuery("(max-width: 767px)");
   const splashMinElapsed = useRef(false);
@@ -84,55 +78,6 @@ export default function Home() {
     agentResponse?.ranked_properties.find(
       (entry) => entry.property.id === selectedPropertyId,
     ) ?? null;
-
-  const stopMapMotion = useCallback(() => {
-    if (droneCancelRef.current) {
-      droneCancelRef.current();
-      droneCancelRef.current = null;
-    }
-  }, []);
-
-  const startLoadingDrift = useCallback(() => {
-    if (!mapRef.current) {
-      return;
-    }
-
-    const map = mapRef.current;
-    let bearing = map.getBearing();
-    let drifting = true;
-
-    const drift = () => {
-      if (!drifting) return;
-      bearing += 0.003;
-      map.setBearing(bearing);
-      requestAnimationFrame(drift);
-    };
-
-    drift();
-    droneCancelRef.current = () => {
-      drifting = false;
-    };
-  }, []);
-
-  const restartLandingState = useCallback(() => {
-    stopMapMotion();
-
-    setAgentResponse(null);
-    setMessages([]);
-    setIsLoading(false);
-    setErrorMessage(null);
-    setCurrentStatus(null);
-    setCompletedStatuses([]);
-    setSelectedPropertyId(null);
-    setHasSubmitted(false);
-    setVisibleOverlays([]);
-    setListingProperty(null);
-    setRequestNotice(null);
-
-    if (mapRef.current) {
-      droneCancelRef.current = startDroneMode(mapRef.current);
-    }
-  }, [stopMapMotion]);
 
   const handleMapReady = useCallback(
     (map: mapboxgl.Map) => {
@@ -174,24 +119,18 @@ export default function Home() {
     flyToProperty(mapRef.current, top.property.lat, top.property.lng);
   }, [agentResponse]);
 
-  const handleSubmit = useCallback(async (message: string) => {
-    const trimmedMessage = message.trim();
-    if (!trimmedMessage || isLoading) {
-      return;
-    }
-
+  const handleSubmit = async (message: string) => {
     setErrorMessage(null);
-    setRequestNotice(null);
-    setLastSubmittedPrompt(trimmedMessage);
-    const hadResults = (agentResponse?.ranked_properties.length ?? 0) > 0;
-    const previousResponse = agentResponse;
 
-    stopMapMotion();
+    if (droneCancelRef.current) {
+      droneCancelRef.current();
+      droneCancelRef.current = null;
+    }
 
     const userMessage: ChatMessage = {
       id: crypto.randomUUID(),
       role: "user",
-      content: trimmedMessage,
+      content: message,
       timestamp: Date.now(),
     };
 
@@ -201,7 +140,23 @@ export default function Home() {
     setIsLoading(true);
     setCurrentStatus("searching_properties");
     setCompletedStatuses([]);
-    startLoadingDrift();
+
+    if (mapRef.current) {
+      const map = mapRef.current;
+      let bearing = map.getBearing();
+      let drifting = true;
+
+      const drift = () => {
+        if (!drifting) return;
+        bearing += 0.003;
+        map.setBearing(bearing);
+        requestAnimationFrame(drift);
+      };
+      drift();
+      droneCancelRef.current = () => {
+        drifting = false;
+      };
+    }
 
     try {
       await streamChat(
@@ -218,42 +173,10 @@ export default function Home() {
             });
           },
           onResult: (data) => {
-            stopMapMotion();
-            const hasRankedProperties = data.ranked_properties.length > 0;
-
-            if (!hasRankedProperties) {
-              setIsLoading(false);
-              setCurrentStatus(null);
-              setCompletedStatuses([]);
-              setErrorMessage(null);
-              setRequestNotice({
-                tone: "warning",
-                title: hadResults
-                  ? "Keeping your current shortlist"
-                  : "No matching homes yet",
-                message: hadResults
-                  ? "That follow-up did not surface stronger matches, so the current shortlist is still on screen."
-                  : "Try broadening the budget, reducing one constraint, or starting with a simpler neighborhood request.",
-              });
-              setMessages((existing) => [
-                ...existing,
-                {
-                  id: crypto.randomUUID(),
-                  role: "assistant",
-                  content:
-                    data.reasoning ||
-                    "I could not find strong matches for that request yet.",
-                  timestamp: Date.now(),
-                },
-              ]);
-              if (!hadResults) {
-                setAgentResponse(null);
-                setSelectedPropertyId(null);
-                setVisibleOverlays([]);
-              }
-              return;
+            if (droneCancelRef.current) {
+              droneCancelRef.current();
+              droneCancelRef.current = null;
             }
-
             setAgentResponse(data);
             setSelectedPropertyId(
               data.ranked_properties[0]?.property.id ?? null,
@@ -272,10 +195,12 @@ export default function Home() {
             setIsLoading(false);
             setCurrentStatus(null);
             setErrorMessage(null);
-            setRequestNotice(null);
           },
           onText: (content) => {
-            stopMapMotion();
+            if (droneCancelRef.current) {
+              droneCancelRef.current();
+              droneCancelRef.current = null;
+            }
             setMessages((existing) => [
               ...existing,
               {
@@ -288,34 +213,24 @@ export default function Home() {
             setIsLoading(false);
             setCurrentStatus(null);
             setErrorMessage(null);
-            setRequestNotice(
-              hadResults
-                ? null
-                : {
-                    tone: "info",
-                    title: "Text answer ready",
-                    message:
-                      "The assistant replied with guidance instead of ranked listings. You can retry the prompt or simplify the request.",
-                  },
-            );
           },
           onError: (messageText) => {
-            stopMapMotion();
+            if (droneCancelRef.current) {
+              droneCancelRef.current();
+              droneCancelRef.current = null;
+            }
+            setMessages((existing) => [
+              ...existing,
+              {
+                id: crypto.randomUUID(),
+                role: "assistant",
+                content: messageText,
+                timestamp: Date.now(),
+              },
+            ]);
             setIsLoading(false);
             setCurrentStatus(null);
             setErrorMessage(messageText);
-            setRequestNotice({
-              tone: "error",
-              title: hadResults
-                ? "Couldn’t update your shortlist"
-                : "Couldn’t load homes yet",
-              message: hadResults
-                ? "Your previous results are still available. Retry the last prompt when you’re ready."
-                : "The request did not complete. Retry the prompt or start over with one of the guided examples.",
-            });
-            if (!hadResults) {
-              setAgentResponse(previousResponse ?? null);
-            }
           },
         },
         agentResponse,
@@ -325,15 +240,8 @@ export default function Home() {
       setErrorMessage("Something went wrong. Please try again.");
       setIsLoading(false);
       setCurrentStatus(null);
-      stopMapMotion();
-      setRequestNotice({
-        tone: "error",
-        title: "The request did not finish",
-        message:
-          "Retry the last prompt or start over with a simpler request.",
-      });
     }
-  }, [agentResponse, isLoading, messages, startLoadingDrift, stopMapMotion]);
+  };
 
   return (
     <LayoutGroup>
@@ -503,20 +411,8 @@ export default function Home() {
         {isLoading && hasSubmitted && currentStatus && (
           <motion.div
             key="agent-progress"
-            className={`absolute z-20 ${
-              isMobile
-                ? "left-1/2 top-20 -translate-x-1/2"
-                : ""
-            }`}
-            style={
-              isMobile
-                ? undefined
-                : {
-                    top: "50%",
-                    left: "calc(420px + (100vw - 420px) / 2)",
-                    transform: "translate(-50%, -50%)",
-                  }
-            }
+            className="absolute z-20"
+            style={{ top: "50%", left: "calc(420px + (100vw - 420px) / 2)", transform: "translate(-50%, -50%)" }}
           >
             <AgentProgress
               currentStatus={currentStatus}
@@ -602,14 +498,6 @@ export default function Home() {
               currentStatus={currentStatus}
               selectedPropertyId={selectedPropertyId}
               onSelectProperty={handleSelectProperty}
-              onReset={restartLandingState}
-              onRetry={
-                lastSubmittedPrompt
-                  ? () => void handleSubmit(lastSubmittedPrompt)
-                  : undefined
-              }
-              notice={requestNotice}
-              onDismissNotice={() => setRequestNotice(null)}
             />
           </motion.aside>
         )}
@@ -618,54 +506,29 @@ export default function Home() {
       {/* Error banner */}
       {errorMessage && (
         <div className="absolute left-1/2 top-6 z-30 -translate-x-1/2 px-4">
-          <div className="w-[min(92vw,560px)] rounded-[24px] border border-[rgba(185,114,91,0.24)] bg-[rgba(255,248,235,0.95)] px-4 py-3 text-sm text-[rgba(148,82,62,1)] shadow-lg backdrop-blur-md">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="font-medium text-[rgba(122,68,51,1)]">
-                  Request needs another try
-                </p>
-                <p className="mt-1 text-[rgba(148,82,62,1)]">{errorMessage}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setErrorMessage(null)}
-                className="rounded-full p-1 transition-colors hover:bg-[rgba(185,114,91,0.12)]"
-                aria-label="Dismiss error"
+          <div className="flex items-center gap-2 rounded-full border border-[rgba(185,114,91,0.3)] bg-[rgba(255,248,235,0.95)] px-4 py-2 text-sm text-[rgba(185,114,91,1)] shadow-lg backdrop-blur-md">
+            <span>{errorMessage}</span>
+            <button
+              type="button"
+              onClick={() => setErrorMessage(null)}
+              className="ml-1 rounded-full p-0.5 transition-colors hover:bg-[rgba(185,114,91,0.12)]"
+              aria-label="Dismiss error"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {lastSubmittedPrompt ? (
-                <button
-                  type="button"
-                  onClick={() => void handleSubmit(lastSubmittedPrompt)}
-                  className="rounded-full bg-[rgba(160,137,104,0.96)] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#8d7759]"
-                >
-                  Retry last prompt
-                </button>
-              ) : null}
-              <button
-                type="button"
-                onClick={restartLandingState}
-                className="rounded-full border border-[rgba(185,114,91,0.2)] px-3 py-1.5 text-xs font-medium text-[rgba(122,68,51,1)] transition-colors hover:bg-[rgba(185,114,91,0.08)]"
-              >
-                Start over
-              </button>
-            </div>
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
           </div>
         </div>
       )}

@@ -4,14 +4,6 @@ import type { AmenityResult } from "@/lib/types";
 
 const DIRECTIONS_BASE = "https://api.mapbox.com/directions/v5/mapbox/walking";
 
-function canAccessStyle(map: mapboxgl.Map): boolean {
-  try {
-    return Boolean(map.getStyle());
-  } catch {
-    return false;
-  }
-}
-
 interface DirectionsResponse {
   routes?: Array<{
     geometry?: LineString;
@@ -64,10 +56,6 @@ export async function renderWalkingPaths(
   amenities: AmenityResult[],
   idPrefix: string,
 ): Promise<string[]> {
-  if (!canAccessStyle(map)) {
-    return [];
-  }
-
   const nearest = [...amenities]
     .sort((left, right) => left.distance_meters - right.distance_meters)
     .slice(0, 3);
@@ -98,17 +86,6 @@ export async function renderWalkingPaths(
       properties: {},
       geometry,
     };
-
-    if (!canAccessStyle(map)) {
-      continue;
-    }
-
-    if (map.getLayer(layerId)) {
-      map.removeLayer(layerId);
-    }
-    if (map.getSource(sourceId)) {
-      map.removeSource(sourceId);
-    }
 
     map.addSource(sourceId, {
       type: "geojson",
