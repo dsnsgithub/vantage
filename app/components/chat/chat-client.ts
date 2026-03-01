@@ -12,13 +12,14 @@ interface StreamCallbacks {
 export async function streamChat(
   messages: Array<{ role: string; content: string }>,
   callbacks: StreamCallbacks,
+  previousResponse?: AgentResponse | null,
 ): Promise<void> {
   const response = await fetch("/api/chat", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ messages }),
+    body: JSON.stringify({ messages, previousResponse }),
   });
 
   if (!response.ok || !response.body) {

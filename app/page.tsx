@@ -19,6 +19,7 @@ export default function Home() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [agentResponse, setAgentResponse] = useState<AgentResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [currentStatus, setCurrentStatus] = useState<StreamingStatus | null>(
     null,
   );
@@ -26,12 +27,19 @@ export default function Home() {
     null,
   );
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [visibleOverlays, setVisibleOverlays] = useState<string[]>([]);
   const selectedProperty =
     agentResponse?.ranked_properties.find(
       (entry) => entry.property.id === selectedPropertyId,
     ) ?? null;
 
+  const handleSelectProperty = (id: string) => {
+    setSelectedPropertyId(id);
+    setVisibleOverlays([]);
+  };
+
   const handleSubmit = async (message: string) => {
+    setErrorMessage(null);
     const userMessage: ChatMessage = {
       id: crypto.randomUUID(),
       role: "user",
@@ -55,6 +63,7 @@ export default function Home() {
           onResult: (data) => {
             setAgentResponse(data);
             setSelectedPropertyId(data.ranked_properties[0]?.property.id ?? null);
+            setVisibleOverlays([]);
             setMessages((existing) => [
               ...existing,
               {
@@ -67,6 +76,7 @@ export default function Home() {
             ]);
             setIsLoading(false);
             setCurrentStatus(null);
+            setErrorMessage(null);
           },
           onText: (content) => {
             setMessages((existing) => [
@@ -80,6 +90,7 @@ export default function Home() {
             ]);
             setIsLoading(false);
             setCurrentStatus(null);
+            setErrorMessage(null);
           },
           onError: (messageText) => {
             setMessages((existing) => [
@@ -93,11 +104,14 @@ export default function Home() {
             ]);
             setIsLoading(false);
             setCurrentStatus(null);
+            setErrorMessage(messageText);
           },
         },
+        agentResponse,
       );
     } catch (error) {
       console.error("[chat] Stream error:", error);
+      setErrorMessage("Something went wrong. Please try again.");
       setIsLoading(false);
       setCurrentStatus(null);
     }
@@ -119,7 +133,7 @@ export default function Home() {
             <p className="mb-4 text-xs uppercase tracking-[0.45em] text-[var(--text-muted)]">
               IrvineHacks 2026
             </p>
-            <h1 className="max-w-4xl text-5xl font-semibold tracking-[-0.06em] text-[var(--text-primary)] sm:text-7xl">
+            <h1 className="max-w-4xl text-4xl font-semibold tracking-[-0.06em] text-[var(--text-primary)] sm:text-5xl md:text-7xl">
               Vantage
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-[var(--text-secondary)]">
@@ -145,13 +159,13 @@ export default function Home() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.45 }}
-          className="flex h-screen"
+          className="flex h-screen flex-col md:flex-row"
         >
           <motion.div
             initial={{ x: -32, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="h-full min-w-[400px] w-[400px] border-r border-[rgba(119,100,71,0.14)]"
+            className="h-[45vh] min-h-[280px] border-b border-[rgba(119,100,71,0.14)] md:h-full md:min-w-[400px] md:w-[400px] md:border-b-0 md:border-r"
           >
             <ChatSidebar
               messages={messages}
@@ -159,7 +173,7 @@ export default function Home() {
               onSendMessage={handleSubmit}
               isLoading={isLoading}
               selectedPropertyId={selectedPropertyId}
-              onSelectProperty={setSelectedPropertyId}
+              onSelectProperty={handleSelectProperty}
             />
           </motion.div>
 
@@ -167,18 +181,48 @@ export default function Home() {
             initial={{ opacity: 0, scale: 0.985 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex-1 p-4 pr-6"
+            className="relative flex-1 p-2 md:p-4 md:pr-6"
           >
-            <div className="h-full overflow-hidden rounded-[32px] shadow-[0_30px_80px_rgba(110,84,56,0.12)]">
+            <div className="h-full overflow-hidden rounded-[20px] shadow-[0_30px_80px_rgba(110,84,56,0.12)] md:rounded-[32px]">
               <MapView
                 properties={agentResponse?.ranked_properties}
                 selectedPropertyId={selectedPropertyId}
-                onSelectProperty={setSelectedPropertyId}
+                onSelectProperty={handleSelectProperty}
                 defaultAmenityOverlays={
                   agentResponse?.default_amenity_overlays ?? []
                 }
+                visibleOverlays={visibleOverlays}
+                selectedProperty={selectedProperty}
               />
             </div>
+            {errorMessage ? (
+              <div className="absolute left-1/2 top-8 z-10 -translate-x-1/2">
+                <div className="flex items-center gap-2 rounded-full border border-[rgba(185,114,91,0.3)] bg-[rgba(255,248,235,0.95)] px-4 py-2 text-sm text-[rgba(185,114,91,1)] shadow-lg backdrop-blur-md">
+                  <span>{errorMessage}</span>
+                  <button
+                    type="button"
+                    onClick={() => setErrorMessage(null)}
+                    className="ml-1 rounded-full p-0.5 transition-colors hover:bg-[rgba(185,114,91,0.12)]"
+                    aria-label="Dismiss error"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            ) : null}
             {isLoading && currentStatus ? (
               <div className="absolute left-1/2 top-8 z-10 -translate-x-1/2">
                 <StatusBar status={currentStatus} />
@@ -186,13 +230,22 @@ export default function Home() {
             ) : null}
           </motion.div>
 
-          <DetailPanel
-            property={selectedProperty}
-            onClose={() => setSelectedPropertyId(null)}
-            onToggleOverlay={(dimension) => {
-              console.log("Toggle overlay:", dimension);
-            }}
-          />
+          <div className="fixed inset-0 z-20 md:contents">
+            <DetailPanel
+              property={selectedProperty}
+              onClose={() => {
+                setSelectedPropertyId(null);
+                setVisibleOverlays([]);
+              }}
+              onToggleOverlay={(dimension) => {
+                setVisibleOverlays((existing) =>
+                  existing.includes(dimension)
+                    ? existing.filter((item) => item !== dimension)
+                    : [...existing, dimension],
+                );
+              }}
+            />
+          </div>
         </motion.main>
       )}
     </AnimatePresence>
