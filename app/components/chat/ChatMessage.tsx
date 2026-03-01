@@ -8,9 +8,11 @@ export interface ChatMessageProps {
 
 export function ChatMessage({ message }: ChatMessageProps) {
   const isUser = message.role === "user";
-  const content = message.agent_response
-    ? `Found ${message.agent_response.ranked_properties.length} properties matching your criteria.`
-    : message.content;
+  const hasResults = message.agent_response != null;
+  const summary = hasResults
+    ? `Found ${message.agent_response!.ranked_properties.length} properties matching your criteria.`
+    : null;
+  const reasoning = message.content?.trim() ?? "";
 
   return (
     <div className={isUser ? "flex justify-end" : "flex justify-start"}>
@@ -21,7 +23,18 @@ export function ChatMessage({ message }: ChatMessageProps) {
             : "glass max-w-[85%] rounded-2xl rounded-bl-sm px-4 py-3 text-sm leading-relaxed text-[var(--text-secondary)]"
         }
       >
-        {content}
+        {summary != null ? (
+          <>
+            <p className="font-medium text-[var(--text-primary)]">{summary}</p>
+            {reasoning ? (
+              <p className="mt-2 border-t border-[rgba(119,100,71,0.12)] pt-2 text-[var(--text-secondary)]">
+                {reasoning}
+              </p>
+            ) : null}
+          </>
+        ) : (
+          message.content
+        )}
       </div>
     </div>
   );

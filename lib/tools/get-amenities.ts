@@ -303,6 +303,14 @@ export async function getAmenities(
     return cached;
   }
 
+  // Temporary patch: skip Overpass (timeouts/429) and use mock data only.
+  const useMockOnly = process.env.VANTAGE_AMENITIES_MOCK_ONLY !== "false";
+  if (useMockOnly) {
+    const mockResult = generateMockAmenities(lat, lng, normalizedTypes, radiusMeters);
+    cacheSet(key, mockResult);
+    return mockResult;
+  }
+
   const query = `[out:json][timeout:5];
 (
 ${normalizedTypes

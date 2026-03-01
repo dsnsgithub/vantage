@@ -211,20 +211,21 @@ export async function runAgent(
     return runFallbackAgent(messages, onStatus, previousResponse);
   }
 
+  const modelPreference = process.env.VANTAGE_MODEL_PREFERENCE?.toLowerCase();
+  const model =
+    modelPreference === "pro"
+      ? google("gemini-2.5-pro")
+      : modelPreference === "flash-lite"
+        ? google("gemini-2.5-flash-lite")
+        : google("gemini-2.5-flash"); // default: 2.5 Flash (2.0-flash no longer available for new users)
+
   try {
     const result = await generateText({
-      model: google("gemini-3.1-pro-preview"),
+      model,
       system: systemPrompt,
       prompt: toPrompt(messages, previousResponse),
       tools,
       stopWhen: stepCountIs(10),
-      providerOptions: {
-        google: {
-          thinkingConfig: {
-            thinkingLevel: "medium",
-          },
-        },
-      },
       experimental_onToolCallStart: async ({ toolCall }) => {
         const status = mapToolToStatus(toolCall.toolName);
         if (status) {
