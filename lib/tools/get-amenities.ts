@@ -1,9 +1,13 @@
 import {
   DEFAULT_AMENITY_RADIUS_METERS,
-  OVERPASS_API_URL,
 } from "@/lib/constants";
 import { cacheGet, cacheKey, cacheSet, roundCoordinate } from "@/lib/cache";
 import type { AmenityResult } from "@/lib/types";
+
+const OVERPASS_API_URLS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+] as const;
 
 interface OverpassElement {
   id: number;
@@ -122,49 +126,68 @@ ${normalizedTypes
 );
 out body;`;
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 5000);
-
   try {
-    const response = await fetch(OVERPASS_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
-      },
-      body: new URLSearchParams({ data: query }).toString(),
-      signal: controller.signal,
-    });
+    for (const [index, url] of OVERPASS_API_URLS.entries()) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(
+        () => controller.abort(),
+        index === 0 ? 7000 : 9000,
+      );
 
-    clearTimeout(timeoutId);
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+          },
+          body: new URLSearchParams({ data: query }).toString(),
+          signal: controller.signal,
+        });
 
-    if (!response.ok) {
-      console.error(`[get-amenities] Overpass returned ${response.status}`);
-      return [];
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          console.error(
+            `[get-amenities] Overpass returned ${response.status} from ${url}`,
+          );
+          continue;
+        }
+
+        const data = (await response.json()) as OverpassResponse;
+        const result = (data.elements ?? [])
+          .map((element) => ({
+            type: inferAmenityType(element, normalizedTypes),
+            name: element.tags?.name ?? "Unnamed",
+            lat: element.lat,
+            lng: element.lon,
+            distance_meters: Math.round(
+              getDistanceMeters(lat, lng, element.lat, element.lon),
+            ),
+          }))
+          .sort((left, right) => left.distance_meters - right.distance_meters)
+          .slice(0, 30);
+
+        cacheSet(key, result);
+        return result;
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : "Unknown Overpass error";
+        const prefix =
+          error instanceof Error && error.name === "AbortError"
+            ? "[get-amenities] Overpass timed out"
+            : "[get-amenities] Overpass request failed";
+        console.error(`${prefix} for ${lat},${lng} via ${url}: ${message}`);
+      } finally {
+        clearTimeout(timeoutId);
+      }
     }
 
-    const data = (await response.json()) as OverpassResponse;
-
-    const result = (data.elements ?? [])
-      .map((element) => ({
-        type: inferAmenityType(element, normalizedTypes),
-        name: element.tags?.name ?? "Unnamed",
-        lat: element.lat,
-        lng: element.lon,
-        distance_meters: Math.round(
-          getDistanceMeters(lat, lng, element.lat, element.lon),
-        ),
-      }))
-      .sort((left, right) => left.distance_meters - right.distance_meters)
-      .slice(0, 30);
-    cacheSet(key, result);
-    return result;
+    return [];
   } catch (error) {
     console.error(
       `[get-amenities] Error for ${lat},${lng}:`,
       error instanceof Error ? error.message : error,
     );
     return [];
-  } finally {
-    clearTimeout(timeoutId);
   }
 }
