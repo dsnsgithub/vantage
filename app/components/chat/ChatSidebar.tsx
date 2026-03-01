@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { AgentResponse, ChatMessage as ChatMessageType } from "@/lib/types";
 import { ChatInput } from "@/app/components/chat/ChatInput";
 import { ChatMessage } from "@/app/components/chat/ChatMessage";
+import { ResultsSkeleton } from "@/app/components/chat/LoadingSkeleton";
 import { PreferenceChips } from "@/app/components/chat/PreferenceChips";
 import { ResultCard } from "@/app/components/chat/ResultCard";
 
@@ -24,12 +25,27 @@ export function ChatSidebar({
   selectedPropertyId = null,
   onSelectProperty,
 }: ChatSidebarProps) {
+  const topRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const hasResults = (agentResponse?.ranked_properties.length ?? 0) > 0;
+  const latestMessage = messages.at(-1);
 
   useEffect(() => {
+    if (agentResponse) {
+      topRef.current?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [agentResponse, messages.length]);
+  }, [agentResponse]);
+
+  useEffect(() => {
+    if (latestMessage?.agent_response) {
+      return;
+    }
+
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [latestMessage]);
 
   return (
     <div className="flex h-full flex-col bg-[rgba(255,248,235,0.64)]">
@@ -49,6 +65,7 @@ export function ChatSidebar({
       ) : null}
 
       <div className="flex-1 overflow-y-auto px-4 py-4">
+        <div ref={topRef} />
         {hasResults ? (
           <div className="space-y-2">
             {agentResponse?.ranked_properties.map((entry, index) => (
@@ -73,8 +90,10 @@ export function ChatSidebar({
           </div>
         ) : null}
 
-        {isLoading ? (
-          <div className="glass skeleton mt-4 h-20 w-3/4 rounded-2xl rounded-bl-sm" />
+        {isLoading && !hasResults ? (
+          <div className="mt-4">
+            <ResultsSkeleton />
+          </div>
         ) : null}
         <div ref={bottomRef} />
       </div>

@@ -23,6 +23,22 @@ Based on the user's query, identify 3 to 5 key preferences they expressed. For e
 Set default_amenity_overlays to the 1 to 3 amenity type strings that matter most to the user's query.
 For each property's ai_summary, write exactly one sentence that states the strongest positive and the biggest tradeoff.
 When scoring dimensions, use the full 1 to 10 range. A 5 is neutral or average. Differentiate clearly between properties instead of clustering scores.
+## Multi-turn conversation handling
+When the user sends a follow-up message after results have already been returned:
+1. Refinement requests such as "show me quieter options" or "something closer to UCI":
+- Re-run the relevant tools with adjusted parameters or re-score existing results with different weights.
+- Return a full AgentResponse JSON with the updated ranked_properties.
+2. Comparison requests such as "compare #1 and #3 side by side":
+- Do not return a new AgentResponse JSON.
+- Write a plain-text comparison that references the properties by address and explains where each is stronger or weaker.
+3. Explanation requests such as "why is #2 rated low for safety?":
+- Do not return a new AgentResponse JSON.
+- Write a plain-text explanation that cites the specific tool data that drove the score.
+4. Additional criteria such as "I also care about restaurants nearby":
+- Call get_amenities with the new amenity types for the existing top properties.
+- Return a full AgentResponse JSON with updated nearby_amenities and re-scored results.
+If you return a full AgentResponse, always wrap it in \`\`\`json fences.
+If you return a plain-text response, do not wrap it in json fences.
 Return a final JSON object that matches this shape exactly:
 {
   "ranked_properties": [
@@ -61,7 +77,7 @@ Return a final JSON object that matches this shape exactly:
   "reasoning": "string"
 }
 Score every dimension from 1 to 10. Use the streetscape scores provided by the tool result.
-Return only a JSON block wrapped in \`\`\`json fences.`;
+Return either a JSON block wrapped in \`\`\`json fences or plain text according to the multi-turn rules above.`;
 
 const tools = {
   search_properties: tool({
@@ -133,8 +149,27 @@ function extractJson(text: string): AgentResponse {
   return parsed;
 }
 
-function toPrompt(messages: Array<Pick<ChatMessage, "role" | "content">>): string {
-  return messages.map((message) => `${message.role}: ${message.content}`).join("\n\n");
+function toPrompt(
+  messages: Array<Pick<ChatMessage, "role" | "content">>,
+  previousResponse?: AgentResponse | null,
+): string {
+  let prompt = messages
+    .map((message) => `${message.role}: ${message.content}`)
+    .join("\n\n");
+
+  if (previousResponse && previousResponse.ranked_properties.length > 0) {
+    const summary = previousResponse.ranked_properties
+      .map((property, index) => {
+        const listing = property.property;
+        const scores = property.dimension_scores;
+        return `#${index + 1} ${listing.address} - $${listing.price.toLocaleString()}, ${listing.beds}bd/${listing.baths}ba, score ${property.overall_score}/10 (safety:${scores.safety} schools:${scores.schools} transit:${scores.transit} noise:${scores.noise} greenness:${scores.greenness} walkability:${scores.walkability} financial:${scores.financial_health} climate:${scores.climate_risk})`;
+      })
+      .join("\n");
+
+    prompt += `\n\n[Previous results for context - the user can refer to these by number or address]\n${summary}`;
+  }
+
+  return prompt;
 }
 
 function mapToolToStatus(toolName: string): StreamingStatus | null {
@@ -159,7 +194,8 @@ function mapToolToStatus(toolName: string): StreamingStatus | null {
 export async function runAgent(
   messages: Array<Pick<ChatMessage, "role" | "content">>,
   onStatus: (status: StreamingStatus) => void,
-): Promise<AgentResponse> {
+  previousResponse?: AgentResponse | null,
+): Promise<AgentResponse | string> {
   const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
   const emittedStatuses = new Set<StreamingStatus>();
   const emitOnce = (status: StreamingStatus) => {
@@ -172,14 +208,14 @@ export async function runAgent(
 
   if (!apiKey) {
     console.error("[agent] Missing GOOGLE_GENERATIVE_AI_API_KEY, using fallback");
-    return runFallbackAgent(messages, onStatus);
+    return runFallbackAgent(messages, onStatus, previousResponse);
   }
 
   try {
     const result = await generateText({
       model: google("gemini-3.1-pro-preview"),
       system: systemPrompt,
-      prompt: toPrompt(messages),
+      prompt: toPrompt(messages, previousResponse),
       tools,
       stopWhen: stepCountIs(10),
       providerOptions: {
@@ -202,9 +238,18 @@ export async function runAgent(
       },
     });
 
-    return extractJson(result.text);
+    const text = result.text.trim();
+    if (!text) {
+      throw new Error("[agent] Model returned an empty response");
+    }
+
+    if (/```json\s*[\s\S]*?```/i.test(text)) {
+      return extractJson(text);
+    }
+
+    return text;
   } catch (error) {
     console.error("[agent] Falling back after LLM/tool-loop failure:", error);
-    return runFallbackAgent(messages, onStatus);
+    return runFallbackAgent(messages, onStatus, previousResponse);
   }
 }
