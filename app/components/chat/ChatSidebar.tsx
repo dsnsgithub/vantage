@@ -1,18 +1,24 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { AgentResponse, ChatMessage as ChatMessageType } from "@/lib/types";
+import type {
+  AgentResponse,
+  ChatMessage as ChatMessageType,
+  StreamingStatus,
+} from "@/lib/types";
 import { ChatInput } from "@/app/components/chat/ChatInput";
 import { ChatMessage } from "@/app/components/chat/ChatMessage";
 import { ResultsSkeleton } from "@/app/components/chat/LoadingSkeleton";
 import { PreferenceChips } from "@/app/components/chat/PreferenceChips";
 import { ResultCard } from "@/app/components/chat/ResultCard";
+import { StatusBar } from "@/app/components/chat/StatusBar";
 
 export interface ChatSidebarProps {
   messages?: ChatMessageType[];
   agentResponse?: AgentResponse | null;
   onSendMessage?: (message: string) => void;
   isLoading?: boolean;
+  currentStatus?: StreamingStatus | null;
   selectedPropertyId?: string | null;
   onSelectProperty?: (id: string) => void;
 }
@@ -22,6 +28,7 @@ export function ChatSidebar({
   agentResponse,
   onSendMessage,
   isLoading = false,
+  currentStatus = null,
   selectedPropertyId = null,
   onSelectProperty,
 }: ChatSidebarProps) {
@@ -66,6 +73,11 @@ export function ChatSidebar({
 
       <div className="flex-1 overflow-y-auto px-4 py-4">
         <div ref={topRef} />
+        {isLoading && currentStatus ? (
+          <div className="mb-4">
+            <StatusBar status={currentStatus} variant="panel" />
+          </div>
+        ) : null}
         {hasResults ? (
           <div className="space-y-2">
             {agentResponse?.ranked_properties.map((entry, index) => (
@@ -81,7 +93,11 @@ export function ChatSidebar({
         ) : null}
 
         {messages.length > 0 ? (
-          <div className={hasResults ? "mt-5 border-t border-[rgba(119,100,71,0.1)] pt-5" : ""}>
+          <div
+            className={
+              hasResults ? "mt-5 border-t border-[rgba(119,100,71,0.1)] pt-5" : ""
+            }
+          >
             <div className="space-y-4">
               {messages.map((message) => (
                 <ChatMessage key={message.id} message={message} />
