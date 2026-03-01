@@ -5,7 +5,7 @@ import type mapboxgl from "mapbox-gl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChatSidebar } from "@/app/components/chat/ChatSidebar";
 import { PromptChips } from "@/app/components/chat/PromptChips";
-import { StatusBar } from "@/app/components/chat/StatusBar";
+import { AgentProgress } from "@/app/components/chat/AgentProgress";
 import { streamChat } from "@/app/components/chat/chat-client";
 import { useMediaQuery } from "@/app/components/chat/useMediaQuery";
 import { DetailPanel } from "@/app/components/detail/DetailPanel";
@@ -47,6 +47,9 @@ export default function Home() {
   const [currentStatus, setCurrentStatus] = useState<StreamingStatus | null>(
     null,
   );
+  const [completedStatuses, setCompletedStatuses] = useState<StreamingStatus[]>(
+    [],
+  );
   const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(
     null,
   );
@@ -54,28 +57,22 @@ export default function Home() {
   const [visibleOverlays, setVisibleOverlays] = useState<string[]>([]);
   const [listingProperty, setListingProperty] =
     useState<ScoredProperty | null>(null);
-  const [mapReady, setMapReady] = useState(false);
   const [splashDone, setSplashDone] = useState(false);
 
   const isMobile = useMediaQuery("(max-width: 767px)");
   const splashMinElapsed = useRef(false);
+  const mapRef = useRef<mapboxgl.Map | null>(null);
+  const droneCancelRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       splashMinElapsed.current = true;
-      if (mapReady) setSplashDone(true);
+      if (mapRef.current) {
+        setSplashDone(true);
+      }
     }, 4200);
     return () => window.clearTimeout(timer);
-  }, [mapReady]);
-
-  useEffect(() => {
-    if (mapReady && splashMinElapsed.current) {
-      setSplashDone(true);
-    }
-  }, [mapReady]);
-
-  const mapRef = useRef<mapboxgl.Map | null>(null);
-  const droneCancelRef = useRef<(() => void) | null>(null);
+  }, []);
 
   const selectedProperty =
     agentResponse?.ranked_properties.find(
@@ -88,7 +85,9 @@ export default function Home() {
       if (!hasSubmitted) {
         droneCancelRef.current = startDroneMode(map);
       }
-      setMapReady(true);
+      if (splashMinElapsed.current) {
+        setSplashDone(true);
+      }
     },
     [hasSubmitted],
   );
@@ -140,6 +139,7 @@ export default function Home() {
     setHasSubmitted(true);
     setIsLoading(true);
     setCurrentStatus("searching_properties");
+    setCompletedStatuses([]);
 
     if (mapRef.current) {
       const map = mapRef.current;
@@ -163,7 +163,14 @@ export default function Home() {
         nextMessages.map(({ role, content }) => ({ role, content })),
         {
           onStatus: (status) => {
-            setCurrentStatus(status);
+            setCurrentStatus((prev) => {
+              if (prev && prev !== status) {
+                setCompletedStatuses((existing) =>
+                  existing.includes(prev) ? existing : [...existing, prev],
+                );
+              }
+              return status;
+            });
           },
           onResult: (data) => {
             if (droneCancelRef.current) {
@@ -399,18 +406,18 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Immersive loading status — centered over the drifting map */}
+      {/* Agent progress — visual step-by-step tool calls */}
       <AnimatePresence>
         {isLoading && hasSubmitted && currentStatus && (
           <motion.div
-            key="immersive-status"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.4 }}
-            className="absolute bottom-12 left-1/2 z-20 -translate-x-1/2"
+            key="agent-progress"
+            className="absolute z-20"
+            style={{ top: "50%", left: "calc(420px + (100vw - 420px) / 2)", transform: "translate(-50%, -50%)" }}
           >
-            <StatusBar status={currentStatus} variant="pill" />
+            <AgentProgress
+              currentStatus={currentStatus}
+              completedStatuses={completedStatuses}
+            />
           </motion.div>
         )}
       </AnimatePresence>
