@@ -293,7 +293,7 @@ Person A produces this stream. Person C consumes it. Person B reads `AgentRespon
 - Log errors to console with `[tool-name]` prefix for debugging.
 
 ### Git
-- Branch naming: prefer descriptive phase/task branches in the form `phase-N/<task-slug>` (e.g., `phase-6/api_hardening_and_caching`). The older `phase-N/person-{a,b,c}` format is still acceptable for strictly person-scoped work.
+- Branch naming: `phase-N/person-{a,b,c}` (e.g., `phase-2/person-a`).
 - Conventional commits: `feat(scope): description`, `fix(scope): description`.
 - Scopes: `tools`, `agent`, `chat`, `map`, `detail`, `data`, `types`, `config`.
 - Commit frequently in small, reversible checkpoints. Prefer one logical change per commit.

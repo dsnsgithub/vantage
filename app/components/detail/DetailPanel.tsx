@@ -32,7 +32,7 @@ export function DetailPanel({
           animate={{ x: 0 }}
           exit={{ x: "100%" }}
           transition={{ type: "spring", damping: 25, stiffness: 200 }}
-          className="fixed right-0 top-0 z-20 flex h-full w-[420px] max-w-[92vw] flex-col overflow-y-auto overscroll-contain border-l border-[rgba(119,100,71,0.14)] bg-[rgba(255,248,235,0.92)] backdrop-blur-2xl"
+          className="fixed right-0 top-0 z-20 flex h-full w-[420px] max-w-[90vw] flex-col overflow-y-auto border-l border-[rgba(119,100,71,0.14)] bg-[rgba(255,248,235,0.92)] backdrop-blur-2xl"
         >
           <button
             type="button"
@@ -56,8 +56,8 @@ export function DetailPanel({
             </svg>
           </button>
 
-          <div className="sticky top-0 z-10 border-b border-[rgba(119,100,71,0.1)] bg-[rgba(255,248,235,0.94)] px-6 pb-4 pt-6 backdrop-blur-xl">
-            <h2 className="pr-10 text-xl font-semibold leading-tight break-words text-[var(--text-primary)]">
+          <div className="border-b border-[rgba(119,100,71,0.1)] px-6 pb-4 pt-6">
+            <h2 className="pr-10 text-xl font-semibold text-[var(--text-primary)]">
               {property.property.address}
             </h2>
             <div className="mt-1 flex flex-wrap gap-3 text-sm text-[var(--text-secondary)]">
@@ -76,7 +76,7 @@ export function DetailPanel({
               <button
                 type="button"
                 onClick={onViewListing}
-                className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[rgba(119,100,71,0.14)] bg-[rgba(255,248,235,0.7)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[rgba(255,248,235,1)] hover:text-[var(--text-primary)] sm:w-auto sm:justify-start sm:text-xs"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[rgba(119,100,71,0.14)] bg-[rgba(255,248,235,0.7)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[rgba(255,248,235,1)] hover:text-[var(--text-primary)]"
               >
                 View Full Listing
               </button>
@@ -94,10 +94,10 @@ export function DetailPanel({
             <h3 className="mb-2 text-xs font-medium uppercase tracking-[0.24em] text-[var(--text-muted)]">
               AI Analysis
             </h3>
-            <p className="text-sm leading-relaxed break-words text-[var(--text-secondary)]">
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
               {property.ai_summary}
             </p>
-            <p className="mt-3 text-sm leading-relaxed break-words text-[var(--text-secondary)]">
+            <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
               {property.streetscape.reasoning}
             </p>
           </div>
@@ -130,7 +130,7 @@ export function DetailPanel({
                       : ""
                   }`}
                 >
-                  <span className="w-24 shrink-0 text-xs leading-snug text-[var(--text-muted)] sm:w-28">
+                  <span className="w-28 shrink-0 text-xs text-[var(--text-muted)]">
                     {DIMENSION_LABELS[key] ?? key}
                   </span>
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-[rgba(119,100,71,0.08)]">

@@ -13,20 +13,10 @@ import { PreferenceChips } from "@/app/components/chat/PreferenceChips";
 import { ResultCard } from "@/app/components/chat/ResultCard";
 import { StatusBar } from "@/app/components/chat/StatusBar";
 
-export interface ChatSidebarNotice {
-  tone: "error" | "warning" | "info";
-  title: string;
-  message: string;
-}
-
 export interface ChatSidebarProps {
   messages?: ChatMessageType[];
   agentResponse?: AgentResponse | null;
   onSendMessage?: (message: string) => void;
-  onRetry?: () => void;
-  onReset?: () => void;
-  notice?: ChatSidebarNotice | null;
-  onDismissNotice?: () => void;
   isLoading?: boolean;
   currentStatus?: StreamingStatus | null;
   selectedPropertyId?: string | null;
@@ -37,10 +27,6 @@ export function ChatSidebar({
   messages = [],
   agentResponse,
   onSendMessage,
-  onRetry,
-  onReset,
-  notice = null,
-  onDismissNotice,
   isLoading = false,
   currentStatus = null,
   selectedPropertyId = null,
@@ -68,47 +54,15 @@ export function ChatSidebar({
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [latestMessage]);
 
-  const noticeStyles =
-    notice?.tone === "error"
-      ? "border-[rgba(185,114,91,0.24)] bg-[rgba(255,244,240,0.92)] text-[rgba(122,68,51,1)]"
-      : notice?.tone === "warning"
-        ? "border-[rgba(192,145,79,0.22)] bg-[rgba(255,248,235,0.92)] text-[rgba(111,82,42,1)]"
-        : "border-[rgba(119,100,71,0.14)] bg-[rgba(255,248,235,0.86)] text-[var(--text-secondary)]";
-
   return (
     <div className="flex h-full flex-col bg-[rgba(255,248,235,0.64)]">
       <div className="border-b border-[rgba(119,100,71,0.14)] px-5 py-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            {onReset ? (
-              <button
-                type="button"
-                onClick={onReset}
-                className="text-left"
-                aria-label="Return to home page"
-              >
-                <span className="block bg-gradient-to-b from-[#1e170e] via-[#54483a] to-[#1e170e] bg-clip-text text-3xl font-semibold leading-none tracking-[-0.06em] text-transparent transition-opacity hover:opacity-80">
-                  Vantage
-                </span>
-              </button>
-            ) : (
-              <h1 className="bg-gradient-to-b from-[#1e170e] via-[#54483a] to-[#1e170e] bg-clip-text text-3xl font-semibold leading-none tracking-[-0.06em] text-transparent">
-                Vantage
-              </h1>
-            )}
-          </div>
-          {onRetry && (messages.length > 0 || hasResults) ? (
-            <div className="flex flex-wrap justify-end gap-2">
-              <button
-                type="button"
-                onClick={onRetry}
-                className="rounded-full border border-[rgba(119,100,71,0.12)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[rgba(119,100,71,0.08)] hover:text-[var(--text-primary)]"
-              >
-                Retry
-              </button>
-            </div>
-          ) : null}
-        </div>
+        <p className="text-xs uppercase tracking-[0.35em] text-[var(--text-muted)]">
+          Vantage
+        </p>
+        <h1 className="mt-1 text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+          Home search, explained clearly
+        </h1>
       </div>
 
       {hasResults ? (
@@ -119,52 +73,6 @@ export function ChatSidebar({
 
       <div className="flex-1 overflow-y-auto px-4 py-4">
         <div ref={topRef} />
-        {notice ? (
-          <div className={`mb-4 rounded-2xl border px-4 py-3 shadow-[0_12px_30px_rgba(87,67,41,0.06)] ${noticeStyles}`}>
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold">{notice.title}</p>
-                <p className="mt-1 text-sm leading-relaxed">{notice.message}</p>
-              </div>
-              {onDismissNotice ? (
-                <button
-                  type="button"
-                  onClick={onDismissNotice}
-                  className="rounded-full p-1 transition-colors hover:bg-[rgba(119,100,71,0.08)]"
-                  aria-label="Dismiss notice"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
-              ) : null}
-            </div>
-            {(onRetry || onReset) ? (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {onRetry ? (
-                  <button
-                    type="button"
-                    onClick={onRetry}
-                    className="rounded-full bg-[rgba(160,137,104,0.96)] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#8d7759]"
-                  >
-                    Retry last prompt
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
         {isLoading && currentStatus ? (
           <div className="mb-4">
             <StatusBar status={currentStatus} variant="panel" />
@@ -197,17 +105,6 @@ export function ChatSidebar({
         {isLoading && !hasResults ? (
           <div className="mt-4">
             <ResultsSkeleton />
-          </div>
-        ) : null}
-        {!isLoading && !hasResults && messages.length > 0 && !notice ? (
-          <div className="mt-4 rounded-2xl border border-[rgba(119,100,71,0.12)] bg-[rgba(255,248,235,0.72)] px-4 py-4 shadow-[0_12px_30px_rgba(87,67,41,0.05)]">
-            <p className="text-sm font-semibold text-[var(--text-primary)]">
-              Try broadening the request
-            </p>
-            <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
-              If no homes are showing yet, loosen the budget, simplify the
-              neighborhood criteria, or start over with one of the prompt chips.
-            </p>
           </div>
         ) : null}
         <div ref={bottomRef} />
