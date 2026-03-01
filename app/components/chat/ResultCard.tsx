@@ -39,7 +39,7 @@ export function ResultCard({
       className={`w-full rounded-2xl border px-4 py-3 text-left transition-all duration-200 ${
         isSelected
           ? "border-[var(--accent)] bg-[rgba(221,201,164,0.32)] shadow-[0_10px_26px_rgba(120,96,63,0.1)]"
-          : "border-[rgba(119,100,71,0.1)] bg-[rgba(255,248,235,0.52)] hover:bg-[rgba(255,248,235,0.82)] hover:shadow-[0_10px_26px_rgba(120,96,63,0.08)]"
+          : "border-[rgba(119,100,71,0.1)] bg-[rgba(255,248,235,0.52)] hover:-translate-y-0.5 hover:bg-[rgba(255,248,235,0.82)] hover:shadow-[0_10px_26px_rgba(120,96,63,0.1)]"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
