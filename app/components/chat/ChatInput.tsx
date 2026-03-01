@@ -47,7 +47,7 @@ export function ChatInput({
         type="button"
         onClick={handleSend}
         disabled={disabled || text.trim().length === 0}
-        className="rounded-xl bg-[var(--accent-soft)] p-2 text-[var(--accent)] transition-all hover:bg-[rgba(120,135,94,0.22)] hover:text-[var(--text-primary)] disabled:opacity-30"
+        className="rounded-xl bg-[#a08968] p-2 text-white shadow-sm transition-all hover:bg-[#8d7759] disabled:opacity-30"
         aria-label="Send message"
       >
         <svg

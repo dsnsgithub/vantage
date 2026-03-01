@@ -4,8 +4,8 @@ import type mapboxgl from "mapbox-gl";
 
 const IRVINE_BUSINESS = { lat: 33.6600, lng: -117.8530 } as const;
 const DRONE_START = { lat: 33.668, lng: -117.865 } as const;
-const DRONE_PITCH = 80;
-const DRONE_ZOOM = 16.8;
+const DRONE_PITCH = 100;
+const DRONE_ZOOM = 15.2;
 const FORWARD_SPEED = 0.000002;
 
 function setDroneLabels(map: mapboxgl.Map, enabled: boolean): void {

@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { AnimatePresence, LayoutGroup, motion, type Variants } from "framer-motion";
 import type mapboxgl from "mapbox-gl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChatSidebar } from "@/app/components/chat/ChatSidebar";
@@ -55,8 +55,24 @@ export default function Home() {
   const [listingProperty, setListingProperty] =
     useState<ScoredProperty | null>(null);
   const [mapReady, setMapReady] = useState(false);
+  const [splashDone, setSplashDone] = useState(false);
 
   const isMobile = useMediaQuery("(max-width: 767px)");
+  const splashMinElapsed = useRef(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      splashMinElapsed.current = true;
+      if (mapReady) setSplashDone(true);
+    }, 4200);
+    return () => window.clearTimeout(timer);
+  }, [mapReady]);
+
+  useEffect(() => {
+    if (mapReady && splashMinElapsed.current) {
+      setSplashDone(true);
+    }
+  }, [mapReady]);
 
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const droneCancelRef = useRef<(() => void) | null>(null);
@@ -221,24 +237,122 @@ export default function Home() {
   };
 
   return (
+    <LayoutGroup>
     <main className="relative h-screen overflow-hidden">
-      {/* Loading screen — covers everything until map is ready */}
+      {/* Splash background — fades out independently */}
       <AnimatePresence>
-        {!mapReady && (
+        {!splashDone && (
           <motion.div
-            key="loading-screen"
+            key="splash-bg"
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="absolute inset-0 z-50 flex items-center justify-center bg-[var(--bg-primary)]"
+            transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute inset-0 z-50 overflow-hidden"
+            style={{
+              background:
+                "linear-gradient(180deg, #fcf8f0 0%, #f7f1e6 48%, #f1e7d6 100%)",
+            }}
           >
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.4 }}
-              className="text-sm tracking-[0.3em] uppercase text-[var(--text-muted)]"
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(rgba(137,114,82,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(137,114,82,0.02) 1px, transparent 1px)",
+                backgroundSize: "56px 56px",
+              }}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Splash content — motto, divider, dots fade out; title stays opaque via layoutId */}
+      <AnimatePresence>
+        {!splashDone && (
+          <motion.div
+            key="splash-content"
+            className="absolute inset-0 z-50 flex items-center justify-center overflow-visible"
+          >
+            <motion.div
+              className="flex flex-col items-center gap-3"
+              initial="hidden"
+              animate="visible"
+              variants={{
+                hidden: {},
+                visible: {
+                  transition: { staggerChildren: 0.5, delayChildren: 0.4 },
+                },
+              }}
             >
-              Loading
-            </motion.p>
+              <motion.h1
+                layoutId="vantage-title"
+                variants={{
+                  hidden: { opacity: 0, y: 30 },
+                  visible: {
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: 3, ease: [0.16, 1, 0.3, 1] },
+                  },
+                }}
+                transition={{ layout: { duration: 1.0, ease: [0.22, 1, 0.36, 1] } }}
+                className="max-w-4xl px-4 py-2 text-6xl font-semibold leading-none tracking-[-0.06em] text-transparent bg-clip-text bg-gradient-to-b from-[#1e170e] via-[#54483a] to-[#1e170e] sm:text-7xl md:text-9xl"
+              >
+                Vantage
+              </motion.h1>
+
+              <motion.div
+                variants={{
+                  hidden: { scaleX: 0 },
+                  visible: {
+                    scaleX: 1,
+                    transition: { duration: 2.5, ease: [0.7, 1, 0.36, 1] },
+                  },
+                }}
+                exit={{ opacity: 0 }}
+                className="h-px w-150 origin-center bg-gradient-to-r from-transparent via-[var(--text-muted)] to-transparent opacity-40"
+              />
+
+              <motion.p
+                variants={{
+                  hidden: { opacity: 0, y: 16 },
+                  visible: {
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: 1.2, ease: "easeOut" },
+                  },
+                }}
+                exit={{ opacity: 0, y: -8, transition: { duration: 0.5 } }}
+                className="text-center text-xl font-medium tracking-wide text-[var(--text-primary)] sm:text-2xl"
+              >
+                AI-powered home search that understands what matters to you.
+              </motion.p>
+
+              <motion.div
+                variants={{
+                  hidden: { opacity: 0 },
+                  visible: {
+                    opacity: 1,
+                    transition: { duration: 0.8, delay: 0.3 },
+                  },
+                }}
+                exit={{ opacity: 0, transition: { duration: 0.3 } }}
+                className="mt-5 flex items-center gap-2.5"
+              >
+                <motion.span
+                  animate={{ opacity: [0.2, 1, 0.2] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                  className="block h-1.5 w-1.5 rounded-full bg-[var(--text-muted)]"
+                />
+                <motion.span
+                  animate={{ opacity: [0.2, 1, 0.2] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}
+                  className="block h-1.5 w-1.5 rounded-full bg-[var(--text-muted)]"
+                />
+                <motion.span
+                  animate={{ opacity: [0.2, 1, 0.2] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
+                  className="block h-1.5 w-1.5 rounded-full bg-[var(--text-muted)]"
+                />
+              </motion.div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -265,7 +379,7 @@ export default function Home() {
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-none absolute inset-0 z-10"
           >
-            <div className="absolute inset-0 bg-gradient-to-t from-[rgba(255,248,235,0.22)] via-[rgba(255,248,235,0.07)] to-transparent" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(255,248,235,0.18)_100%)]" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -303,7 +417,7 @@ export default function Home() {
 
       {/* Landing content — branding, input, chips */}
       <AnimatePresence>
-        {!hasSubmitted && mapReady && (
+        {!hasSubmitted && splashDone && (
           <motion.section
             key="landing-content"
             initial="hidden"
@@ -318,25 +432,26 @@ export default function Home() {
                 transition: { staggerChildren: 0.05, staggerDirection: -1 },
               },
             }}
-            className="absolute inset-0 z-20 flex items-center justify-center px-6"
+            className="absolute inset-0 z-20 flex items-center justify-center px-6 pb-25"
           >
             <div className="flex w-full max-w-5xl flex-col items-center text-center">
               <motion.h1
-                variants={LANDING_FADE_UP}
-                className="max-w-4xl font-[family-name:var(--font-playfair)] text-6xl font-medium tracking-[-0.02em] text-transparent bg-clip-text bg-gradient-to-b from-[#1e170e] via-[#54483a] to-[#1e170e] sm:text-7xl md:text-9xl"
+                layoutId="vantage-title"
+                transition={{ layout: { duration: 1.0, ease: [0.22, 1, 0.36, 1] } }}
+                className="max-w-4xl px-4 py-2 text-6xl font-semibold leading-none tracking-[-0.06em] text-transparent bg-clip-text bg-gradient-to-b from-[#1e170e] via-[#54483a] to-[#1e170e] sm:text-7xl md:text-9xl"
               >
                 Vantage
               </motion.h1>
               <motion.div
                 variants={LANDING_FADE_UP}
-                className="mt-1.5 w-full max-w-2xl"
+                className="mt-2 w-full max-w-2xl"
               >
                 <ChatInput
                   onSubmit={handleSubmit}
                   placeholder="Describe your ideal home and neighborhood..."
                 />
               </motion.div>
-              <motion.div variants={LANDING_FADE_UP} className="mt-5">
+              <motion.div variants={LANDING_FADE_UP} className="mt-3">
                 <PromptChips onSelect={handleSubmit} />
               </motion.div>
             </div>
@@ -435,5 +550,6 @@ export default function Home() {
         onClose={() => setListingProperty(null)}
       />
     </main>
+    </LayoutGroup>
   );
 }
