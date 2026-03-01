@@ -1,4 +1,12 @@
-const store = new Map<string, { data: unknown; expires: number }>();
+const globalForCache = globalThis as typeof globalThis & {
+  __vantageCache?: Map<string, { data: unknown; expires: number }>;
+};
+
+if (!globalForCache.__vantageCache) {
+  globalForCache.__vantageCache = new Map();
+}
+
+const store = globalForCache.__vantageCache;
 
 const DEFAULT_TTL_MS = 30 * 60 * 1000;
 

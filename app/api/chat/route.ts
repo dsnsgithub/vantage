@@ -94,7 +94,7 @@ export async function POST(req: Request) {
 
           if (part.type === "tool-call") {
             const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
-            console.log(`[api/chat] +${elapsed}s tool-call: ${part.toolName}(${JSON.stringify(part.args ?? {}).slice(0, 100)})`);
+            console.log(`[api/chat] +${elapsed}s tool-call: ${part.toolName}(${JSON.stringify(part.input ?? {}).slice(0, 100)})`);
             const status = detectStatus(part.toolName);
             if (status && !emittedStatuses.has(status)) {
               emittedStatuses.add(status);
@@ -104,9 +104,8 @@ export async function POST(req: Request) {
 
           if (part.type === "tool-result") {
             const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
-            const name = "toolName" in part ? part.toolName : "unknown";
-            const resultLen = JSON.stringify(part.result ?? "").length;
-            console.log(`[api/chat] +${elapsed}s tool-result: ${name} (${resultLen} chars)`);
+            const resultLen = JSON.stringify(part.output ?? "").length;
+            console.log(`[api/chat] +${elapsed}s tool-result: ${part.toolName} (${resultLen} chars)`);
           }
 
           if (part.type === "text-delta") {
@@ -121,7 +120,7 @@ export async function POST(req: Request) {
             );
           }
 
-          if (part.type === "step-finish") {
+          if (part.type === "finish-step") {
             const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
             console.log(`[api/chat] +${elapsed}s step finished`);
           }
