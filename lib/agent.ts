@@ -215,9 +215,9 @@ export async function runAgent(
   const model =
     modelPreference === "pro"
       ? google("gemini-2.5-pro")
-      : modelPreference === "flash-lite"
-        ? google("gemini-2.5-flash-lite")
-        : google("gemini-2.5-flash"); // default: 2.5 Flash (2.0-flash no longer available for new users)
+      : modelPreference === "flash"
+        ? google("gemini-2.5-flash")
+        : google("gemini-2.5-flash-lite"); // default: 2.5 Flash (2.0-flash no longer available for new users)
 
   try {
     const result = await generateText({
