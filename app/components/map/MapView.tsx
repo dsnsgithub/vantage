@@ -3,11 +3,7 @@
 import { useEffect, useRef } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-import {
-  IRVINE_CENTER,
-  MAP_DEFAULT_ZOOM,
-  MAP_STYLE,
-} from "@/lib/constants";
+import * as sharedConstants from "@/lib/constants";
 import {
   AMENITY_OVERLAY_DIMENSIONS,
   DIMENSION_TO_AMENITY_TYPES,
@@ -31,7 +27,38 @@ export interface MapViewProps {
   defaultAmenityOverlays?: string[];
   visibleOverlays?: string[];
   selectedProperty?: ScoredProperty | null;
+  onMapReady?: (map: mapboxgl.Map) => void;
 }
+
+const constants = sharedConstants as Record<string, unknown>;
+const MAP_LIGHT_PRESET =
+  typeof constants.MAP_LIGHT_PRESET === "string"
+    ? constants.MAP_LIGHT_PRESET
+    : "dawn";
+const MAP_PITCH =
+  typeof constants.MAP_PITCH === "number" ? constants.MAP_PITCH : 60;
+const MAP_BEARING =
+  typeof constants.MAP_BEARING === "number" ? constants.MAP_BEARING : -30;
+const MAP_STYLE =
+  typeof constants.MAP_STYLE === "string"
+    ? constants.MAP_STYLE
+    : "mapbox://styles/mapbox/standard";
+const MAP_DEFAULT_ZOOM =
+  typeof constants.MAP_DEFAULT_ZOOM === "number"
+    ? constants.MAP_DEFAULT_ZOOM
+    : 12;
+const IRVINE_CENTER =
+  typeof constants.IRVINE_CENTER === "object" &&
+  constants.IRVINE_CENTER !== null &&
+  "lat" in constants.IRVINE_CENTER &&
+  "lng" in constants.IRVINE_CENTER &&
+  typeof constants.IRVINE_CENTER.lat === "number" &&
+  typeof constants.IRVINE_CENTER.lng === "number"
+    ? {
+        lat: constants.IRVINE_CENTER.lat,
+        lng: constants.IRVINE_CENTER.lng,
+      }
+    : { lat: 33.6846, lng: -117.8265 };
 
 const mapToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
@@ -46,6 +73,7 @@ export function MapView({
   defaultAmenityOverlays = [],
   visibleOverlays = [],
   selectedProperty = null,
+  onMapReady,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -106,9 +134,31 @@ export function MapView({
       style: MAP_STYLE,
       center: [IRVINE_CENTER.lng, IRVINE_CENTER.lat],
       zoom: MAP_DEFAULT_ZOOM,
+      pitch: MAP_PITCH,
+      bearing: MAP_BEARING,
     });
 
-    map.addControl(new mapboxgl.NavigationControl(), "top-right");
+    const applyThreeDimensionalStyle = () => {
+      map.setConfigProperty("basemap", "lightPreset", MAP_LIGHT_PRESET);
+
+      if (!map.getSource("mapbox-dem")) {
+        map.addSource("mapbox-dem", {
+          type: "raster-dem",
+          url: "mapbox://mapbox.mapbox-terrain-dem-v1",
+          tileSize: 512,
+          maxzoom: 14,
+        });
+      }
+
+      map.setTerrain({ source: "mapbox-dem", exaggeration: 1.2 });
+      onMapReady?.(map);
+    };
+
+    map.on("style.load", applyThreeDimensionalStyle);
+    map.addControl(
+      new mapboxgl.NavigationControl({ showCompass: false }),
+      "top-right",
+    );
     mapRef.current = map;
 
     return () => {
@@ -116,10 +166,11 @@ export function MapView({
       amenityMarkersRef.current.forEach((marker) => marker.remove());
       clearOverlayMarkers();
       clearOverlayLayers(map);
+      map.off("style.load", applyThreeDimensionalStyle);
       map.remove();
       mapRef.current = null;
     };
-  }, []);
+  }, [onMapReady]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -151,7 +202,7 @@ export function MapView({
 
       bounds.extend([entry.property.lng, entry.property.lat]);
 
-      return new mapboxgl.Marker({ element })
+      return new mapboxgl.Marker({ element, anchor: "bottom" })
         .setLngLat([entry.property.lng, entry.property.lat])
         .addTo(map);
     });

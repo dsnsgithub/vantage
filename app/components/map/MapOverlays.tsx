@@ -116,7 +116,7 @@ export function renderAmenityMarkers(
   return amenities.map((amenity, index) => {
     const element = createAmenityMarkerElement(amenity, index, emphasized);
 
-    return new mapboxgl.Marker({ element })
+    return new mapboxgl.Marker({ element, anchor: "bottom" })
       .setLngLat([amenity.lng, amenity.lat])
       .setPopup(
         new mapboxgl.Popup({ offset: 10 }).setHTML(

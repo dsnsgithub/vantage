@@ -1,6 +1,10 @@
-import { google } from "@ai-sdk/google";
 import { generateText, stepCountIs, tool } from "ai";
 import { z } from "zod";
+import {
+  getModelPreference,
+  getModelsForPreference,
+  shouldFallback,
+} from "@/lib/model";
 import type { AgentResponse, ChatMessage, StreamingStatus } from "@/lib/types";
 import { runFallbackAgent } from "@/lib/agent-fallback";
 import { analyzeStreetscape } from "@/lib/tools/analyze-streetscape";
@@ -39,43 +43,11 @@ When the user sends a follow-up message after results have already been returned
 - Return a full AgentResponse JSON with updated nearby_amenities and re-scored results.
 If you return a full AgentResponse, always wrap it in \`\`\`json fences.
 If you return a plain-text response, do not wrap it in json fences.
-Return a final JSON object that matches this shape exactly:
-{
-  "ranked_properties": [
-    {
-      "property": { ... },
-      "overall_score": 1-10,
-      "dimension_scores": {
-        "transit": 1-10,
-        "walkability": 1-10,
-        "schools": 1-10,
-        "safety": 1-10,
-        "noise": 1-10,
-        "greenness": 1-10,
-        "financial_health": 1-10,
-        "climate_risk": 1-10
-      },
-      "streetscape": {
-        "greenness": 1-10,
-        "walkability": 1-10,
-        "aesthetic": 1-10,
-        "safety_feel": 1-10,
-        "reasoning": "string",
-        "image_url": "string"
-      },
-      "crime": { ... },
-      "climate": { ... },
-      "nearby_amenities": [ ... ],
-      "valuation": { ... },
-      "ai_summary": "one sentence"
-    }
-  ],
-  "preference_chips": [
-    { "label": "string", "score": "high|medium|low", "dimension": "..." }
-  ],
-  "default_amenity_overlays": ["string"],
-  "reasoning": "string"
-}
+Return a final JSON object matching the AgentResponse type:
+- ranked_properties: array of ScoredProperty with property, overall_score 1-10, dimension_scores, streetscape, crime, climate, nearby_amenities, valuation, ai_summary
+- preference_chips: array with label, score, dimension
+- default_amenity_overlays: 1 to 3 strings
+- reasoning: string
 Score every dimension from 1 to 10. Use the streetscape scores provided by the tool result.
 Return either a JSON block wrapped in \`\`\`json fences or plain text according to the multi-turn rules above.`;
 
@@ -149,27 +121,31 @@ function extractJson(text: string): AgentResponse {
   return parsed;
 }
 
-function toPrompt(
+function toMessages(
   messages: Array<Pick<ChatMessage, "role" | "content">>,
   previousResponse?: AgentResponse | null,
-): string {
-  let prompt = messages
-    .map((message) => `${message.role}: ${message.content}`)
-    .join("\n\n");
+): Array<{ role: "user" | "assistant"; content: string }> {
+  const formatted = messages.map((message) => ({
+    role: message.role,
+    content: message.content,
+  }));
 
   if (previousResponse && previousResponse.ranked_properties.length > 0) {
     const summary = previousResponse.ranked_properties
       .map((property, index) => {
         const listing = property.property;
         const scores = property.dimension_scores;
-        return `#${index + 1} ${listing.address} - $${listing.price.toLocaleString()}, ${listing.beds}bd/${listing.baths}ba, score ${property.overall_score}/10 (safety:${scores.safety} schools:${scores.schools} transit:${scores.transit} noise:${scores.noise} greenness:${scores.greenness} walkability:${scores.walkability} financial:${scores.financial_health} climate:${scores.climate_risk})`;
+        return `#${index + 1} ${listing.address} - $${listing.price.toLocaleString()}, score ${property.overall_score}/10 (safety:${scores.safety} schools:${scores.schools} transit:${scores.transit} noise:${scores.noise} greenness:${scores.greenness} walkability:${scores.walkability} financial:${scores.financial_health} climate:${scores.climate_risk})`;
       })
       .join("\n");
 
-    prompt += `\n\n[Previous results for context - the user can refer to these by number or address]\n${summary}`;
+    formatted.push({
+      role: "assistant",
+      content: `[Previous results for context]\n${summary}`,
+    });
   }
 
-  return prompt;
+  return formatted;
 }
 
 function mapToolToStatus(toolName: string): StreamingStatus | null {
@@ -196,8 +172,9 @@ export async function runAgent(
   onStatus: (status: StreamingStatus) => void,
   previousResponse?: AgentResponse | null,
 ): Promise<AgentResponse | string> {
-  const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
   const emittedStatuses = new Set<StreamingStatus>();
+  const preference = getModelPreference();
+  const models = getModelsForPreference(preference);
   const emitOnce = (status: StreamingStatus) => {
     if (emittedStatuses.has(status)) {
       return;
@@ -205,51 +182,69 @@ export async function runAgent(
     emittedStatuses.add(status);
     onStatus(status);
   };
+  console.log(`[agent] Model preference: ${preference}`);
 
-  if (!apiKey) {
-    console.error("[agent] Missing GOOGLE_GENERATIVE_AI_API_KEY, using fallback");
-    return runFallbackAgent(messages, onStatus, previousResponse);
-  }
+  for (let index = 0; index < models.length; index += 1) {
+    const modelConfig = models[index];
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 45_000);
 
-  try {
-    const result = await generateText({
-      model: google("gemini-3.1-pro-preview"),
-      system: systemPrompt,
-      prompt: toPrompt(messages, previousResponse),
-      tools,
-      stopWhen: stepCountIs(10),
-      providerOptions: {
-        google: {
-          thinkingConfig: {
-            thinkingLevel: "medium",
+    try {
+      console.log(`[agent] Trying ${modelConfig.label}...`);
+
+      const result = await generateText({
+        model: modelConfig.create(),
+        system: systemPrompt,
+        messages: toMessages(messages, previousResponse),
+        tools,
+        stopWhen: stepCountIs(10),
+        maxRetries: 0,
+        abortSignal: controller.signal,
+        providerOptions: {
+          google: {
+            thinkingConfig: {
+              thinkingLevel: "medium",
+            },
           },
         },
-      },
-      experimental_onToolCallStart: async ({ toolCall }) => {
-        const status = mapToolToStatus(toolCall.toolName);
-        if (status) {
-          emitOnce(status);
-        }
-      },
-      onStepFinish: async ({ toolCalls }) => {
-        if (toolCalls.length === 0) {
-          emitOnce("generating_response");
-        }
-      },
-    });
+        experimental_onToolCallStart: async ({ toolCall }) => {
+          const status = mapToolToStatus(toolCall.toolName);
+          if (status) {
+            emitOnce(status);
+          }
+        },
+        onStepFinish: async ({ toolCalls }) => {
+          if (toolCalls.length === 0) {
+            emitOnce("generating_response");
+          }
+        },
+      });
 
-    const text = result.text.trim();
-    if (!text) {
-      throw new Error("[agent] Model returned an empty response");
+      clearTimeout(timeoutId);
+
+      const text = result.text.trim();
+      if (!text) {
+        throw new Error("[agent] Model returned an empty response");
+      }
+
+      if (/```json\s*[\s\S]*?```/i.test(text)) {
+        return extractJson(text);
+      }
+
+      return text;
+    } catch (error) {
+      clearTimeout(timeoutId);
+      console.error(`[agent] ${modelConfig.label} failed:`, error);
+
+      if (shouldFallback(error) && index < models.length - 1) {
+        console.log("[agent] Rate limited or timed out, trying next model...");
+        continue;
+      }
+
+      break;
     }
-
-    if (/```json\s*[\s\S]*?```/i.test(text)) {
-      return extractJson(text);
-    }
-
-    return text;
-  } catch (error) {
-    console.error("[agent] Falling back after LLM/tool-loop failure:", error);
-    return runFallbackAgent(messages, onStatus, previousResponse);
   }
+
+  console.log("[agent] All models exhausted, using local fallback");
+  return runFallbackAgent(messages, onStatus, previousResponse);
 }
