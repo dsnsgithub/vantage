@@ -212,16 +212,8 @@ export async function runAgent(
     return runFallbackAgent(messages, onStatus, previousResponse);
   }
 
-  const modelPreference = process.env.VANTAGE_MODEL_PREFERENCE?.toLowerCase();
-  const model =
-    modelPreference === "pro"
-      ? google("gemini-2.5-pro")
-      : modelPreference === "flash"
-        ? google("gemini-2.5-flash")
-        : google("gemini-2.5-flash-lite"); // default: 2.5 Flash (2.0-flash no longer available for new users)
+  const model = google("gemini-3-flash-preview");
 
-  const useThinking =
-    modelPreference === "pro" || modelPreference === "flash";
   try {
     const result = await generateText({
       model,
@@ -229,13 +221,6 @@ export async function runAgent(
       prompt: toPrompt(messages, previousResponse),
       tools,
       stopWhen: stepCountIs(10),
-      ...(useThinking && {
-        providerOptions: {
-          google: {
-            thinkingConfig: { thinkingBudget: 512 },
-          },
-        },
-      }),
       experimental_onToolCallStart: async ({ toolCall }) => {
         const status = mapToolToStatus(toolCall.toolName);
         if (status) {
