@@ -6,6 +6,8 @@ import type { AmenityResult } from "@/lib/types";
 
 const OVERPASS_API_URLS = [
   "https://overpass-api.de/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter",
 ] as const;
 
@@ -56,43 +58,152 @@ const overpassTagMap: Record<string, string> = {
 interface MockAmenityTemplate {
   type: string;
   name: string;
-  latOffset: number;
-  lngOffset: number;
+  lat: number;
+  lng: number;
 }
 
 const IRVINE_MOCK_AMENITIES: MockAmenityTemplate[] = [
-  { type: "school", name: "Meadow Park Elementary", latOffset: 0.0018, lngOffset: 0.0015 },
-  { type: "school", name: "Vista Verde K-8", latOffset: -0.0025, lngOffset: 0.0012 },
-  { type: "school", name: "Northwood High School", latOffset: 0.0035, lngOffset: -0.0028 },
-  { type: "library", name: "Heritage Park Library", latOffset: -0.0014, lngOffset: -0.0020 },
-  { type: "library", name: "University Park Library", latOffset: 0.0030, lngOffset: 0.0022 },
-  { type: "park", name: "Heritage Park", latOffset: -0.0012, lngOffset: -0.0016 },
-  { type: "park", name: "Woodbridge Community Park", latOffset: 0.0020, lngOffset: 0.0008 },
-  { type: "park", name: "Bill Barber Memorial Park", latOffset: -0.0032, lngOffset: -0.0025 },
-  { type: "garden", name: "Irvine Community Garden", latOffset: 0.0015, lngOffset: -0.0028 },
-  { type: "playground", name: "Turtle Rock Playground", latOffset: 0.0016, lngOffset: -0.0010 },
-  { type: "playground", name: "Deerfield Playground", latOffset: -0.0022, lngOffset: 0.0018 },
-  { type: "bus_stop", name: "OCTA Route 79 Stop", latOffset: 0.0008, lngOffset: 0.0004 },
-  { type: "bus_stop", name: "OCTA Route 66 Stop", latOffset: -0.0010, lngOffset: -0.0007 },
-  { type: "bus_stop", name: "Irvine Shuttle Stop", latOffset: 0.0004, lngOffset: -0.0012 },
-  { type: "bus_station", name: "Irvine Transportation Center", latOffset: -0.0045, lngOffset: -0.0038 },
-  { type: "train_station", name: "Irvine Metrolink Station", latOffset: -0.0050, lngOffset: -0.0042 },
-  { type: "supermarket", name: "Trader Joe's", latOffset: 0.0010, lngOffset: -0.0018 },
-  { type: "supermarket", name: "Albertsons", latOffset: -0.0015, lngOffset: 0.0014 },
-  { type: "supermarket", name: "H Mart", latOffset: 0.0028, lngOffset: -0.0012 },
-  { type: "restaurant", name: "Eureka! Irvine", latOffset: 0.0007, lngOffset: 0.0020 },
-  { type: "restaurant", name: "Tender Greens", latOffset: -0.0005, lngOffset: -0.0010 },
-  { type: "restaurant", name: "Gen Korean BBQ", latOffset: 0.0020, lngOffset: -0.0016 },
-  { type: "cafe", name: "Philz Coffee", latOffset: 0.0004, lngOffset: 0.0008 },
-  { type: "cafe", name: "Peet's Coffee", latOffset: -0.0008, lngOffset: 0.0013 },
-  { type: "hospital", name: "Hoag Hospital Irvine", latOffset: -0.0038, lngOffset: 0.0030 },
-  { type: "clinic", name: "UCI Health Family Clinic", latOffset: 0.0013, lngOffset: 0.0010 },
-  { type: "pharmacy", name: "CVS Pharmacy", latOffset: 0.0010, lngOffset: 0.0015 },
-  { type: "kindergarten", name: "Sunshine Preschool", latOffset: 0.0017, lngOffset: 0.0020 },
-  { type: "fitness_centre", name: "24 Hour Fitness", latOffset: -0.0024, lngOffset: 0.0012 },
-  { type: "sports_centre", name: "Great Park Sports Complex", latOffset: -0.0030, lngOffset: -0.0032 },
-  { type: "fast_food", name: "In-N-Out Burger", latOffset: 0.0012, lngOffset: -0.0006 },
-  { type: "marketplace", name: "Irvine Farmers Market", latOffset: -0.0008, lngOffset: -0.0022 },
+  // ── Woodbridge area (33.676–33.681, -117.794 to -117.800) ──
+  { type: "school", name: "Woodbridge High School", lat: 33.6803, lng: -117.8117 },
+  { type: "school", name: "Meadow Park Elementary", lat: 33.6785, lng: -117.7985 },
+  { type: "school", name: "South Lake Middle School", lat: 33.6742, lng: -117.7965 },
+  { type: "park", name: "Woodbridge Community Park", lat: 33.6796, lng: -117.8095 },
+  { type: "park", name: "South Lake", lat: 33.6738, lng: -117.7942 },
+  { type: "park", name: "North Lake", lat: 33.6815, lng: -117.7978 },
+  { type: "playground", name: "Woodbridge Village Playground", lat: 33.6772, lng: -117.7960 },
+  { type: "supermarket", name: "Trader Joe's — Woodbridge", lat: 33.6786, lng: -117.7948 },
+  { type: "supermarket", name: "Albertsons — Culver", lat: 33.6821, lng: -117.7951 },
+  { type: "restaurant", name: "Woodbridge Village Deli", lat: 33.6779, lng: -117.7939 },
+  { type: "cafe", name: "Coffee Tomo — Woodbridge", lat: 33.6781, lng: -117.7944 },
+  { type: "fast_food", name: "Chick-fil-A — Culver", lat: 33.6820, lng: -117.7935 },
+  { type: "pharmacy", name: "CVS — Woodbridge", lat: 33.6789, lng: -117.7945 },
+  { type: "library", name: "Heritage Park Library", lat: 33.6833, lng: -117.7983 },
+  { type: "bus_stop", name: "Barranca & Culver", lat: 33.6770, lng: -117.7948 },
+  { type: "fitness_centre", name: "LA Fitness — Culver", lat: 33.6828, lng: -117.7900 },
+  { type: "kindergarten", name: "Irvine Children's Academy", lat: 33.6760, lng: -117.7958 },
+
+  // ── Turtle Rock area (33.636–33.642, -117.793 to -117.809) ──
+  { type: "school", name: "Turtle Rock Elementary", lat: 33.6361, lng: -117.7934 },
+  { type: "school", name: "University High School", lat: 33.6555, lng: -117.8226 },
+  { type: "school", name: "Bonita Canyon Elementary", lat: 33.6420, lng: -117.8010 },
+  { type: "park", name: "Turtle Rock Community Park", lat: 33.6337, lng: -117.7920 },
+  { type: "park", name: "Turtle Rock Nature Preserve", lat: 33.6350, lng: -117.8050 },
+  { type: "playground", name: "Sunnyhill Playground", lat: 33.6385, lng: -117.7980 },
+  { type: "supermarket", name: "Pavilions — Turtle Rock", lat: 33.6402, lng: -117.7968 },
+  { type: "restaurant", name: "Brio Tuscan Grille", lat: 33.6410, lng: -117.7972 },
+  { type: "cafe", name: "Peet's Coffee — Turtle Rock", lat: 33.6408, lng: -117.7964 },
+  { type: "pharmacy", name: "Rite Aid — Turtle Rock", lat: 33.6405, lng: -117.7955 },
+  { type: "bus_stop", name: "Turtle Rock Dr & Ridgeline", lat: 33.6370, lng: -117.8020 },
+  { type: "clinic", name: "Turtle Rock Medical", lat: 33.6395, lng: -117.7980 },
+
+  // ── University Park area (33.652–33.661, -117.787 to -117.792) ──
+  { type: "school", name: "Rancho San Joaquin Middle", lat: 33.6568, lng: -117.7912 },
+  { type: "school", name: "Vista Verde Elementary", lat: 33.6605, lng: -117.7880 },
+  { type: "park", name: "Harvard Community Park", lat: 33.6630, lng: -117.7992 },
+  { type: "park", name: "University Community Park", lat: 33.6545, lng: -117.7898 },
+  { type: "supermarket", name: "Ralphs — University Park", lat: 33.6585, lng: -117.7905 },
+  { type: "restaurant", name: "BJ's Restaurant — Irvine", lat: 33.6560, lng: -117.7870 },
+  { type: "cafe", name: "Starbucks — Michelson", lat: 33.6590, lng: -117.7895 },
+  { type: "pharmacy", name: "CVS — University Park", lat: 33.6582, lng: -117.7910 },
+  { type: "bus_stop", name: "Michelson & Harvard", lat: 33.6600, lng: -117.7900 },
+  { type: "library", name: "University Park Library", lat: 33.6481, lng: -117.8389 },
+  { type: "fitness_centre", name: "Anytime Fitness — Michelson", lat: 33.6575, lng: -117.7885 },
+
+  // ── Northwood area (33.722–33.732, -117.770 to -117.796) ──
+  { type: "school", name: "Northwood High School", lat: 33.7286, lng: -117.7906 },
+  { type: "school", name: "Northwood Elementary", lat: 33.7319, lng: -117.7956 },
+  { type: "school", name: "Sierra Vista Middle School", lat: 33.7260, lng: -117.7780 },
+  { type: "park", name: "Deerfield Community Park", lat: 33.7198, lng: -117.7855 },
+  { type: "park", name: "Northwood Community Park", lat: 33.7275, lng: -117.7880 },
+  { type: "playground", name: "Pioneer Park Playground", lat: 33.7245, lng: -117.7750 },
+  { type: "supermarket", name: "Zion Market — Northwood", lat: 33.7270, lng: -117.7760 },
+  { type: "supermarket", name: "Trader Joe's — Northwood", lat: 33.7302, lng: -117.7870 },
+  { type: "restaurant", name: "Nana San — Northwood", lat: 33.7290, lng: -117.7855 },
+  { type: "cafe", name: "Stereoscope Coffee — Yale", lat: 33.7285, lng: -117.7762 },
+  { type: "fast_food", name: "Raising Cane's — Irvine Blvd", lat: 33.7265, lng: -117.7745 },
+  { type: "pharmacy", name: "Walgreens — Northwood", lat: 33.7280, lng: -117.7770 },
+  { type: "bus_stop", name: "Yale & Irvine Blvd", lat: 33.7295, lng: -117.7760 },
+  { type: "train_station", name: "Tustin Station", lat: 33.7276, lng: -117.8263 },
+
+  // ── Portola Springs area (33.708–33.712, -117.729 to -117.735) ──
+  { type: "school", name: "Portola Springs Elementary", lat: 33.7105, lng: -117.7310 },
+  { type: "school", name: "Portola High School", lat: 33.7130, lng: -117.7380 },
+  { type: "park", name: "Portola Springs Community Park", lat: 33.7095, lng: -117.7295 },
+  { type: "park", name: "Winding Trail Park", lat: 33.7115, lng: -117.7340 },
+  { type: "supermarket", name: "Pavilions — Portola", lat: 33.7100, lng: -117.7325 },
+  { type: "restaurant", name: "Portos Bakery — Portola", lat: 33.7108, lng: -117.7335 },
+  { type: "cafe", name: "Starbucks — Portola Pkwy", lat: 33.7090, lng: -117.7305 },
+  { type: "bus_stop", name: "Portola Pkwy & Jeffrey", lat: 33.7092, lng: -117.7318 },
+
+  // ── Quail Hill area (33.655–33.662, -117.743 to -117.752) ──
+  { type: "school", name: "Canyon View Elementary", lat: 33.6580, lng: -117.7490 },
+  { type: "school", name: "Jeffrey Trail Middle School", lat: 33.6610, lng: -117.7515 },
+  { type: "park", name: "Quail Hill Community Park", lat: 33.6570, lng: -117.7470 },
+  { type: "park", name: "Shady Canyon Open Space", lat: 33.6545, lng: -117.7480 },
+  { type: "supermarket", name: "Gelson's — Quail Hill", lat: 33.6595, lng: -117.7505 },
+  { type: "restaurant", name: "Tender Greens — Quail Hill", lat: 33.6590, lng: -117.7495 },
+  { type: "cafe", name: "Boba Guys — Quail Hill", lat: 33.6585, lng: -117.7488 },
+  { type: "pharmacy", name: "CVS — Sand Canyon", lat: 33.6605, lng: -117.7465 },
+  { type: "bus_stop", name: "Sand Canyon & Shady Canyon", lat: 33.6600, lng: -117.7460 },
+
+  // ── Stonegate / Woodbury area (33.727–33.733, -117.732 to -117.739) ──
+  { type: "school", name: "Woodbury Elementary", lat: 33.7305, lng: -117.7350 },
+  { type: "school", name: "Orchard Hills Middle School", lat: 33.7325, lng: -117.7385 },
+  { type: "park", name: "Stonegate Community Park", lat: 33.7290, lng: -117.7340 },
+  { type: "park", name: "Woodbury Park", lat: 33.7310, lng: -117.7370 },
+  { type: "supermarket", name: "Ralphs — Woodbury", lat: 33.7295, lng: -117.7365 },
+  { type: "restaurant", name: "JINYA Ramen — Woodbury", lat: 33.7300, lng: -117.7355 },
+  { type: "cafe", name: "The Coffee Bean — Woodbury", lat: 33.7298, lng: -117.7348 },
+  { type: "bus_stop", name: "Jeffrey & Portola", lat: 33.7292, lng: -117.7330 },
+
+  // ── Cypress Village area (33.699–33.706, -117.765 to -117.769) ──
+  { type: "school", name: "Cypress Village Elementary", lat: 33.7015, lng: -117.7660 },
+  { type: "school", name: "Beacon Park School K-8", lat: 33.6859, lng: -117.7547 },
+  { type: "park", name: "Cypress Village Park", lat: 33.7030, lng: -117.7675 },
+  { type: "park", name: "Mike Ward Community Park", lat: 33.7146, lng: -117.7619 },
+  { type: "playground", name: "Beacon Park Playground", lat: 33.7005, lng: -117.7650 },
+  { type: "supermarket", name: "Whole Foods — Irvine Blvd", lat: 33.7025, lng: -117.7665 },
+  { type: "restaurant", name: "TLT Food — Cypress Village", lat: 33.7020, lng: -117.7658 },
+  { type: "cafe", name: "Philz Coffee — Cypress", lat: 33.7018, lng: -117.7652 },
+  { type: "bus_stop", name: "Jeffrey & Sand Canyon", lat: 33.7010, lng: -117.7670 },
+
+  // ── Great Park area (33.672–33.677, -117.728 to -117.734) ──
+  { type: "park", name: "Great Park", lat: 33.6616, lng: -117.7633 },
+  { type: "park", name: "Great Park Palm Court", lat: 33.6670, lng: -117.7310 },
+  { type: "sports_centre", name: "Great Park Ice & FivePoint Arena", lat: 33.6650, lng: -117.7610 },
+  { type: "playground", name: "Great Park Playground", lat: 33.6640, lng: -117.7600 },
+  { type: "school", name: "Beacon Park School", lat: 33.6760, lng: -117.7320 },
+  { type: "restaurant", name: "Curry Up Now — Great Park", lat: 33.6755, lng: -117.7305 },
+  { type: "cafe", name: "Starbucks — Great Park", lat: 33.6758, lng: -117.7315 },
+  { type: "supermarket", name: "Costco — Irvine", lat: 33.6710, lng: -117.7290 },
+  { type: "bus_stop", name: "Marine Way & Trabuco", lat: 33.6745, lng: -117.7325 },
+  { type: "train_station", name: "Irvine Station", lat: 33.6619, lng: -117.7335 },
+
+  // ── Spectrum / Irvine Center area (33.651–33.658, -117.740 to -117.745) ──
+  { type: "supermarket", name: "Target — Irvine Spectrum", lat: 33.6530, lng: -117.7420 },
+  { type: "restaurant", name: "Red Robin — Spectrum", lat: 33.6525, lng: -117.7415 },
+  { type: "restaurant", name: "BRIO Italian — Spectrum", lat: 33.6535, lng: -117.7425 },
+  { type: "cafe", name: "Peet's Coffee — Spectrum", lat: 33.6528, lng: -117.7410 },
+  { type: "fast_food", name: "In-N-Out — Spectrum", lat: 33.6540, lng: -117.7430 },
+  { type: "park", name: "Hicks Canyon Trail", lat: 33.6560, lng: -117.7450 },
+  { type: "fitness_centre", name: "24 Hour Fitness — Spectrum", lat: 33.6533, lng: -117.7418 },
+  { type: "bus_stop", name: "Irvine Center Dr & Barranca", lat: 33.6555, lng: -117.7440 },
+
+  // ── Wider Irvine (shared landmarks) ──
+  { type: "hospital", name: "Hoag Hospital Irvine", lat: 33.6400, lng: -117.7340 },
+  { type: "hospital", name: "Kaiser Permanente Irvine", lat: 33.6863, lng: -117.8262 },
+  { type: "clinic", name: "UCI Health — Irvine", lat: 33.6510, lng: -117.8390 },
+  { type: "library", name: "Katie Wheeler Library", lat: 33.6700, lng: -117.8230 },
+  { type: "supermarket", name: "H Mart — Irvine", lat: 33.6864, lng: -117.8260 },
+  { type: "supermarket", name: "Ranch 99 Market", lat: 33.6861, lng: -117.8354 },
+  { type: "supermarket", name: "Whole Foods — Culver", lat: 33.6648, lng: -117.8268 },
+  { type: "restaurant", name: "Gen Korean BBQ", lat: 33.6838, lng: -117.8259 },
+  { type: "restaurant", name: "Eureka!", lat: 33.6589, lng: -117.8258 },
+  { type: "restaurant", name: "85°C Bakery Cafe", lat: 33.6862, lng: -117.8349 },
+  { type: "cafe", name: "Philz Coffee — University Ctr", lat: 33.6590, lng: -117.8282 },
+  { type: "cafe", name: "Stereoscope Coffee — Irvine", lat: 33.6856, lng: -117.8255 },
+  { type: "fast_food", name: "In-N-Out Burger — Irvine", lat: 33.6873, lng: -117.8348 },
+  { type: "fitness_centre", name: "24 Hour Fitness — Irvine", lat: 33.6870, lng: -117.8265 },
 ];
 
 function toRadians(value: number): number {
@@ -154,31 +265,18 @@ function generateMockAmenities(
   types: string[],
   radiusMeters: number,
 ): AmenityResult[] {
-  const maxDistanceDegreesLat = radiusMeters / 111_320;
-  const maxDistanceDegreesLng =
-    radiusMeters / (111_320 * Math.cos((lat * Math.PI) / 180));
-
   return IRVINE_MOCK_AMENITIES
     .filter((template) => types.includes(template.type))
-    .filter(
-      (template) =>
-        Math.abs(template.latOffset) <= maxDistanceDegreesLat &&
-        Math.abs(template.lngOffset) <= maxDistanceDegreesLng,
-    )
     .map((template) => ({
       type: template.type,
       name: template.name,
-      lat: lat + template.latOffset,
-      lng: lng + template.lngOffset,
+      lat: template.lat,
+      lng: template.lng,
       distance_meters: Math.round(
-        getDistanceMeters(
-          lat,
-          lng,
-          lat + template.latOffset,
-          lng + template.lngOffset,
-        ),
+        getDistanceMeters(lat, lng, template.lat, template.lng),
       ),
     }))
+    .filter((amenity) => amenity.distance_meters <= radiusMeters)
     .sort((left, right) => left.distance_meters - right.distance_meters)
     .slice(0, 30);
 }

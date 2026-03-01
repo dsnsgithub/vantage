@@ -74,14 +74,22 @@ function createAmenityMarkerElement(
   const color = AMENITY_COLORS[amenity.type] ?? "#5a4a38";
 
   const wrapper = document.createElement("div");
-  wrapper.style.position = "relative";
   wrapper.style.display = "flex";
+  wrapper.style.flexDirection = "column";
   wrapper.style.alignItems = "center";
-  wrapper.style.justifyContent = "center";
+  wrapper.style.gap = "3px";
   wrapper.style.cursor = "pointer";
   wrapper.style.zIndex = emphasized ? "10" : "5";
 
+  const dotWrapper = document.createElement("div");
+  dotWrapper.style.position = "relative";
+  dotWrapper.style.display = "flex";
+  dotWrapper.style.alignItems = "center";
+  dotWrapper.style.justifyContent = "center";
   const haloSize = emphasized ? 40 : 34;
+  dotWrapper.style.width = `${haloSize}px`;
+  dotWrapper.style.height = `${haloSize}px`;
+
   const halo = document.createElement("div");
   halo.style.position = "absolute";
   halo.style.width = `${haloSize}px`;
@@ -99,10 +107,47 @@ function createAmenityMarkerElement(
   core.style.border = `2px solid rgba(255,248,235,0.85)`;
   core.style.boxShadow = `0 4px 14px ${hexToRgba(color, 0.4)}, 0 0 0 1px rgba(0,0,0,0.06)`;
 
-  wrapper.appendChild(halo);
-  wrapper.appendChild(core);
-  wrapper.style.width = `${haloSize}px`;
-  wrapper.style.height = `${haloSize}px`;
+  dotWrapper.appendChild(halo);
+  dotWrapper.appendChild(core);
+  wrapper.appendChild(dotWrapper);
+
+  const displayName =
+    amenity.name === "Unnamed"
+      ? amenity.type.replaceAll("_", " ")
+      : amenity.name;
+  const label = document.createElement("div");
+  label.textContent = displayName;
+  label.style.maxWidth = "130px";
+  label.style.padding = "2px 7px";
+  label.style.borderRadius = "5px";
+  label.style.backgroundColor = "rgba(255,255,255,0.95)";
+  label.style.border = `1px solid ${hexToRgba(color, 0.3)}`;
+  label.style.fontSize = "10px";
+  label.style.fontWeight = "600";
+  label.style.lineHeight = "1.3";
+  label.style.color = "#312518";
+  label.style.whiteSpace = "nowrap";
+  label.style.overflow = "hidden";
+  label.style.textOverflow = "ellipsis";
+  label.style.textAlign = "center";
+  label.style.boxShadow = "0 2px 6px rgba(0,0,0,0.15)";
+  label.style.opacity = "0";
+  label.style.transform = "translateY(2px)";
+  label.style.transition = "opacity 0.18s ease, transform 0.18s ease";
+  label.style.pointerEvents = "none";
+  wrapper.appendChild(label);
+
+  wrapper.addEventListener("mouseenter", () => {
+    label.style.opacity = "1";
+    label.style.transform = "translateY(0)";
+    halo.style.transform = "scale(1.25)";
+    halo.style.transition = "transform 0.18s ease";
+  });
+  wrapper.addEventListener("mouseleave", () => {
+    label.style.opacity = "0";
+    label.style.transform = "translateY(2px)";
+    halo.style.transform = "scale(1)";
+  });
 
   animateOverlayMarker(wrapper, index);
   return wrapper;
@@ -330,4 +375,133 @@ export function removeFloodOverlay(map: mapboxgl.Map): void {
   if (map.getSource(FLOOD_SOURCE_ID)) {
     map.removeSource(FLOOD_SOURCE_ID);
   }
+}
+
+const ROUTE_PREFIX = "amenity-route";
+
+function buildArc(
+  fromLng: number,
+  fromLat: number,
+  toLng: number,
+  toLat: number,
+  steps: number = 40,
+): [number, number][] {
+  const coords: [number, number][] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const lng = fromLng + (toLng - fromLng) * t;
+    const lat = fromLat + (toLat - fromLat) * t;
+    coords.push([lng, lat]);
+  }
+  return coords;
+}
+
+export function renderAmenityRoutes(
+  map: mapboxgl.Map,
+  propertyLat: number,
+  propertyLng: number,
+  amenities: AmenityResult[],
+): () => void {
+  if (!canAccessStyle(map)) {
+    return () => {};
+  }
+
+  const closest = [...amenities]
+    .sort((a, b) => a.distance_meters - b.distance_meters)
+    .slice(0, 8);
+
+  const sourceIds: string[] = [];
+  const layerIds: string[] = [];
+
+  for (const [index, amenity] of closest.entries()) {
+    const color = AMENITY_COLORS[amenity.type] ?? "#5a4a38";
+    const arc = buildArc(propertyLng, propertyLat, amenity.lng, amenity.lat);
+    const sourceId = `${ROUTE_PREFIX}-src-${index}`;
+    const baseLayerId = `${ROUTE_PREFIX}-base-${index}`;
+    const pulseLayerId = `${ROUTE_PREFIX}-pulse-${index}`;
+
+    if (map.getSource(sourceId)) {
+      continue;
+    }
+
+    map.addSource(sourceId, {
+      type: "geojson",
+      data: {
+        type: "Feature",
+        properties: {},
+        geometry: { type: "LineString", coordinates: arc },
+      },
+    });
+
+    map.addLayer({
+      id: baseLayerId,
+      type: "line",
+      source: sourceId,
+      paint: {
+        "line-color": color,
+        "line-width": 2,
+        "line-opacity": 0.18,
+        "line-blur": 1,
+      },
+    });
+
+    map.addLayer({
+      id: pulseLayerId,
+      type: "line",
+      source: sourceId,
+      paint: {
+        "line-color": color,
+        "line-width": 2.5,
+        "line-opacity": 0.55,
+        "line-dasharray": [2, 4],
+      },
+    });
+
+    sourceIds.push(sourceId);
+    layerIds.push(baseLayerId, pulseLayerId);
+  }
+
+  let offset = 0;
+  let frameId: number | null = null;
+  const pulseIds = layerIds.filter((id) => id.includes("-pulse-"));
+
+  const animate = () => {
+    offset = (offset + 0.15) % 6;
+    for (const id of pulseIds) {
+      if (map.getLayer(id)) {
+        map.setPaintProperty(id, "line-dasharray", [2, 4]);
+        map.setPaintProperty(id, "line-translate", [
+          Math.sin(offset) * 0.3,
+          Math.cos(offset) * 0.3,
+        ]);
+        map.setPaintProperty(
+          id,
+          "line-opacity",
+          0.35 + 0.2 * Math.sin(offset * 1.2),
+        );
+      }
+    }
+    frameId = requestAnimationFrame(animate);
+  };
+
+  frameId = requestAnimationFrame(animate);
+
+  return () => {
+    if (frameId !== null) {
+      cancelAnimationFrame(frameId);
+    }
+    if (!canAccessStyle(map)) {
+      return;
+    }
+    for (const id of layerIds) {
+      if (map.getLayer(id)) {
+        map.removeLayer(id);
+      }
+    }
+    for (const id of sourceIds) {
+      if (map.getSource(id)) {
+        map.removeSource(id);
+      }
+    }
+  };
 }
