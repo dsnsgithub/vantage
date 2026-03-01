@@ -2,11 +2,11 @@
 
 import type mapboxgl from "mapbox-gl";
 
-const UCI_CAMPUS = { lat: 33.6405, lng: -117.8443 } as const;
-const DRONE_BEARING = 135;
+const IRVINE_BUSINESS = { lat: 33.6600, lng: -117.8530 } as const;
+const DRONE_START = { lat: 33.668, lng: -117.865 } as const;
 const DRONE_PITCH = 80;
 const DRONE_ZOOM = 16.8;
-const FORWARD_SPEED = 0.000004;
+const FORWARD_SPEED = 0.000002;
 
 function setDroneLabels(map: mapboxgl.Map, enabled: boolean): void {
   const toggles = [
@@ -30,11 +30,14 @@ export function startDroneMode(map: mapboxgl.Map): () => void {
   let running = true;
   let animationId: number | null = null;
 
-  const bearingRad = (DRONE_BEARING * Math.PI) / 180;
+  const rawDLat = IRVINE_BUSINESS.lat - DRONE_START.lat;
+  const rawDLng = (IRVINE_BUSINESS.lng - DRONE_START.lng) * Math.cos((DRONE_START.lat * Math.PI) / 180);
+  const bearing = (Math.atan2(rawDLng, rawDLat) * 180) / Math.PI;
+  const bearingRad = (bearing * Math.PI) / 180;
   const dLat = Math.cos(bearingRad) * FORWARD_SPEED;
   const dLng = Math.sin(bearingRad) * FORWARD_SPEED;
-  let lat = UCI_CAMPUS.lat;
-  let lng = UCI_CAMPUS.lng;
+  let lat = DRONE_START.lat;
+  let lng = DRONE_START.lng;
 
   map.setConfigProperty("basemap", "lightPreset", "dawn");
   setDroneLabels(map, false);
@@ -45,7 +48,7 @@ export function startDroneMode(map: mapboxgl.Map): () => void {
     center: [lng, lat],
     pitch: DRONE_PITCH,
     zoom: DRONE_ZOOM,
-    bearing: DRONE_BEARING,
+    bearing,
   });
 
   const animate = () => {

@@ -54,6 +54,7 @@ export default function Home() {
   const [visibleOverlays, setVisibleOverlays] = useState<string[]>([]);
   const [listingProperty, setListingProperty] =
     useState<ScoredProperty | null>(null);
+  const [mapReady, setMapReady] = useState(false);
 
   const isMobile = useMediaQuery("(max-width: 767px)");
 
@@ -71,6 +72,7 @@ export default function Home() {
       if (!hasSubmitted) {
         droneCancelRef.current = startDroneMode(map);
       }
+      setMapReady(true);
     },
     [hasSubmitted],
   );
@@ -220,6 +222,27 @@ export default function Home() {
 
   return (
     <main className="relative h-screen overflow-hidden">
+      {/* Loading screen — covers everything until map is ready */}
+      <AnimatePresence>
+        {!mapReady && (
+          <motion.div
+            key="loading-screen"
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="absolute inset-0 z-50 flex items-center justify-center bg-[var(--bg-primary)]"
+          >
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4 }}
+              className="text-sm tracking-[0.3em] uppercase text-[var(--text-muted)]"
+            >
+              Loading
+            </motion.p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Map — always mounted, fills entire screen */}
       <div className="absolute inset-0">
         <MapView
@@ -242,7 +265,7 @@ export default function Home() {
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-none absolute inset-0 z-10"
           >
-            <div className="absolute inset-0 bg-gradient-to-t from-[rgba(255,248,235,0.45)] via-[rgba(255,248,235,0.15)] to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[rgba(255,248,235,0.22)] via-[rgba(255,248,235,0.07)] to-transparent" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -280,7 +303,7 @@ export default function Home() {
 
       {/* Landing content — branding, input, chips */}
       <AnimatePresence>
-        {!hasSubmitted && (
+        {!hasSubmitted && mapReady && (
           <motion.section
             key="landing-content"
             initial="hidden"
@@ -300,21 +323,13 @@ export default function Home() {
             <div className="flex w-full max-w-5xl flex-col items-center text-center">
               <motion.h1
                 variants={LANDING_FADE_UP}
-                className="max-w-4xl text-4xl font-semibold tracking-[-0.06em] text-[var(--text-primary)] drop-shadow-[0_2px_8px_rgba(255,248,235,0.9)] sm:text-5xl md:text-7xl"
+                className="max-w-4xl font-[family-name:var(--font-playfair)] text-6xl font-medium tracking-[-0.02em] text-transparent bg-clip-text bg-gradient-to-b from-[#1e170e] via-[#54483a] to-[#1e170e] sm:text-7xl md:text-9xl"
               >
                 Vantage
               </motion.h1>
-              <motion.p
-                variants={LANDING_FADE_UP}
-                className="mt-3 max-w-2xl text-lg leading-8 text-[var(--text-secondary)] drop-shadow-[0_1px_3px_rgba(255,248,235,0.9)]"
-              >
-                Describe your ideal home and neighborhood. Vantage combines
-                pricing, safety, flood, amenities, and street-level context into
-                one ranked search.
-              </motion.p>
               <motion.div
                 variants={LANDING_FADE_UP}
-                className="mt-6 w-full max-w-2xl"
+                className="mt-1.5 w-full max-w-2xl"
               >
                 <ChatInput
                   onSubmit={handleSubmit}
