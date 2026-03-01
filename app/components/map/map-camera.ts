@@ -8,6 +8,10 @@ const MIN_CAMERA_ZOOM = 10.5;
 const MAX_CAMERA_PITCH = 72;
 const MIN_CAMERA_PITCH = 0;
 
+type FlyToOptions = Parameters<mapboxgl.Map["flyTo"]>[0];
+type EaseToOptions = Parameters<mapboxgl.Map["easeTo"]>[0];
+type FitBoundsOptions = NonNullable<Parameters<mapboxgl.Map["fitBounds"]>[1]>;
+
 function round(value: number): number {
   return Number(value.toFixed(4));
 }
@@ -21,12 +25,11 @@ function getCenterSignature(center?: mapboxgl.LngLatLike): string {
     return `center:${round(center[0])},${round(center[1])}`;
   }
 
-  return `center:${round(center.lng)},${round(center.lat)}`;
+  const longitude = "lng" in center ? center.lng : center.lon;
+  return `center:${round(longitude)},${round(center.lat)}`;
 }
 
-function clampCameraOptions<T extends mapboxgl.FlyToOptions | mapboxgl.EaseToOptions>(
-  options: T,
-): T {
+function clampCameraOptions<T extends FlyToOptions | EaseToOptions>(options: T): T {
   return {
     ...options,
     duration:
@@ -94,7 +97,7 @@ export function installMapCameraGuards(map: mapboxgl.Map): CameraGuards {
     map.on(eventName, markUserInteraction);
   });
 
-  map.flyTo = ((options: mapboxgl.FlyToOptions) => {
+  map.flyTo = ((options: FlyToOptions) => {
     const nextOptions = clampCameraOptions(options);
     const signature = getMoveSignature(
       "flyTo",
@@ -112,7 +115,7 @@ export function installMapCameraGuards(map: mapboxgl.Map): CameraGuards {
     return originalFlyTo(nextOptions);
   }) as typeof map.flyTo;
 
-  map.easeTo = ((options: mapboxgl.EaseToOptions) => {
+  map.easeTo = ((options: EaseToOptions) => {
     const nextOptions = clampCameraOptions(options);
     const signature = getMoveSignature(
       "easeTo",
@@ -130,7 +133,10 @@ export function installMapCameraGuards(map: mapboxgl.Map): CameraGuards {
     return originalEaseTo(nextOptions);
   }) as typeof map.easeTo;
 
-  map.fitBounds = ((bounds: mapboxgl.LngLatBoundsLike, options = {}) => {
+  map.fitBounds = ((
+    bounds: mapboxgl.LngLatBoundsLike,
+    options: FitBoundsOptions = {},
+  ) => {
     const signature = getMoveSignature(
       "fitBounds",
       `bounds:${JSON.stringify(bounds)}`,
