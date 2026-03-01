@@ -4,6 +4,8 @@ import {
 import { cacheGet, cacheKey, cacheSet, roundCoordinate } from "@/lib/cache";
 import type { AmenityResult } from "@/lib/types";
 
+const AMENITIES_CACHE_TTL_MS = 15 * 60 * 1000;
+
 const OVERPASS_API_URLS = [
   "https://overpass-api.de/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter",
@@ -112,6 +114,7 @@ export async function getAmenities(
   );
   const cached = cacheGet<AmenityResult[]>(key);
   if (cached) {
+    console.log(`[get-amenities] cache hit ${key}`);
     return cached;
   }
 
@@ -167,7 +170,7 @@ out body;`;
           .sort((left, right) => left.distance_meters - right.distance_meters)
           .slice(0, 30);
 
-        cacheSet(key, result);
+        cacheSet(key, result, AMENITIES_CACHE_TTL_MS);
         return result;
       } catch (error) {
         const message =

@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { useEffect } from "react";
 import { StreetViewPhoto } from "@/app/components/detail/StreetViewPhoto";
 import type { ScoredProperty } from "@/lib/types";
 
@@ -26,6 +27,19 @@ function Stat({ label, value }: StatProps) {
 }
 
 export function ListingPopover({ property, onClose }: ListingPopoverProps) {
+  useEffect(() => {
+    if (!property) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [property]);
+
   if (!property) {
     return null;
   }
@@ -38,7 +52,7 @@ export function ListingPopover({ property, onClose }: ListingPopoverProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex items-center justify-center p-6"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
         onClick={onClose}
       >
         <div className="absolute inset-0 bg-[rgba(35,28,18,0.4)] backdrop-blur-sm" />
@@ -48,7 +62,7 @@ export function ListingPopover({ property, onClose }: ListingPopoverProps) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 24, scale: 0.96 }}
           transition={{ type: "spring", damping: 25, stiffness: 200 }}
-          className="relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[rgba(119,100,71,0.14)] bg-[rgba(255,248,235,0.96)] shadow-[0_40px_100px_rgba(80,60,30,0.2)] backdrop-blur-2xl"
+          className="relative z-10 max-h-[88vh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-2xl border border-[rgba(119,100,71,0.14)] bg-[rgba(255,248,235,0.96)] shadow-[0_40px_100px_rgba(80,60,30,0.2)] backdrop-blur-2xl"
           onClick={(event) => event.stopPropagation()}
         >
           <button
@@ -80,19 +94,25 @@ export function ListingPopover({ property, onClose }: ListingPopoverProps) {
                 alt={`Street view of ${listing.address}`}
               />
             </div>
-          ) : null}
+          ) : (
+            <div className="flex h-40 w-full items-end rounded-t-2xl bg-[linear-gradient(180deg,rgba(249,242,229,0.98),rgba(236,223,200,0.94))] px-6 py-5">
+              <div className="rounded-full border border-[rgba(119,100,71,0.12)] bg-[rgba(255,248,235,0.86)] px-3 py-1 text-xs font-medium uppercase tracking-[0.2em] text-[var(--text-muted)]">
+                Full Listing
+              </div>
+            </div>
+          )}
 
           <div className="space-y-5 p-6">
             <div>
               <p className="text-2xl font-semibold text-[var(--text-primary)]">
                 ${listing.price.toLocaleString()}
               </p>
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              <p className="mt-1 text-sm leading-relaxed break-words text-[var(--text-secondary)]">
                 {listing.address}
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <Stat label="Beds" value={String(listing.beds)} />
               <Stat label="Baths" value={String(listing.baths)} />
               <Stat label="Sq Ft" value={listing.sqft.toLocaleString()} />
@@ -111,8 +131,8 @@ export function ListingPopover({ property, onClose }: ListingPopoverProps) {
               <h3 className="mb-1.5 text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
                 Description
               </h3>
-              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                {listing.description}
+              <p className="text-sm leading-relaxed break-words text-[var(--text-secondary)]">
+                {listing.description || "No listing description was provided for this property."}
               </p>
             </div>
 
@@ -120,7 +140,7 @@ export function ListingPopover({ property, onClose }: ListingPopoverProps) {
               <h3 className="mb-1.5 text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
                 Valuation
               </h3>
-              <p className="text-sm text-[var(--text-secondary)]">
+              <p className="text-sm leading-relaxed break-words text-[var(--text-secondary)]">
                 {property.valuation.assessment}
               </p>
               <div className="mt-2 flex flex-wrap gap-4 text-xs text-[var(--text-muted)]">
@@ -138,7 +158,7 @@ export function ListingPopover({ property, onClose }: ListingPopoverProps) {
               <p className="text-xs font-medium text-[var(--text-muted)]">
                 AI Summary
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+              <p className="mt-1 text-sm leading-relaxed break-words text-[var(--text-secondary)]">
                 {property.ai_summary}
               </p>
             </div>

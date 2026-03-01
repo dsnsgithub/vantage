@@ -3,6 +3,8 @@ import properties from "@/data/properties.json";
 import { cacheGet, cacheKey, cacheSet } from "@/lib/cache";
 import type { ComparableSale, Property, ValuationResult } from "@/lib/types";
 
+const VALUATION_CACHE_TTL_MS = 20 * 60 * 1000;
+
 const allComparableSales = comparableSales as ComparableSale[];
 const allProperties = properties as Property[];
 const milesToMeters = 1609.34;
@@ -55,86 +57,103 @@ export async function getValuation(propertyId: string): Promise<ValuationResult>
   const key = cacheKey("valuation", propertyId);
   const cached = cacheGet<ValuationResult>(key);
   if (cached) {
+    console.log(`[get-valuation] cache hit ${key}`);
     return cached;
   }
 
-  const property = allProperties.find((entry) => entry.id === propertyId);
+  try {
+    const property = allProperties.find((entry) => entry.id === propertyId);
 
-  if (!property) {
-    console.error(`[get-valuation] Property not found: ${propertyId}`);
+    if (!property) {
+      console.error(`[get-valuation] Property not found: ${propertyId}`);
+      return {
+        asking_price_per_sqft: 0,
+        area_median_per_sqft: 0,
+        percentile: 50,
+        comparable_sales: [],
+        assessment: "Property not found in database.",
+      };
+    }
+    if (property.sqft === 0) {
+      console.error(`[get-valuation] Property ${propertyId} has 0 sqft`);
+      return {
+        asking_price_per_sqft: 0,
+        area_median_per_sqft: 0,
+        percentile: 50,
+        comparable_sales: [],
+        assessment: "Unable to compute valuation - property square footage is zero.",
+      };
+    }
+
+    const nearbyComparableSales = allComparableSales
+      .map((sale) => ({
+        sale,
+        distanceMiles: getDistanceMiles(
+          property.lat,
+          property.lng,
+          sale.lat,
+          sale.lng,
+        ),
+      }))
+      .filter(({ distanceMiles }) => distanceMiles <= 1)
+      .sort((left, right) => left.distanceMiles - right.distanceMiles);
+
+    const compPool =
+      nearbyComparableSales.length > 0
+        ? nearbyComparableSales
+        : allComparableSales
+            .map((sale) => ({
+              sale,
+              distanceMiles: getDistanceMiles(
+                property.lat,
+                property.lng,
+                sale.lat,
+                sale.lng,
+              ),
+            }))
+            .sort((left, right) => left.distanceMiles - right.distanceMiles)
+            .slice(0, 8);
+
+    const askingPricePerSqft = property.price / property.sqft;
+    const compPricePerSqft = compPool
+      .filter(({ sale }) => sale.sqft > 0)
+      .map(({ sale }) => sale.sold_price / sale.sqft);
+    const areaMedianPerSqft =
+      compPricePerSqft.length > 0
+        ? getMedian(compPricePerSqft)
+        : askingPricePerSqft;
+    const differenceRatio =
+      areaMedianPerSqft === 0
+        ? 0
+        : (askingPricePerSqft - areaMedianPerSqft) / areaMedianPerSqft;
+
+    let assessment = "Priced in line with area comparables.";
+    if (differenceRatio > 0.1) {
+      assessment = "Priced above area median. May be overvalued.";
+    } else if (differenceRatio < -0.1) {
+      assessment = "Priced below area median. Potential value opportunity.";
+    }
+
+    const result = {
+      asking_price_per_sqft: Math.round(askingPricePerSqft),
+      area_median_per_sqft: Math.round(areaMedianPerSqft),
+      percentile: getPercentile(compPricePerSqft, askingPricePerSqft),
+      comparable_sales: compPool.slice(0, 5).map(({ sale }) => sale),
+      assessment,
+    };
+    cacheSet(key, result, VALUATION_CACHE_TTL_MS);
+    return result;
+  } catch (error) {
+    console.error(
+      `[get-valuation] Error for ${propertyId}:`,
+      error instanceof Error ? error.message : error,
+    );
     return {
       asking_price_per_sqft: 0,
       area_median_per_sqft: 0,
       percentile: 50,
       comparable_sales: [],
-      assessment: "Property not found in database.",
+      assessment: "Valuation data temporarily unavailable.",
     };
   }
-  if (property.sqft === 0) {
-    console.error(`[get-valuation] Property ${propertyId} has 0 sqft`);
-    return {
-      asking_price_per_sqft: 0,
-      area_median_per_sqft: 0,
-      percentile: 50,
-      comparable_sales: [],
-      assessment: "Unable to compute valuation - property square footage is zero.",
-    };
-  }
-
-  const nearbyComparableSales = allComparableSales
-    .map((sale) => ({
-      sale,
-      distanceMiles: getDistanceMiles(
-        property.lat,
-        property.lng,
-        sale.lat,
-        sale.lng,
-      ),
-    }))
-    .filter(({ distanceMiles }) => distanceMiles <= 1)
-    .sort((left, right) => left.distanceMiles - right.distanceMiles);
-
-  const compPool =
-    nearbyComparableSales.length > 0
-      ? nearbyComparableSales
-      : allComparableSales
-          .map((sale) => ({
-            sale,
-            distanceMiles: getDistanceMiles(
-              property.lat,
-              property.lng,
-              sale.lat,
-              sale.lng,
-            ),
-          }))
-          .sort((left, right) => left.distanceMiles - right.distanceMiles)
-          .slice(0, 8);
-
-  const askingPricePerSqft = property.price / property.sqft;
-  const compPricePerSqft = compPool
-    .filter(({ sale }) => sale.sqft > 0)
-    .map(({ sale }) => sale.sold_price / sale.sqft);
-  const areaMedianPerSqft =
-    compPricePerSqft.length > 0 ? getMedian(compPricePerSqft) : askingPricePerSqft;
-  const differenceRatio =
-    areaMedianPerSqft === 0
-      ? 0
-      : (askingPricePerSqft - areaMedianPerSqft) / areaMedianPerSqft;
-
-  let assessment = "Priced in line with area comparables.";
-  if (differenceRatio > 0.1) {
-    assessment = "Priced above area median. May be overvalued.";
-  } else if (differenceRatio < -0.1) {
-    assessment = "Priced below area median. Potential value opportunity.";
-  }
-
-  const result = {
-    asking_price_per_sqft: Math.round(askingPricePerSqft),
-    area_median_per_sqft: Math.round(areaMedianPerSqft),
-    percentile: getPercentile(compPricePerSqft, askingPricePerSqft),
-    comparable_sales: compPool.slice(0, 5).map(({ sale }) => sale),
-    assessment,
-  };
-  cacheSet(key, result);
-  return result;
 }

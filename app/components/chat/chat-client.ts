@@ -14,13 +14,20 @@ export async function streamChat(
   callbacks: StreamCallbacks,
   previousResponse?: AgentResponse | null,
 ): Promise<void> {
-  const response = await fetch("/api/chat", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ messages, previousResponse }),
-  });
+  let response: Response;
+  try {
+    response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ messages, previousResponse }),
+    });
+  } catch (error) {
+    console.error("[chat-client] Request failed:", error);
+    callbacks.onError("Could not reach the assistant. Please try again.");
+    return;
+  }
 
   if (!response.ok || !response.body) {
     callbacks.onError("Failed to connect to the agent.");
@@ -30,6 +37,7 @@ export async function streamChat(
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
+  let receivedTerminalEvent = false;
 
   while (true) {
     const { done, value } = await reader.read();
@@ -52,25 +60,35 @@ export async function streamChat(
           | { type: "status"; status: StreamingStatus }
           | { type: "result"; data: AgentResponse }
           | { type: "text"; content: string }
-          | { type: "error"; message: string };
+          | { type: "error"; message: string }
+          | { type: "heartbeat" };
 
         switch (event.type) {
           case "status":
             callbacks.onStatus(event.status);
             break;
           case "result":
+            receivedTerminalEvent = true;
             callbacks.onResult(event.data);
             break;
           case "text":
+            receivedTerminalEvent = true;
             callbacks.onText(event.content);
             break;
           case "error":
+            receivedTerminalEvent = true;
             callbacks.onError(event.message);
+            break;
+          case "heartbeat":
             break;
         }
       } catch {
         continue;
       }
     }
+  }
+
+  if (!receivedTerminalEvent) {
+    callbacks.onError("The connection ended before results were ready.");
   }
 }
