@@ -1,4 +1,5 @@
 # Vantage
+<img width="1493" height="861" alt="vantage_homepage" src="https://github.com/user-attachments/assets/0f5b2a40-21ed-45e7-a77b-0f7ee089a949" />
 
 ## Inspiration
 Every homebuyer eventually hits the same wall: you know what your life should feel like: quiet mornings, a short walk to school, trees on your street, but listing platforms only let you search by beds, baths, and price. The gap between "I want a calm neighborhood where my kids can bike to school" and "3 bed / 2 bath / $750k" is enormous, and it's exactly where most buyers feel lost.
