@@ -7,8 +7,7 @@ const fallbackResult: StreetscapeResult = {
   walkability: 6,
   aesthetic: 6,
   safety_feel: 6,
-  reasoning:
-    "Street View imagery was unavailable, so this uses a neutral placeholder estimate for Phase 2.",
+  reasoning: "",
   image_url: "",
 };
 
