@@ -4,6 +4,7 @@ import { AnimatePresence, LayoutGroup, motion, type Variants } from "framer-moti
 import type mapboxgl from "mapbox-gl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChatSidebar } from "@/app/components/chat/ChatSidebar";
+import type { ChatSidebarNotice } from "@/app/components/chat/ChatSidebar";
 import { PromptChips } from "@/app/components/chat/PromptChips";
 import { AgentProgress } from "@/app/components/chat/AgentProgress";
 import { streamChat } from "@/app/components/chat/chat-client";
@@ -61,6 +62,8 @@ export default function Home() {
   const [lastSubmittedPrompt, setLastSubmittedPrompt] = useState<string | null>(
     null,
   );
+  const [requestNotice, setRequestNotice] =
+    useState<ChatSidebarNotice | null>(null);
 
   const isMobile = useMediaQuery("(max-width: 767px)");
   const splashMinElapsed = useRef(false);
@@ -124,6 +127,7 @@ export default function Home() {
     setHasSubmitted(false);
     setVisibleOverlays([]);
     setListingProperty(null);
+    setRequestNotice(null);
 
     if (mapRef.current) {
       droneCancelRef.current = startDroneMode(mapRef.current);
@@ -177,7 +181,10 @@ export default function Home() {
     }
 
     setErrorMessage(null);
+    setRequestNotice(null);
     setLastSubmittedPrompt(trimmedMessage);
+    const hadResults = (agentResponse?.ranked_properties.length ?? 0) > 0;
+    const previousResponse = agentResponse;
 
     stopMapMotion();
 
@@ -212,6 +219,41 @@ export default function Home() {
           },
           onResult: (data) => {
             stopMapMotion();
+            const hasRankedProperties = data.ranked_properties.length > 0;
+
+            if (!hasRankedProperties) {
+              setIsLoading(false);
+              setCurrentStatus(null);
+              setCompletedStatuses([]);
+              setErrorMessage(null);
+              setRequestNotice({
+                tone: "warning",
+                title: hadResults
+                  ? "Keeping your current shortlist"
+                  : "No matching homes yet",
+                message: hadResults
+                  ? "That follow-up did not surface stronger matches, so the current shortlist is still on screen."
+                  : "Try broadening the budget, reducing one constraint, or starting with a simpler neighborhood request.",
+              });
+              setMessages((existing) => [
+                ...existing,
+                {
+                  id: crypto.randomUUID(),
+                  role: "assistant",
+                  content:
+                    data.reasoning ||
+                    "I could not find strong matches for that request yet.",
+                  timestamp: Date.now(),
+                },
+              ]);
+              if (!hadResults) {
+                setAgentResponse(null);
+                setSelectedPropertyId(null);
+                setVisibleOverlays([]);
+              }
+              return;
+            }
+
             setAgentResponse(data);
             setSelectedPropertyId(
               data.ranked_properties[0]?.property.id ?? null,
@@ -230,6 +272,7 @@ export default function Home() {
             setIsLoading(false);
             setCurrentStatus(null);
             setErrorMessage(null);
+            setRequestNotice(null);
           },
           onText: (content) => {
             stopMapMotion();
@@ -245,21 +288,34 @@ export default function Home() {
             setIsLoading(false);
             setCurrentStatus(null);
             setErrorMessage(null);
+            setRequestNotice(
+              hadResults
+                ? null
+                : {
+                    tone: "info",
+                    title: "Text answer ready",
+                    message:
+                      "The assistant replied with guidance instead of ranked listings. You can retry the prompt or simplify the request.",
+                  },
+            );
           },
           onError: (messageText) => {
             stopMapMotion();
-            setMessages((existing) => [
-              ...existing,
-              {
-                id: crypto.randomUUID(),
-                role: "assistant",
-                content: messageText,
-                timestamp: Date.now(),
-              },
-            ]);
             setIsLoading(false);
             setCurrentStatus(null);
             setErrorMessage(messageText);
+            setRequestNotice({
+              tone: "error",
+              title: hadResults
+                ? "Couldn’t update your shortlist"
+                : "Couldn’t load homes yet",
+              message: hadResults
+                ? "Your previous results are still available. Retry the last prompt when you’re ready."
+                : "The request did not complete. Retry the prompt or start over with one of the guided examples.",
+            });
+            if (!hadResults) {
+              setAgentResponse(previousResponse ?? null);
+            }
           },
         },
         agentResponse,
@@ -270,6 +326,12 @@ export default function Home() {
       setIsLoading(false);
       setCurrentStatus(null);
       stopMapMotion();
+      setRequestNotice({
+        tone: "error",
+        title: "The request did not finish",
+        message:
+          "Retry the last prompt or start over with a simpler request.",
+      });
     }
   }, [agentResponse, isLoading, messages, startLoadingDrift, stopMapMotion]);
 
@@ -567,6 +629,8 @@ export default function Home() {
                   ? () => void handleSubmit(lastSubmittedPrompt)
                   : undefined
               }
+              notice={requestNotice}
+              onDismissNotice={() => setRequestNotice(null)}
             />
           </motion.aside>
         )}
