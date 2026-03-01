@@ -14,6 +14,15 @@ const FLOOD_SOURCE_ID = "flood-zone";
 const FLOOD_FILL_LAYER_ID = "flood-zone-fill";
 const FLOOD_OUTLINE_LAYER_ID = "flood-zone-outline";
 
+function canAccessStyle(map: mapboxgl.Map): boolean {
+  try {
+    const style = map.getStyle();
+    return Boolean(style);
+  } catch {
+    return false;
+  }
+}
+
 function escapeHtml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
@@ -140,6 +149,10 @@ export function renderFilteredAmenityMarkers(
 }
 
 export function renderCrimeOverlay(map: mapboxgl.Map): void {
+  if (!canAccessStyle(map)) {
+    return;
+  }
+
   if (map.getSource(CRIME_SOURCE_ID)) {
     return;
   }
@@ -191,6 +204,10 @@ export function renderCrimeOverlay(map: mapboxgl.Map): void {
 }
 
 export function removeCrimeOverlay(map: mapboxgl.Map): void {
+  if (!canAccessStyle(map)) {
+    return;
+  }
+
   if (map.getLayer(CRIME_OUTLINE_LAYER_ID)) {
     map.removeLayer(CRIME_OUTLINE_LAYER_ID);
   }
@@ -228,6 +245,10 @@ export function renderFloodOverlay(
   lng: number,
   riskLevel: string,
 ): void {
+  if (!canAccessStyle(map)) {
+    return;
+  }
+
   removeFloodOverlay(map);
 
   const radiusKm =
@@ -283,6 +304,10 @@ export function renderFloodOverlay(
 }
 
 export function removeFloodOverlay(map: mapboxgl.Map): void {
+  if (!canAccessStyle(map)) {
+    return;
+  }
+
   if (map.getLayer(FLOOD_OUTLINE_LAYER_ID)) {
     map.removeLayer(FLOOD_OUTLINE_LAYER_ID);
   }

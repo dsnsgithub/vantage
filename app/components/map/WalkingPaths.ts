@@ -111,7 +111,13 @@ export async function renderWalkingPaths(
 }
 
 export function removeWalkingPaths(map: mapboxgl.Map, idPrefix: string): void {
-  const style = map.getStyle();
+  let style: ReturnType<mapboxgl.Map["getStyle"]>;
+
+  try {
+    style = map.getStyle();
+  } catch {
+    return;
+  }
 
   for (const layer of style.layers ?? []) {
     if (layer.id.startsWith(`${idPrefix}-line-`)) {
