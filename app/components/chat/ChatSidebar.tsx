@@ -17,6 +17,8 @@ export interface ChatSidebarProps {
   messages?: ChatMessageType[];
   agentResponse?: AgentResponse | null;
   onSendMessage?: (message: string) => void;
+  onRetry?: () => void;
+  onReset?: () => void;
   isLoading?: boolean;
   currentStatus?: StreamingStatus | null;
   selectedPropertyId?: string | null;
@@ -27,6 +29,8 @@ export function ChatSidebar({
   messages = [],
   agentResponse,
   onSendMessage,
+  onRetry,
+  onReset,
   isLoading = false,
   currentStatus = null,
   selectedPropertyId = null,
@@ -57,12 +61,38 @@ export function ChatSidebar({
   return (
     <div className="flex h-full flex-col bg-[rgba(255,248,235,0.64)]">
       <div className="border-b border-[rgba(119,100,71,0.14)] px-5 py-4">
-        <p className="text-xs uppercase tracking-[0.35em] text-[var(--text-muted)]">
-          Vantage
-        </p>
-        <h1 className="mt-1 text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-          Home search, explained clearly
-        </h1>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs uppercase tracking-[0.35em] text-[var(--text-muted)]">
+              Vantage
+            </p>
+            <h1 className="mt-1 text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+              Home search, explained clearly
+            </h1>
+          </div>
+          {(onRetry || onReset) && (messages.length > 0 || hasResults) ? (
+            <div className="flex flex-wrap justify-end gap-2">
+              {onRetry ? (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="rounded-full border border-[rgba(119,100,71,0.12)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[rgba(119,100,71,0.08)] hover:text-[var(--text-primary)]"
+                >
+                  Retry
+                </button>
+              ) : null}
+              {onReset ? (
+                <button
+                  type="button"
+                  onClick={onReset}
+                  className="rounded-full border border-[rgba(119,100,71,0.12)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[rgba(119,100,71,0.08)] hover:text-[var(--text-primary)]"
+                >
+                  Start over
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </div>
 
       {hasResults ? (

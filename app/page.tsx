@@ -58,6 +58,9 @@ export default function Home() {
   const [listingProperty, setListingProperty] =
     useState<ScoredProperty | null>(null);
   const [splashDone, setSplashDone] = useState(false);
+  const [lastSubmittedPrompt, setLastSubmittedPrompt] = useState<string | null>(
+    null,
+  );
 
   const isMobile = useMediaQuery("(max-width: 767px)");
   const splashMinElapsed = useRef(false);
@@ -78,6 +81,54 @@ export default function Home() {
     agentResponse?.ranked_properties.find(
       (entry) => entry.property.id === selectedPropertyId,
     ) ?? null;
+
+  const stopMapMotion = useCallback(() => {
+    if (droneCancelRef.current) {
+      droneCancelRef.current();
+      droneCancelRef.current = null;
+    }
+  }, []);
+
+  const startLoadingDrift = useCallback(() => {
+    if (!mapRef.current) {
+      return;
+    }
+
+    const map = mapRef.current;
+    let bearing = map.getBearing();
+    let drifting = true;
+
+    const drift = () => {
+      if (!drifting) return;
+      bearing += 0.003;
+      map.setBearing(bearing);
+      requestAnimationFrame(drift);
+    };
+
+    drift();
+    droneCancelRef.current = () => {
+      drifting = false;
+    };
+  }, []);
+
+  const restartLandingState = useCallback(() => {
+    stopMapMotion();
+
+    setAgentResponse(null);
+    setMessages([]);
+    setIsLoading(false);
+    setErrorMessage(null);
+    setCurrentStatus(null);
+    setCompletedStatuses([]);
+    setSelectedPropertyId(null);
+    setHasSubmitted(false);
+    setVisibleOverlays([]);
+    setListingProperty(null);
+
+    if (mapRef.current) {
+      droneCancelRef.current = startDroneMode(mapRef.current);
+    }
+  }, [stopMapMotion]);
 
   const handleMapReady = useCallback(
     (map: mapboxgl.Map) => {
@@ -119,18 +170,21 @@ export default function Home() {
     flyToProperty(mapRef.current, top.property.lat, top.property.lng);
   }, [agentResponse]);
 
-  const handleSubmit = async (message: string) => {
-    setErrorMessage(null);
-
-    if (droneCancelRef.current) {
-      droneCancelRef.current();
-      droneCancelRef.current = null;
+  const handleSubmit = useCallback(async (message: string) => {
+    const trimmedMessage = message.trim();
+    if (!trimmedMessage || isLoading) {
+      return;
     }
+
+    setErrorMessage(null);
+    setLastSubmittedPrompt(trimmedMessage);
+
+    stopMapMotion();
 
     const userMessage: ChatMessage = {
       id: crypto.randomUUID(),
       role: "user",
-      content: message,
+      content: trimmedMessage,
       timestamp: Date.now(),
     };
 
@@ -140,23 +194,7 @@ export default function Home() {
     setIsLoading(true);
     setCurrentStatus("searching_properties");
     setCompletedStatuses([]);
-
-    if (mapRef.current) {
-      const map = mapRef.current;
-      let bearing = map.getBearing();
-      let drifting = true;
-
-      const drift = () => {
-        if (!drifting) return;
-        bearing += 0.003;
-        map.setBearing(bearing);
-        requestAnimationFrame(drift);
-      };
-      drift();
-      droneCancelRef.current = () => {
-        drifting = false;
-      };
-    }
+    startLoadingDrift();
 
     try {
       await streamChat(
@@ -173,10 +211,7 @@ export default function Home() {
             });
           },
           onResult: (data) => {
-            if (droneCancelRef.current) {
-              droneCancelRef.current();
-              droneCancelRef.current = null;
-            }
+            stopMapMotion();
             setAgentResponse(data);
             setSelectedPropertyId(
               data.ranked_properties[0]?.property.id ?? null,
@@ -197,10 +232,7 @@ export default function Home() {
             setErrorMessage(null);
           },
           onText: (content) => {
-            if (droneCancelRef.current) {
-              droneCancelRef.current();
-              droneCancelRef.current = null;
-            }
+            stopMapMotion();
             setMessages((existing) => [
               ...existing,
               {
@@ -215,10 +247,7 @@ export default function Home() {
             setErrorMessage(null);
           },
           onError: (messageText) => {
-            if (droneCancelRef.current) {
-              droneCancelRef.current();
-              droneCancelRef.current = null;
-            }
+            stopMapMotion();
             setMessages((existing) => [
               ...existing,
               {
@@ -240,8 +269,9 @@ export default function Home() {
       setErrorMessage("Something went wrong. Please try again.");
       setIsLoading(false);
       setCurrentStatus(null);
+      stopMapMotion();
     }
-  };
+  }, [agentResponse, isLoading, messages, startLoadingDrift, stopMapMotion]);
 
   return (
     <LayoutGroup>
@@ -411,8 +441,20 @@ export default function Home() {
         {isLoading && hasSubmitted && currentStatus && (
           <motion.div
             key="agent-progress"
-            className="absolute z-20"
-            style={{ top: "50%", left: "calc(420px + (100vw - 420px) / 2)", transform: "translate(-50%, -50%)" }}
+            className={`absolute z-20 ${
+              isMobile
+                ? "left-1/2 top-20 -translate-x-1/2"
+                : ""
+            }`}
+            style={
+              isMobile
+                ? undefined
+                : {
+                    top: "50%",
+                    left: "calc(420px + (100vw - 420px) / 2)",
+                    transform: "translate(-50%, -50%)",
+                  }
+            }
           >
             <AgentProgress
               currentStatus={currentStatus}
@@ -461,6 +503,27 @@ export default function Home() {
               <motion.div variants={LANDING_FADE_UP} className="mt-3">
                 <PromptChips onSelect={handleSubmit} />
               </motion.div>
+              <motion.div
+                variants={LANDING_FADE_UP}
+                className="mt-5 w-full max-w-xl"
+              >
+                <div className="rounded-[28px] border border-[rgba(119,100,71,0.12)] bg-[rgba(255,248,235,0.72)] px-5 py-4 text-left shadow-[0_24px_48px_rgba(87,67,41,0.08)] backdrop-blur-xl">
+                  <p className="text-xs font-medium uppercase tracking-[0.24em] text-[var(--text-muted)]">
+                    Demo Flow
+                  </p>
+                  <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                    Start with:
+                    {" "}
+                    <span className="font-medium text-[var(--text-primary)]">
+                      &ldquo;Quiet family home near good schools in Irvine under $800k&rdquo;
+                    </span>
+                  </p>
+                  <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                    Then show the top result, open the detail panel, pop the full
+                    listing, and finish with one follow-up refinement.
+                  </p>
+                </div>
+              </motion.div>
             </div>
           </motion.section>
         )}
@@ -498,6 +561,12 @@ export default function Home() {
               currentStatus={currentStatus}
               selectedPropertyId={selectedPropertyId}
               onSelectProperty={handleSelectProperty}
+              onReset={restartLandingState}
+              onRetry={
+                lastSubmittedPrompt
+                  ? () => void handleSubmit(lastSubmittedPrompt)
+                  : undefined
+              }
             />
           </motion.aside>
         )}
@@ -506,29 +575,54 @@ export default function Home() {
       {/* Error banner */}
       {errorMessage && (
         <div className="absolute left-1/2 top-6 z-30 -translate-x-1/2 px-4">
-          <div className="flex items-center gap-2 rounded-full border border-[rgba(185,114,91,0.3)] bg-[rgba(255,248,235,0.95)] px-4 py-2 text-sm text-[rgba(185,114,91,1)] shadow-lg backdrop-blur-md">
-            <span>{errorMessage}</span>
-            <button
-              type="button"
-              onClick={() => setErrorMessage(null)}
-              className="ml-1 rounded-full p-0.5 transition-colors hover:bg-[rgba(185,114,91,0.12)]"
-              aria-label="Dismiss error"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+          <div className="w-[min(92vw,560px)] rounded-[24px] border border-[rgba(185,114,91,0.24)] bg-[rgba(255,248,235,0.95)] px-4 py-3 text-sm text-[rgba(148,82,62,1)] shadow-lg backdrop-blur-md">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-medium text-[rgba(122,68,51,1)]">
+                  Request needs another try
+                </p>
+                <p className="mt-1 text-[rgba(148,82,62,1)]">{errorMessage}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setErrorMessage(null)}
+                className="rounded-full p-1 transition-colors hover:bg-[rgba(185,114,91,0.12)]"
+                aria-label="Dismiss error"
               >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {lastSubmittedPrompt ? (
+                <button
+                  type="button"
+                  onClick={() => void handleSubmit(lastSubmittedPrompt)}
+                  className="rounded-full bg-[rgba(160,137,104,0.96)] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#8d7759]"
+                >
+                  Retry last prompt
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={restartLandingState}
+                className="rounded-full border border-[rgba(185,114,91,0.2)] px-3 py-1.5 text-xs font-medium text-[rgba(122,68,51,1)] transition-colors hover:bg-[rgba(185,114,91,0.08)]"
+              >
+                Start over
+              </button>
+            </div>
           </div>
         </div>
       )}
