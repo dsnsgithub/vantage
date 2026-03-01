@@ -4,7 +4,7 @@ Read this file in full before starting any task. See `PRD.md` for the complete p
 
 ## Project Overview
 
-Vantage is a conversational AI homebuyer assistant for the IrvineHacks "Best Use of AI in Real Estate" track. Users describe their ideal living situation in natural language; a Gemini 3.1 Pro agentic backend autonomously gathers data from 5+ real-world sources (Street View vision, FEMA flood, OSM amenities, crime stats, valuation comps), scores properties, and returns ranked results on a warm, map-inspired Mapbox canvas with at-a-glance overlays.
+Vantage is a conversational AI homebuyer assistant for the IrvineHacks "Best Use of AI in Real Estate" track. Users describe their ideal living situation in natural language; a Gemini model cascade (2.5 Flash primary, 2.5 Pro fallback, local deterministic fallback) autonomously gathers data from 5+ real-world sources (Street View vision, FEMA flood, OSM amenities, crime stats, valuation comps), scores properties, and returns ranked results on a cinematic 3D Mapbox canvas with dawn lighting, at-a-glance overlays, and a Zillow-style listing popover.
 
 ## Tech Stack
 
@@ -13,10 +13,10 @@ Vantage is a conversational AI homebuyer assistant for the IrvineHacks "Best Use
 | Framework | Next.js 16 (App Router, `app/` directory) |
 | Language | TypeScript (strict mode, no `any`) |
 | Styling | Tailwind CSS v4 |
-| Map | Mapbox GL JS |
+| Map | Mapbox GL JS (Standard style, 3D terrain, dawn lighting) |
 | Charts | Recharts (radar/spider chart) |
 | Animation | Framer Motion |
-| LLM | Gemini 3.1 Pro via Vercel AI SDK (`@ai-sdk/google`) |
+| LLM | Gemini 2.5 Flash / Pro cascade via Vercel AI SDK (`@ai-sdk/google`) |
 | Package manager | pnpm |
 
 ## Directory Structure & File Ownership
@@ -43,16 +43,19 @@ vantage/
 │       │   ├── MapView.tsx
 │       │   ├── PropertyMarker.tsx
 │       │   ├── MapOverlays.tsx
-│       │   └── GlowMarker.tsx
+│       │   ├── GlowMarker.tsx
+│       │   └── DroneLanding.tsx       # Phase 5 — cinematic camera controller
 │       ├── detail/                    # Person B
 │       │   ├── DetailPanel.tsx
 │       │   ├── RadarChart.tsx
-│       │   └── StreetViewPhoto.tsx
+│       │   ├── StreetViewPhoto.tsx
+│       │   └── ListingPopover.tsx     # Phase 5 — Zillow-style listing sheet
 │       └── ui/                        # SHARED — small primitives only
 ├── lib/
 │   ├── types.ts                       # SHARED — frozen after Phase 1
 │   ├── constants.ts                   # SHARED — frozen after Phase 1
 │   ├── agent.ts                       # Person A
+│   ├── model.ts                       # Person A — Phase 5 model cascade logic
 │   └── tools/                         # Person A
 │       ├── search-properties.ts
 │       ├── analyze-streetscape.ts
@@ -68,7 +71,7 @@ vantage/
 
 ### Ownership Rules
 
-- **Person A (Backend + AI Agent)** owns: `app/api/`, `lib/tools/`, `lib/agent.ts`
+- **Person A (Backend + AI Agent)** owns: `app/api/`, `lib/tools/`, `lib/agent.ts`, `lib/model.ts`
 - **Person B (Map + Visualization)** owns: `app/components/map/`, `app/components/detail/`
 - **Person C (Chat UI + UX)** owns: `app/components/chat/`, `app/page.tsx`
 - **SHARED** files (`lib/types.ts`, `lib/constants.ts`, `app/layout.tsx`, `app/globals.css`, `data/`) are established in Phase 1 and frozen. If you need to change a shared file, coordinate with the team first.
@@ -311,7 +314,8 @@ Person A produces this stream. Person C consumes it. Person B reads `AgentRespon
 | 2 — Core Pipeline | End-to-end chat → agent → map pins | `/api/chat` route, all 6 tools, `lib/agent.ts`, streaming | Mapbox traditional-style map, basic markers, click handler | Chat landing page, sidebar, status bar, SSE client |
 | 3 — Rich Viz | Premium look, detail panel, glow effects | Refine streaming format, error handling, caching | Detail panel, radar chart, glow markers, pulse | Chat→split-view transition, result cards, preference chips |
 | 4 — Overlays & Polish | Feature-complete | Multi-turn conversation handling | Flood/crime/amenity overlays, walking paths | Loading skeletons, responsive, transition polish |
-| 5 — Demo Prep | Stable demo | All together: integration test, edge cases, rehearse | | |
+| 5 — Cinematic + Resilience | Demo-wow features, model reliability | Model cascade (`lib/model.ts`), token optimization, env config | 3D terrain + Standard style + dawn lighting, drone camera, listing popover | Cinematic drone-pan landing, immersive loading state, transition polish |
+| 6 — Demo Prep | Stable demo | All together: integration test, edge cases, rehearse | | |
 
 ## Environment Variables
 
@@ -321,6 +325,30 @@ Create a `.env.local` (git-ignored) with:
 GOOGLE_GENERATIVE_AI_API_KEY=<Gemini API key>
 GOOGLE_STREET_VIEW_API_KEY=<Street View key>
 NEXT_PUBLIC_MAPBOX_TOKEN=<Mapbox public token>
+VANTAGE_MODEL_PREFERENCE=auto          # auto | flash | pro (default: auto = cascade)
 ```
 
 Person A needs Gemini + Street View keys. Person B needs the Mapbox token. All keys go in `.env.local` — never commit secrets.
+
+`VANTAGE_MODEL_PREFERENCE` controls which LLM model is used:
+- `auto` (default): Cascade — tries Gemini 2.5 Flash first, falls back to 2.5 Pro on 429/timeout, then to local deterministic agent.
+- `flash`: Force Gemini 2.5 Flash only.
+- `pro`: Force Gemini 2.5 Pro only (for demos where quality matters).
+
+## Map Configuration
+
+All map instances **must** use the Mapbox Standard style with dawn lighting. The constants in `lib/constants.ts` enforce this:
+
+```typescript
+export const MAP_STYLE = "mapbox://styles/mapbox/standard";
+export const MAP_LIGHT_PRESET = "dawn";  // mandatory — matches cream palette
+export const MAP_PITCH = 60;
+export const MAP_BEARING = -30;
+```
+
+After creating a map, always call:
+```typescript
+map.setConfigProperty('basemap', 'lightPreset', MAP_LIGHT_PRESET);
+```
+
+Never use `day`, `dusk`, or `night` presets — they break the warm cream visual identity.
