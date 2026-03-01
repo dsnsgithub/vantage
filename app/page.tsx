@@ -1,11 +1,12 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { useState } from "react";
 import { ChatSidebar } from "@/app/components/chat/ChatSidebar";
 import { PromptChips } from "@/app/components/chat/PromptChips";
 import { StatusBar } from "@/app/components/chat/StatusBar";
 import { streamChat } from "@/app/components/chat/chat-client";
+import { useMediaQuery } from "@/app/components/chat/useMediaQuery";
 import { DetailPanel } from "@/app/components/detail/DetailPanel";
 import { MapView } from "@/app/components/map/MapView";
 import type {
@@ -14,6 +15,20 @@ import type {
   StreamingStatus,
 } from "@/lib/types";
 import { ChatInput } from "@/app/components/chat/ChatInput";
+
+const LANDING_FADE_UP: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: "easeOut" },
+  },
+  exit: {
+    opacity: 0,
+    y: -12,
+    transition: { duration: 0.22, ease: "easeIn" },
+  },
+};
 
 export default function Home() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -28,6 +43,7 @@ export default function Home() {
   );
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [visibleOverlays, setVisibleOverlays] = useState<string[]>([]);
+  const isMobile = useMediaQuery("(max-width: 767px)");
   const selectedProperty =
     agentResponse?.ranked_properties.find(
       (entry) => entry.property.id === selectedPropertyId,
@@ -118,136 +134,179 @@ export default function Home() {
   };
 
   return (
-    <AnimatePresence mode="wait">
-      {!hasSubmitted ? (
-        <motion.main
-          key="landing"
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -18 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="relative flex min-h-screen items-center justify-center overflow-hidden px-6 py-16"
-        >
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.45),transparent_30%),radial-gradient(circle_at_12%_24%,rgba(188,150,95,0.12),transparent_20%),radial-gradient(circle_at_88%_70%,rgba(120,135,94,0.1),transparent_22%)]" />
-          <div className="relative z-10 flex w-full max-w-4xl flex-col items-center text-center">
-            <p className="mb-4 text-xs uppercase tracking-[0.45em] text-[var(--text-muted)]">
-              IrvineHacks 2026
-            </p>
-            <h1 className="max-w-4xl text-4xl font-semibold tracking-[-0.06em] text-[var(--text-primary)] sm:text-5xl md:text-7xl">
-              Vantage
-            </h1>
-            <p className="mt-5 max-w-2xl text-lg leading-8 text-[var(--text-secondary)]">
-              Describe your ideal home and neighborhood. Vantage combines
-              pricing, safety, flood, amenities, and street-level context into
-              one ranked search.
-            </p>
-            <div className="mt-10 w-full max-w-2xl">
-              <ChatInput
-                onSubmit={handleSubmit}
-                placeholder="Describe your ideal home and neighborhood..."
-              />
-            </div>
-            <div className="mt-8">
-              <PromptChips onSelect={handleSubmit} />
-            </div>
-          </div>
-        </motion.main>
-      ) : (
-        <motion.main
-          key="split"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.45 }}
-          className="flex h-screen flex-col md:flex-row"
-        >
+    <main className="relative min-h-screen overflow-hidden bg-[rgba(245,238,223,1)]">
+      <div className="absolute inset-0">
+        <MapView
+          properties={agentResponse?.ranked_properties}
+          selectedPropertyId={selectedPropertyId}
+          onSelectProperty={handleSelectProperty}
+          defaultAmenityOverlays={agentResponse?.default_amenity_overlays ?? []}
+          visibleOverlays={visibleOverlays}
+          selectedProperty={selectedProperty}
+        />
+      </div>
+      <AnimatePresence>
+        {!hasSubmitted ? (
           <motion.div
-            initial={{ x: -32, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="h-[45vh] min-h-[280px] border-b border-[rgba(119,100,71,0.14)] md:h-full md:min-w-[400px] md:w-[400px] md:border-b-0 md:border-r"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute inset-0 z-10"
+          >
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,248,235,0.16)_0%,rgba(255,248,235,0.4)_38%,rgba(255,248,235,0.9)_100%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.55),transparent_28%),radial-gradient(circle_at_15%_20%,rgba(188,150,95,0.18),transparent_20%),radial-gradient(circle_at_85%_72%,rgba(120,135,94,0.14),transparent_22%)]" />
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+      <AnimatePresence>
+        {isLoading && hasSubmitted ? (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.8 } }}
+            className="pointer-events-none absolute inset-0 z-10"
+          >
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_28%,rgba(255,248,235,0.42)_100%)]" />
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+      <AnimatePresence>
+        {!hasSubmitted ? (
+          <motion.section
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            variants={{
+              hidden: {},
+              visible: {
+                transition: { staggerChildren: 0.12, delayChildren: 0.28 },
+              },
+              exit: {
+                transition: { staggerChildren: 0.05, staggerDirection: -1 },
+              },
+            }}
+            className="absolute inset-0 z-20 flex items-center justify-center px-6 py-16"
+          >
+            <div className="flex w-full max-w-5xl flex-col items-center text-center">
+              <motion.p
+                variants={LANDING_FADE_UP}
+                className="mb-4 text-xs uppercase tracking-[0.45em] text-[var(--text-muted)]"
+              >
+                IrvineHacks 2026
+              </motion.p>
+              <motion.h1
+                variants={LANDING_FADE_UP}
+                className="max-w-4xl text-4xl font-semibold tracking-[-0.06em] text-[var(--text-primary)] sm:text-5xl md:text-7xl"
+              >
+                Vantage
+              </motion.h1>
+              <motion.p
+                variants={LANDING_FADE_UP}
+                className="mt-5 max-w-2xl text-lg leading-8 text-[var(--text-secondary)]"
+              >
+                Describe your ideal home and neighborhood. Vantage combines
+                pricing, safety, flood, amenities, and street-level context
+                into one ranked search.
+              </motion.p>
+              <motion.div
+                variants={LANDING_FADE_UP}
+                className="mt-10 w-full max-w-2xl"
+              >
+                <ChatInput
+                  onSubmit={handleSubmit}
+                  placeholder="Describe your ideal home and neighborhood..."
+                />
+              </motion.div>
+              <motion.div variants={LANDING_FADE_UP} className="mt-8">
+                <PromptChips onSelect={handleSubmit} />
+              </motion.div>
+            </div>
+          </motion.section>
+        ) : null}
+      </AnimatePresence>
+      <AnimatePresence>
+        {hasSubmitted ? (
+          <motion.aside
+            initial={
+              isMobile ? { y: "100%", opacity: 0 } : { x: -420, opacity: 0 }
+            }
+            animate={{ x: 0, y: 0, opacity: 1 }}
+            exit={
+              isMobile ? { y: "100%", opacity: 0 } : { x: -420, opacity: 0 }
+            }
+            transition={{
+              type: "spring",
+              damping: 28,
+              stiffness: 220,
+              delay: 0.1,
+            }}
+            className={
+              isMobile
+                ? "absolute inset-x-0 bottom-0 z-20 h-[58vh] min-h-[400px] overflow-hidden rounded-t-[28px] border-t border-[rgba(119,100,71,0.14)] bg-[rgba(255,248,235,0.82)] shadow-[0_-18px_48px_rgba(87,67,41,0.16)] backdrop-blur-2xl"
+                : "absolute inset-y-0 left-0 z-20 w-[420px] max-w-[92vw] overflow-hidden border-r border-[rgba(119,100,71,0.14)] bg-[rgba(255,248,235,0.72)] shadow-[18px_0_48px_rgba(87,67,41,0.08)] backdrop-blur-2xl"
+            }
           >
             <ChatSidebar
               messages={messages}
               agentResponse={agentResponse}
               onSendMessage={handleSubmit}
               isLoading={isLoading}
+              currentStatus={currentStatus}
               selectedPropertyId={selectedPropertyId}
               onSelectProperty={handleSelectProperty}
             />
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.985 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex-1 p-2 md:p-4 md:pr-6"
-          >
-            <div className="h-full overflow-hidden rounded-[20px] shadow-[0_30px_80px_rgba(110,84,56,0.12)] md:rounded-[32px]">
-              <MapView
-                properties={agentResponse?.ranked_properties}
-                selectedPropertyId={selectedPropertyId}
-                onSelectProperty={handleSelectProperty}
-                defaultAmenityOverlays={
-                  agentResponse?.default_amenity_overlays ?? []
-                }
-                visibleOverlays={visibleOverlays}
-                selectedProperty={selectedProperty}
-              />
-            </div>
-            {errorMessage ? (
-              <div className="absolute left-1/2 top-8 z-10 -translate-x-1/2">
-                <div className="flex items-center gap-2 rounded-full border border-[rgba(185,114,91,0.3)] bg-[rgba(255,248,235,0.95)] px-4 py-2 text-sm text-[rgba(185,114,91,1)] shadow-lg backdrop-blur-md">
-                  <span>{errorMessage}</span>
-                  <button
-                    type="button"
-                    onClick={() => setErrorMessage(null)}
-                    className="ml-1 rounded-full p-0.5 transition-colors hover:bg-[rgba(185,114,91,0.12)]"
-                    aria-label="Dismiss error"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <line x1="18" y1="6" x2="6" y2="18" />
-                      <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            ) : null}
-            {isLoading && currentStatus ? (
-              <div className="absolute left-1/2 top-8 z-10 -translate-x-1/2">
-                <StatusBar status={currentStatus} />
-              </div>
-            ) : null}
-          </motion.div>
-
-          <div className="fixed inset-0 z-20 md:contents">
-            <DetailPanel
-              property={selectedProperty}
-              onClose={() => {
-                setSelectedPropertyId(null);
-                setVisibleOverlays([]);
-              }}
-              onToggleOverlay={(dimension) => {
-                setVisibleOverlays((existing) =>
-                  existing.includes(dimension)
-                    ? existing.filter((item) => item !== dimension)
-                    : [...existing, dimension],
-                );
-              }}
-            />
+          </motion.aside>
+        ) : null}
+      </AnimatePresence>
+      {errorMessage ? (
+        <div className="absolute left-1/2 top-6 z-30 -translate-x-1/2 px-4">
+          <div className="flex items-center gap-2 rounded-full border border-[rgba(185,114,91,0.3)] bg-[rgba(255,248,235,0.95)] px-4 py-2 text-sm text-[rgba(185,114,91,1)] shadow-lg backdrop-blur-md">
+            <span>{errorMessage}</span>
+            <button
+              type="button"
+              onClick={() => setErrorMessage(null)}
+              className="ml-1 rounded-full p-0.5 transition-colors hover:bg-[rgba(185,114,91,0.12)]"
+              aria-label="Dismiss error"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
           </div>
-        </motion.main>
-      )}
-    </AnimatePresence>
+        </div>
+      ) : null}
+      {isLoading && currentStatus ? (
+        <div className="absolute left-1/2 top-6 z-30 -translate-x-1/2 px-4">
+          <StatusBar status={currentStatus} />
+        </div>
+      ) : null}
+      <div className="fixed inset-0 z-20 md:contents">
+        <DetailPanel
+          property={selectedProperty}
+          onClose={() => {
+            setSelectedPropertyId(null);
+            setVisibleOverlays([]);
+          }}
+          onToggleOverlay={(dimension) => {
+            setVisibleOverlays((existing) =>
+              existing.includes(dimension)
+                ? existing.filter((item) => item !== dimension)
+                : [...existing, dimension],
+            );
+          }}
+        />
+      </div>
+    </main>
   );
 }
