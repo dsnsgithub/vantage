@@ -323,8 +323,6 @@ export function MapView({
         { type: "park", name: "Turtle Rock Community Park", lat: 33.6337, lng: -117.7920 },
         // University Park
         { type: "park", name: "Harvard Community Park", lat: 33.6630, lng: -117.7992 },
-        { type: "supermarket", name: "Ralphs — University Park", lat: 33.6585, lng: -117.7905 },
-        { type: "cafe", name: "Starbucks — Michelson", lat: 33.6590, lng: -117.7895 },
         // Northwood
         { type: "school", name: "Northwood High School", lat: 33.7286, lng: -117.7906 },
         { type: "school", name: "Sierra Vista Middle School", lat: 33.7260, lng: -117.7780 },
@@ -353,7 +351,6 @@ export function MapView({
         { type: "library", name: "Heritage Park Library", lat: 33.6833, lng: -117.7983 },
         { type: "library", name: "University Park Library", lat: 33.6481, lng: -117.8389 },
         { type: "bus_stop", name: "Barranca & Culver", lat: 33.6770, lng: -117.7948 },
-        { type: "bus_stop", name: "Michelson & Harvard", lat: 33.6600, lng: -117.7900 },
         { type: "bus_stop", name: "Yale & Irvine Blvd", lat: 33.7295, lng: -117.7760 },
       ];
 
