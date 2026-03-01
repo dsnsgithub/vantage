@@ -30,128 +30,82 @@ function escapeHtml(value: string): string {
     .replaceAll(">", "&gt;");
 }
 
-function animateOverlayMarker(element: HTMLDivElement, index: number): void {
-  requestAnimationFrame(() => {
-    element.animate(
-      [
-        { opacity: 0, transform: "scale(0.6) translateY(8px)" },
-        { opacity: 1, transform: "scale(1) translateY(0)" },
-      ],
-      {
-        duration: 350,
-        delay: index * 60,
-        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-        fill: "both",
-      },
-    );
-  });
+function animateOverlayMarker(_element: HTMLDivElement, _index: number): void {
+  // no-op: markers render immediately to avoid opacity:0 stuck states
 }
 
-const AMENITY_ICONS: Record<string, string> = {
-  school: "🏫",
-  library: "📚",
-  kindergarten: "💒",
-  childcare: "💒",
-  park: "🌳",
-  garden: "🌿",
-  playground: "🛝",
-  bus_stop: "🚏",
-  bus_station: "🚌",
-  train_station: "🚉",
-  supermarket: "🛒",
-  marketplace: "🏪",
-  restaurant: "🍽️",
-  cafe: "☕",
-  fast_food: "🍔",
-  hospital: "🏥",
-  clinic: "🩺",
-  pharmacy: "💊",
-  fitness_centre: "🏋️",
-  sports_centre: "⚽",
-  bicycle_rental: "🚲",
-  bicycle_shop: "🚲",
+const AMENITY_COLORS: Record<string, string> = {
+  school: "#4670A8",
+  library: "#4670A8",
+  kindergarten: "#4670A8",
+  childcare: "#4670A8",
+  park: "#3D8B3D",
+  garden: "#3D8B3D",
+  playground: "#3D8B3D",
+  bus_stop: "#B8860B",
+  bus_station: "#B8860B",
+  train_station: "#B8860B",
+  supermarket: "#8B5E3C",
+  marketplace: "#8B5E3C",
+  restaurant: "#C0392B",
+  cafe: "#8B6914",
+  fast_food: "#C0392B",
+  hospital: "#E74C3C",
+  clinic: "#E74C3C",
+  pharmacy: "#E74C3C",
+  fitness_centre: "#7D5BA6",
+  sports_centre: "#7D5BA6",
+  bicycle_rental: "#2E8B57",
+  bicycle_shop: "#2E8B57",
 };
 
-const AMENITY_COLORS: Record<string, string> = {
-  school: "rgba(76, 110, 163, 0.88)",
-  library: "rgba(76, 110, 163, 0.88)",
-  kindergarten: "rgba(76, 110, 163, 0.88)",
-  childcare: "rgba(76, 110, 163, 0.88)",
-  park: "rgba(82, 130, 82, 0.88)",
-  garden: "rgba(82, 130, 82, 0.88)",
-  playground: "rgba(82, 130, 82, 0.88)",
-  bus_stop: "rgba(163, 120, 56, 0.88)",
-  bus_station: "rgba(163, 120, 56, 0.88)",
-  train_station: "rgba(163, 120, 56, 0.88)",
-  supermarket: "rgba(140, 90, 60, 0.88)",
-  marketplace: "rgba(140, 90, 60, 0.88)",
-  restaurant: "rgba(168, 84, 64, 0.88)",
-  cafe: "rgba(148, 104, 74, 0.88)",
-  fast_food: "rgba(168, 84, 64, 0.88)",
-  hospital: "rgba(170, 70, 70, 0.88)",
-  clinic: "rgba(170, 70, 70, 0.88)",
-  pharmacy: "rgba(170, 70, 70, 0.88)",
-  fitness_centre: "rgba(120, 100, 160, 0.88)",
-  sports_centre: "rgba(120, 100, 160, 0.88)",
-  bicycle_rental: "rgba(100, 140, 120, 0.88)",
-  bicycle_shop: "rgba(100, 140, 120, 0.88)",
-};
+function hexToRgba(hex: string, alpha: number): string {
+  const r = Number.parseInt(hex.slice(1, 3), 16);
+  const g = Number.parseInt(hex.slice(3, 5), 16);
+  const b = Number.parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
 
 function createAmenityMarkerElement(
   amenity: AmenityResult,
   index: number,
   emphasized: boolean,
 ): HTMLDivElement {
-  const element = document.createElement("div");
-  element.style.display = "flex";
-  element.style.flexDirection = "column";
-  element.style.alignItems = "center";
-  element.style.gap = emphasized ? "4px" : "0";
-  element.style.cursor = "pointer";
+  const color = AMENITY_COLORS[amenity.type] ?? "#5a4a38";
 
-  const icon = AMENITY_ICONS[amenity.type] ?? "📍";
-  const bgColor =
-    AMENITY_COLORS[amenity.type] ?? "rgba(97, 76, 51, 0.82)";
+  const wrapper = document.createElement("div");
+  wrapper.style.position = "relative";
+  wrapper.style.display = "flex";
+  wrapper.style.alignItems = "center";
+  wrapper.style.justifyContent = "center";
+  wrapper.style.cursor = "pointer";
+  wrapper.style.zIndex = emphasized ? "10" : "5";
 
-  const pin = document.createElement("div");
-  pin.style.display = "flex";
-  pin.style.alignItems = "center";
-  pin.style.justifyContent = "center";
-  pin.style.width = emphasized ? "32px" : "24px";
-  pin.style.height = emphasized ? "32px" : "24px";
-  pin.style.borderRadius = "999px";
-  pin.style.backgroundColor = bgColor;
-  pin.style.border = "2px solid rgba(255,248,235,0.92)";
-  pin.style.boxShadow = emphasized
-    ? "0 4px 14px rgba(58,45,29,0.28)"
-    : "0 2px 8px rgba(58,45,29,0.22)";
-  pin.style.fontSize = emphasized ? "15px" : "12px";
-  pin.style.lineHeight = "1";
-  pin.textContent = icon;
+  const haloSize = emphasized ? 40 : 34;
+  const halo = document.createElement("div");
+  halo.style.position = "absolute";
+  halo.style.width = `${haloSize}px`;
+  halo.style.height = `${haloSize}px`;
+  halo.style.borderRadius = "50%";
+  halo.style.backgroundColor = hexToRgba(color, 0.28);
 
-  element.appendChild(pin);
+  const coreSize = emphasized ? 22 : 18;
+  const core = document.createElement("div");
+  core.style.position = "relative";
+  core.style.width = `${coreSize}px`;
+  core.style.height = `${coreSize}px`;
+  core.style.borderRadius = "50%";
+  core.style.backgroundColor = color;
+  core.style.border = `2px solid rgba(255,248,235,0.85)`;
+  core.style.boxShadow = `0 4px 14px ${hexToRgba(color, 0.4)}, 0 0 0 1px rgba(0,0,0,0.06)`;
 
-  if (emphasized) {
-    const label = document.createElement("div");
-    label.textContent = amenity.name || amenity.type.replaceAll("_", " ");
-    label.style.maxWidth = "140px";
-    label.style.borderRadius = "999px";
-    label.style.border = "1px solid rgba(120,102,76,0.18)";
-    label.style.backgroundColor = "rgba(255,248,235,0.94)";
-    label.style.padding = "2px 8px";
-    label.style.fontSize = "10.5px";
-    label.style.fontWeight = "500";
-    label.style.lineHeight = "1.35";
-    label.style.color = "rgb(63, 48, 31)";
-    label.style.whiteSpace = "nowrap";
-    label.style.overflow = "hidden";
-    label.style.textOverflow = "ellipsis";
-    label.style.boxShadow = "0 1px 4px rgba(58,45,29,0.12)";
-    element.appendChild(label);
-  }
+  wrapper.appendChild(halo);
+  wrapper.appendChild(core);
+  wrapper.style.width = `${haloSize}px`;
+  wrapper.style.height = `${haloSize}px`;
 
-  animateOverlayMarker(element, index);
-  return element;
+  animateOverlayMarker(wrapper, index);
+  return wrapper;
 }
 
 function getCrimeColor(zone: CrimeZone): string {

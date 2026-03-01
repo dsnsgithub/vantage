@@ -84,8 +84,8 @@ export function flyToProperty(
 
   map.flyTo({
     center: [lng, lat],
-    zoom: 16.5,
-    pitch: 65,
+    zoom: 15.2,
+    pitch: 60,
     bearing: -30,
     duration: 3000,
     essential: true,

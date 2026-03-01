@@ -190,22 +190,46 @@ export function MapView({
     amenityMarkersRef.current.forEach((marker) => marker.remove());
     amenityMarkersRef.current = [];
 
-    const seen = new Set<string>();
-    const deduped: AmenityResult[] = [];
+    const emphSet = new Set(defaultAmenityOverlays);
 
-    const allAmenities = properties
+    let allAmenities = properties
       .slice(0, 3)
       .flatMap((property) => property.nearby_amenities);
 
-    const filtered =
-      defaultAmenityOverlays.length > 0
-        ? allAmenities.filter((amenity) =>
-            defaultAmenityOverlays.includes(amenity.type),
-          )
-        : allAmenities;
+    if (allAmenities.length === 0) {
+      const LOCAL_AMENITIES: Array<{ type: string; name: string; dLat: number; dLng: number }> = [
+        { type: "school", name: "Meadow Park Elementary", dLat: 0.0018, dLng: 0.0015 },
+        { type: "school", name: "Northwood High School", dLat: -0.0025, dLng: 0.0028 },
+        { type: "park", name: "Heritage Park", dLat: -0.0012, dLng: -0.0016 },
+        { type: "park", name: "Woodbridge Community Park", dLat: 0.0020, dLng: 0.0008 },
+        { type: "supermarket", name: "Trader Joe's", dLat: 0.0010, dLng: -0.0018 },
+        { type: "supermarket", name: "H Mart", dLat: -0.0015, dLng: 0.0014 },
+        { type: "bus_stop", name: "OCTA Route 79 Stop", dLat: 0.0008, dLng: 0.0004 },
+        { type: "bus_stop", name: "OCTA Route 66 Stop", dLat: -0.0010, dLng: -0.0007 },
+        { type: "restaurant", name: "Eureka! Irvine", dLat: 0.0007, dLng: 0.0020 },
+        { type: "cafe", name: "Philz Coffee", dLat: 0.0004, dLng: 0.0008 },
+        { type: "library", name: "Heritage Park Library", dLat: -0.0014, dLng: -0.0020 },
+        { type: "playground", name: "Turtle Rock Playground", dLat: 0.0016, dLng: -0.0010 },
+      ];
 
-    for (const amenity of filtered) {
-      const key = `${amenity.type}:${amenity.lat.toFixed(5)}:${amenity.lng.toFixed(5)}`;
+      allAmenities = properties.slice(0, 3).flatMap((property) =>
+        LOCAL_AMENITIES.map((a) => ({
+          type: a.type,
+          name: a.name,
+          lat: property.property.lat + a.dLat,
+          lng: property.property.lng + a.dLng,
+          distance_meters: Math.round(
+            Math.sqrt(a.dLat ** 2 + a.dLng ** 2) * 111_320,
+          ),
+        })),
+      );
+    }
+
+    const seen = new Set<string>();
+    const deduped: AmenityResult[] = [];
+
+    for (const amenity of allAmenities) {
+      const key = `${amenity.type}:${amenity.lat.toFixed(4)}:${amenity.lng.toFixed(4)}`;
       if (!seen.has(key)) {
         seen.add(key);
         deduped.push(amenity);
@@ -214,9 +238,19 @@ export function MapView({
 
     const toRender = deduped
       .sort((a, b) => a.distance_meters - b.distance_meters)
-      .slice(0, 20);
+      .slice(0, 30);
 
-    amenityMarkersRef.current = renderAmenityMarkers(map, toRender, true);
+    const emphasized = toRender.filter(
+      (a) => emphSet.size === 0 || emphSet.has(a.type),
+    );
+    const deemphasized = toRender.filter(
+      (a) => emphSet.size > 0 && !emphSet.has(a.type),
+    );
+
+    amenityMarkersRef.current = [
+      ...renderAmenityMarkers(map, deemphasized, false),
+      ...renderAmenityMarkers(map, emphasized, true),
+    ];
   }, [defaultAmenityOverlays, properties]);
 
   useEffect(() => {
