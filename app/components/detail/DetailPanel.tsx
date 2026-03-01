@@ -13,12 +13,16 @@ export interface DetailPanelProps {
   property: ScoredProperty | null;
   onClose?: () => void;
   onToggleOverlay?: (dimension: string) => void;
+  activeOverlays?: string[];
+  onViewListing?: () => void;
 }
 
 export function DetailPanel({
   property,
   onClose,
   onToggleOverlay,
+  activeOverlays = [],
+  onViewListing,
 }: DetailPanelProps) {
   return (
     <AnimatePresence>
@@ -68,6 +72,15 @@ export function DetailPanel({
             <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-sm font-medium text-[var(--text-primary)]">
               Score: {property.overall_score.toFixed(1)}/10
             </div>
+            {onViewListing ? (
+              <button
+                type="button"
+                onClick={onViewListing}
+                className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[rgba(119,100,71,0.14)] bg-[rgba(255,248,235,0.7)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[rgba(255,248,235,1)] hover:text-[var(--text-primary)]"
+              >
+                View Full Listing
+              </button>
+            ) : null}
           </div>
 
           <div className="border-b border-[rgba(119,100,71,0.1)] px-6 py-5">
@@ -111,7 +124,11 @@ export function DetailPanel({
                   key={key}
                   type="button"
                   onClick={() => onToggleOverlay?.(key)}
-                  className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-[rgba(119,100,71,0.06)]"
+                  className={`flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-[rgba(119,100,71,0.06)] ${
+                    activeOverlays.includes(key)
+                      ? "bg-[rgba(119,100,71,0.08)]"
+                      : ""
+                  }`}
                 >
                   <span className="w-28 shrink-0 text-xs text-[var(--text-muted)]">
                     {DIMENSION_LABELS[key] ?? key}
