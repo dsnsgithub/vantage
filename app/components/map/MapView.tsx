@@ -17,7 +17,6 @@ import {
   removeFloodOverlay,
   renderAmenityMarkers,
   renderCrimeOverlay,
-  renderFilteredAmenityMarkers,
   renderFloodOverlay,
 } from "@/app/components/map/MapOverlays";
 import { removeWalkingPaths, renderWalkingPaths } from "@/app/components/map/WalkingPaths";
@@ -229,19 +228,15 @@ export function MapView({
         );
       }
 
-      for (const dimension of overlayDimensions) {
-        const markers = renderFilteredAmenityMarkers(
-          map,
-          selectedProperty.nearby_amenities,
-          dimension,
-        );
-        overlayAmenityMarkersRef.current.push(...markers);
-      }
-
       const overlayAmenities = getOverlayAmenities(
         selectedProperty.nearby_amenities,
         overlayDimensions,
       );
+
+      if (overlayAmenities.length > 0) {
+        const markers = renderAmenityMarkers(map, overlayAmenities, /* emphasized */ true);
+        overlayAmenityMarkersRef.current.push(...markers);
+      }
 
       if (overlayAmenities.length > 0) {
         const pathPrefix = `walking-path-${walkingPathRunRef.current + 1}`;
