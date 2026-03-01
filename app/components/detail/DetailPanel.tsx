@@ -76,7 +76,7 @@ export function DetailPanel({
               <button
                 type="button"
                 onClick={onViewListing}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[rgba(119,100,71,0.14)] bg-[rgba(255,248,235,0.7)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[rgba(255,248,235,1)] hover:text-[var(--text-primary)]"
+                className="mt-2 ml-2 inline-flex items-center gap-1.5 rounded-lg border border-[rgba(119,100,71,0.14)] bg-[rgba(255,248,235,0.7)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[rgba(255,248,235,1)] hover:text-[var(--text-primary)]"
               >
                 View Full Listing
               </button>
