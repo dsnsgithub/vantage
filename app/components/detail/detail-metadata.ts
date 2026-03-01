@@ -1,3 +1,5 @@
+import { GLOW_THRESHOLDS, SCORE_COLORS } from "@/lib/constants";
+
 export const DIMENSION_LABELS: Record<string, string> = {
   transit: "Transit",
   walkability: "Walkability",
@@ -10,11 +12,7 @@ export const DIMENSION_LABELS: Record<string, string> = {
 };
 
 export function getScoreColor(value: number): string {
-  if (value >= 7.5) {
-    return "rgb(111,143,108)";
-  }
-  if (value >= 5) {
-    return "rgb(192,145,79)";
-  }
-  return "rgb(185,114,91)";
+  if (value >= GLOW_THRESHOLDS.great) return SCORE_COLORS.great;
+  if (value >= GLOW_THRESHOLDS.decent) return SCORE_COLORS.decent;
+  return SCORE_COLORS.low;
 }

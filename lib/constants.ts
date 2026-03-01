@@ -35,6 +35,13 @@ export const GLOW_THRESHOLDS = {
   decent: 5,
 } as const;
 
+/** Score colors tuned for the cream palette (great / decent / low). */
+export const SCORE_COLORS = {
+  great: "rgb(116,150,113)",
+  decent: "rgb(208,172,108)",
+  low: "rgb(202,124,104)",
+} as const;
+
 export const PROMPT_SUGGESTIONS = [
   "Quiet family home near good schools in Irvine under $800k",
   "Walkable studio near transit, I bike everywhere",

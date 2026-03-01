@@ -1,6 +1,6 @@
 "use client";
 
-import { GLOW_THRESHOLDS } from "@/lib/constants";
+import { GLOW_THRESHOLDS, SCORE_COLORS } from "@/lib/constants";
 
 export interface GlowMarkerProps {
   score: number;
@@ -14,23 +14,16 @@ interface GlowColors {
   core: string;
 }
 
+const HALO_OPACITY = 0.28;
+
 function getColors(score: number): GlowColors {
   if (score >= GLOW_THRESHOLDS.great) {
-    return {
-      halo: "rgba(111,143,108,0.28)",
-      core: "rgb(111,143,108)",
-    };
+    return { halo: `rgba(116,150,113,${HALO_OPACITY})`, core: SCORE_COLORS.great };
   }
   if (score >= GLOW_THRESHOLDS.decent) {
-    return {
-      halo: "rgba(192,145,79,0.28)",
-      core: "rgb(192,145,79)",
-    };
+    return { halo: `rgba(208,172,108,${HALO_OPACITY})`, core: SCORE_COLORS.decent };
   }
-  return {
-    halo: "rgba(185,114,91,0.28)",
-    core: "rgb(185,114,91)",
-  };
+  return { halo: `rgba(202,124,104,${HALO_OPACITY})`, core: SCORE_COLORS.low };
 }
 
 export function createGlowMarkerElement(

@@ -159,16 +159,24 @@ function createAmenityMarkerElement(
   return wrapper;
 }
 
+/** RGBA variants of SCORE_COLORS for overlay fills (cream palette). */
+const OVERLAY_CRIME_COLORS = {
+  below: "rgba(116,150,113,0.18)",
+  average: "rgba(208,172,108,0.18)",
+  above: "rgba(202,124,104,0.22)",
+  default: "rgba(119,100,71,0.1)",
+} as const;
+
 function getCrimeColor(zone: CrimeZone): string {
   switch (zone.comparison_to_city_avg) {
     case "below":
-      return "rgba(111,143,108,0.18)";
+      return OVERLAY_CRIME_COLORS.below;
     case "average":
-      return "rgba(192,145,79,0.18)";
+      return OVERLAY_CRIME_COLORS.average;
     case "above":
-      return "rgba(185,114,91,0.22)";
+      return OVERLAY_CRIME_COLORS.above;
     default:
-      return "rgba(119,100,71,0.1)";
+      return OVERLAY_CRIME_COLORS.default;
   }
 }
 
@@ -283,22 +291,23 @@ export function removeCrimeOverlay(map: mapboxgl.Map): void {
   }
 }
 
+/** Flood overlay colors aligned with SCORE_COLORS (cream palette). */
 function getFloodColors(riskLevel: string): { fill: string; outline: string } {
   switch (riskLevel) {
     case "high":
       return {
-        fill: "rgba(185,114,91,0.25)",
-        outline: "rgba(185,114,91,0.52)",
+        fill: "rgba(202,124,104,0.25)",
+        outline: "rgba(202,124,104,0.52)",
       };
     case "moderate":
       return {
-        fill: "rgba(192,145,79,0.2)",
-        outline: "rgba(192,145,79,0.46)",
+        fill: "rgba(208,172,108,0.2)",
+        outline: "rgba(208,172,108,0.46)",
       };
     default:
       return {
-        fill: "rgba(111,143,108,0.12)",
-        outline: "rgba(111,143,108,0.36)",
+        fill: "rgba(116,150,113,0.12)",
+        outline: "rgba(116,150,113,0.36)",
       };
   }
 }
