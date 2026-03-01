@@ -565,27 +565,6 @@ export default function Home() {
               <motion.div variants={LANDING_FADE_UP} className="mt-3">
                 <PromptChips onSelect={handleSubmit} />
               </motion.div>
-              <motion.div
-                variants={LANDING_FADE_UP}
-                className="mt-5 w-full max-w-xl"
-              >
-                <div className="rounded-[28px] border border-[rgba(119,100,71,0.12)] bg-[rgba(255,248,235,0.72)] px-5 py-4 text-left shadow-[0_24px_48px_rgba(87,67,41,0.08)] backdrop-blur-xl">
-                  <p className="text-xs font-medium uppercase tracking-[0.24em] text-[var(--text-muted)]">
-                    Demo Flow
-                  </p>
-                  <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                    Start with:
-                    {" "}
-                    <span className="font-medium text-[var(--text-primary)]">
-                      &ldquo;Quiet family home near good schools in Irvine under $800k&rdquo;
-                    </span>
-                  </p>
-                  <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                    Then show the top result, open the detail panel, pop the full
-                    listing, and finish with one follow-up refinement.
-                  </p>
-                </div>
-              </motion.div>
             </div>
           </motion.section>
         )}

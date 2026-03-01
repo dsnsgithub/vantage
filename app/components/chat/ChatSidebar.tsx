@@ -80,33 +80,32 @@ export function ChatSidebar({
       <div className="border-b border-[rgba(119,100,71,0.14)] px-5 py-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.35em] text-[var(--text-muted)]">
-              Vantage
-            </p>
-            <h1 className="mt-1 text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-              Home search, explained clearly
-            </h1>
+            {onReset ? (
+              <button
+                type="button"
+                onClick={onReset}
+                className="text-left"
+                aria-label="Return to home page"
+              >
+                <span className="block bg-gradient-to-b from-[#1e170e] via-[#54483a] to-[#1e170e] bg-clip-text text-3xl font-semibold leading-none tracking-[-0.06em] text-transparent transition-opacity hover:opacity-80">
+                  Vantage
+                </span>
+              </button>
+            ) : (
+              <h1 className="bg-gradient-to-b from-[#1e170e] via-[#54483a] to-[#1e170e] bg-clip-text text-3xl font-semibold leading-none tracking-[-0.06em] text-transparent">
+                Vantage
+              </h1>
+            )}
           </div>
-          {(onRetry || onReset) && (messages.length > 0 || hasResults) ? (
+          {onRetry && (messages.length > 0 || hasResults) ? (
             <div className="flex flex-wrap justify-end gap-2">
-              {onRetry ? (
-                <button
-                  type="button"
-                  onClick={onRetry}
-                  className="rounded-full border border-[rgba(119,100,71,0.12)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[rgba(119,100,71,0.08)] hover:text-[var(--text-primary)]"
-                >
-                  Retry
-                </button>
-              ) : null}
-              {onReset ? (
-                <button
-                  type="button"
-                  onClick={onReset}
-                  className="rounded-full border border-[rgba(119,100,71,0.12)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[rgba(119,100,71,0.08)] hover:text-[var(--text-primary)]"
-                >
-                  Start over
-                </button>
-              ) : null}
+              <button
+                type="button"
+                onClick={onRetry}
+                className="rounded-full border border-[rgba(119,100,71,0.12)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[rgba(119,100,71,0.08)] hover:text-[var(--text-primary)]"
+              >
+                Retry
+              </button>
             </div>
           ) : null}
         </div>
@@ -160,15 +159,6 @@ export function ChatSidebar({
                     className="rounded-full bg-[rgba(160,137,104,0.96)] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#8d7759]"
                   >
                     Retry last prompt
-                  </button>
-                ) : null}
-                {onReset ? (
-                  <button
-                    type="button"
-                    onClick={onReset}
-                    className="rounded-full border border-[rgba(119,100,71,0.14)] px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[rgba(119,100,71,0.08)]"
-                  >
-                    Start over
                   </button>
                 ) : null}
               </div>

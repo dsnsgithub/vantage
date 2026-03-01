@@ -114,8 +114,6 @@ function getStepState(
 export function AgentProgress({ currentStatus, completedStatuses }: AgentProgressProps) {
   if (!currentStatus && completedStatuses.length === 0) return null;
 
-  const activeStep = STEPS.find((step) => step.status === currentStatus) ?? null;
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 20, scale: 0.96 }}
@@ -124,14 +122,6 @@ export function AgentProgress({ currentStatus, completedStatuses }: AgentProgres
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       className="glass w-[340px] bg-[rgba(255,249,240,0.98)] px-5 py-5"
     >
-      <div className="mb-3 border-b border-[rgba(119,100,71,0.08)] pb-3">
-        <p className="text-xs font-medium uppercase tracking-[0.24em] text-[var(--text-muted)]">
-          Building your shortlist
-        </p>
-        <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
-          Working through the strongest homes first so the next view feels intentional.
-        </p>
-      </div>
       <div className="flex flex-col gap-1">
         {STEPS.map((step, i) => {
           const state = getStepState(step.status, currentStatus, completedStatuses);
@@ -221,19 +211,6 @@ export function AgentProgress({ currentStatus, completedStatuses }: AgentProgres
           );
         })}
       </div>
-      {activeStep ? (
-        <div className="mt-4 rounded-2xl border border-[rgba(119,100,71,0.08)] bg-[rgba(255,248,235,0.72)] px-4 py-3">
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-[var(--text-muted)]">
-            Now
-          </p>
-          <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">
-            {activeStep.label}
-          </p>
-          <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
-            {activeStep.description}
-          </p>
-        </div>
-      ) : null}
     </motion.div>
   );
 }
