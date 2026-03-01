@@ -998,5 +998,155 @@
     "sqft": 1025,
     "beds": 2,
     "baths": 2
+  },
+  {
+    "address": "11 Spring Valley, Irvine, CA 92604",
+    "lat": 33.6825,
+    "lng": -117.7950,
+    "sold_price": 1210000,
+    "sold_date": "2025-09-12",
+    "sqft": 2150,
+    "beds": 4,
+    "baths": 3
+  },
+  {
+    "address": "40 East Yale Loop, Irvine, CA 92604",
+    "lat": 33.6770,
+    "lng": -117.7910,
+    "sold_price": 875000,
+    "sold_date": "2025-11-05",
+    "sqft": 1420,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "15 Nightfall, Irvine, CA 92612",
+    "lat": 33.6715,
+    "lng": -117.8005,
+    "sold_price": 1790000,
+    "sold_date": "2026-01-20",
+    "sqft": 3050,
+    "beds": 5,
+    "baths": 4
+  },
+  {
+    "address": "98 Streamwood, Irvine, CA 92620",
+    "lat": 33.6950,
+    "lng": -117.7785,
+    "sold_price": 935000,
+    "sold_date": "2025-06-22",
+    "sqft": 1580,
+    "beds": 3,
+    "baths": 2
+  },
+  {
+    "address": "42 Sandburg Way, Irvine, CA 92612",
+    "lat": 33.6658,
+    "lng": -117.8115,
+    "sold_price": 1450000,
+    "sold_date": "2025-08-14",
+    "sqft": 2450,
+    "beds": 4,
+    "baths": 3
+  },
+  {
+    "address": "8 Scholarship, Irvine, CA 92612",
+    "lat": 33.6755,
+    "lng": -117.8245,
+    "sold_price": 740000,
+    "sold_date": "2025-05-10",
+    "sqft": 920,
+    "beds": 1,
+    "baths": 1
+  },
+  {
+    "address": "60 Roosevelt, Irvine, CA 92620",
+    "lat": 33.7018,
+    "lng": -117.7720,
+    "sold_price": 1120000,
+    "sold_date": "2025-10-30",
+    "sqft": 1880,
+    "beds": 3,
+    "baths": 3
+  },
+  {
+    "address": "85 Stone Creek South, Irvine, CA 92604",
+    "lat": 33.6875,
+    "lng": -117.7855,
+    "sold_price": 1325000,
+    "sold_date": "2025-12-15",
+    "sqft": 2000,
+    "beds": 4,
+    "baths": 2
+  },
+  {
+    "address": "20 Deerfield Ave, Irvine, CA 92604",
+    "lat": 33.6920,
+    "lng": -117.7995,
+    "sold_price": 1580000,
+    "sold_date": "2025-07-08",
+    "sqft": 2550,
+    "beds": 4,
+    "baths": 3
+  },
+  {
+    "address": "80 Rosa, Irvine, CA 92614",
+    "lat": 33.6840,
+    "lng": -117.8100,
+    "sold_price": 795000,
+    "sold_date": "2025-04-18",
+    "sqft": 1100,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "50 Green Tree Ln, Irvine, CA 92612",
+    "lat": 33.6685,
+    "lng": -117.8050,
+    "sold_price": 1720000,
+    "sold_date": "2025-09-28",
+    "sqft": 2850,
+    "beds": 5,
+    "baths": 3
+  },
+  {
+    "address": "22 Timber Run, Irvine, CA 92614",
+    "lat": 33.6790,
+    "lng": -117.8005,
+    "sold_price": 1040000,
+    "sold_date": "2026-02-10",
+    "sqft": 1680,
+    "beds": 3,
+    "baths": 2
+  },
+  {
+    "address": "12 Alder Creek, Irvine, CA 92604",
+    "lat": 33.6805,
+    "lng": -117.7920,
+    "sold_price": 1285000,
+    "sold_date": "2025-11-18",
+    "sqft": 2100,
+    "beds": 4,
+    "baths": 3
+  },
+  {
+    "address": "55 Poplar, Irvine, CA 92614",
+    "lat": 33.6860,
+    "lng": -117.8080,
+    "sold_price": 890000,
+    "sold_date": "2025-08-05",
+    "sqft": 1350,
+    "beds": 2,
+    "baths": 2
+  },
+  {
+    "address": "33 Royal Oak, Irvine, CA 92620",
+    "lat": 33.6980,
+    "lng": -117.7750,
+    "sold_price": 1150000,
+    "sold_date": "2025-12-02",
+    "sqft": 1900,
+    "beds": 3,
+    "baths": 3
   }
 ]

@@ -204,6 +204,33 @@ const IRVINE_MOCK_AMENITIES: MockAmenityTemplate[] = [
   { type: "cafe", name: "Stereoscope Coffee — Irvine", lat: 33.6856, lng: -117.8255 },
   { type: "fast_food", name: "In-N-Out Burger — Irvine", lat: 33.6873, lng: -117.8348 },
   { type: "fitness_centre", name: "24 Hour Fitness — Irvine", lat: 33.6870, lng: -117.8265 },
+
+  // ── Gemini-generated (Woodbridge / Northwood / University Park) ──
+  { type: "school", name: "Woodbridge High School", lat: 33.6754, lng: -117.7981 },
+  { type: "school", name: "University High School", lat: 33.6592, lng: -117.8220 },
+  { type: "school", name: "Northwood High School", lat: 33.7085, lng: -117.7661 },
+  { type: "park", name: "William R. Mason Regional Park", lat: 33.6580, lng: -117.8115 },
+  { type: "park", name: "Mike Ward Community Park", lat: 33.6845, lng: -117.7910 },
+  { type: "library", name: "Irvine Heritage Park Library", lat: 33.6970, lng: -117.7885 },
+  { type: "supermarket", name: "Wholesome Choice Market", lat: 33.6698, lng: -117.8052 },
+  { type: "supermarket", name: "Trader Joe's - Culver", lat: 33.6865, lng: -117.8035 },
+  { type: "restaurant", name: "Houston's Restaurant", lat: 33.6730, lng: -117.8305 },
+  { type: "cafe", name: "Blk Dot Coffee", lat: 33.6800, lng: -117.8280 },
+  { type: "fast_food", name: "In-N-Out Burger", lat: 33.6785, lng: -117.8335 },
+  { type: "hospital", name: "Kaiser Permanente Irvine Medical Center", lat: 33.6655, lng: -117.7650 },
+  { type: "clinic", name: "UCI Health Family Medicine", lat: 33.6835, lng: -117.8315 },
+  { type: "pharmacy", name: "CVS Pharmacy", lat: 33.6850, lng: -117.8040 },
+  { type: "fitness_centre", name: "LA Fitness", lat: 33.6890, lng: -117.8285 },
+  { type: "sports_centre", name: "Woollett Aquatics Center", lat: 33.6875, lng: -117.7940 },
+  { type: "playground", name: "Adventure Playground", lat: 33.6620, lng: -117.8005 },
+  { type: "garden", name: "San Joaquin Wildlife Sanctuary", lat: 33.6650, lng: -117.8420 },
+  { type: "train_station", name: "Irvine Station", lat: 33.6565, lng: -117.7360 },
+  { type: "bus_station", name: "Spectrum Center Bus Drop", lat: 33.6515, lng: -117.7445 },
+  { type: "marketplace", name: "Diamond Jamboree", lat: 33.6920, lng: -117.8330 },
+  { type: "marketplace", name: "Alton Square", lat: 33.6740, lng: -117.7995 },
+  { type: "bicycle_shop", name: "Pedego Electric Bikes", lat: 33.6805, lng: -117.7905 },
+  { type: "kindergarten", name: "KinderCare Learning Center", lat: 33.6915, lng: -117.7850 },
+  { type: "childcare", name: "Boys & Girls Club of Irvine", lat: 33.6860, lng: -117.7960 },
 ];
 
 function toRadians(value: number): number {

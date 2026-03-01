@@ -43,7 +43,7 @@ export const SCORE_COLORS = {
 } as const;
 
 export const PROMPT_SUGGESTIONS = [
-  "Quiet family home near good schools in Irvine under $800k",
+  "Quiet family home near good schools in Irvine under $1,300,000",
   "Walkable studio near transit, I bike everywhere",
   "Low-risk investment property with strong rental potential",
 ] as const;

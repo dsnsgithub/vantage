@@ -237,7 +237,7 @@ export type StreamingStatus =
 ```json
 {
   "messages": [
-    { "role": "user", "content": "quiet family home near good schools in Irvine under 800k" }
+    { "role": "user", "content": "quiet family home near good schools in Irvine under 1,300,000" }
   ]
 }
 ```
