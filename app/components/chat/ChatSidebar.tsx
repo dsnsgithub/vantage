@@ -57,11 +57,8 @@ export function ChatSidebar({
   return (
     <div className="flex h-full flex-col bg-[rgba(255,248,235,0.64)]">
       <div className="border-b border-[rgba(119,100,71,0.14)] px-5 py-4">
-        <p className="text-xs uppercase tracking-[0.35em] text-[var(--text-muted)]">
+        <h1 className="text-2xl font-semibold leading-none tracking-[-0.06em] text-transparent bg-clip-text bg-gradient-to-b from-[#1e170e] via-[#54483a] to-[#1e170e]">
           Vantage
-        </p>
-        <h1 className="mt-1 text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-          Home search, explained clearly
         </h1>
       </div>
 
