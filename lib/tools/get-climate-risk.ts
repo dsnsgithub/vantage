@@ -1,6 +1,8 @@
-import { FEMA_NFHL_URL } from "@/lib/constants";
 import { cacheGet, cacheKey, cacheSet, roundCoordinate } from "@/lib/cache";
 import type { ClimateRiskResult } from "@/lib/types";
+
+const FEMA_NFHL_QUERY_URL =
+  "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query";
 
 interface FemaFeature {
   attributes?: {
@@ -78,9 +80,12 @@ export async function getClimateRisk(
   const timeoutId = setTimeout(() => controller.abort(), 5000);
 
   try {
-    const response = await fetch(`${FEMA_NFHL_URL}?${searchParams.toString()}`, {
-      signal: controller.signal,
-    });
+    const response = await fetch(
+      `${FEMA_NFHL_QUERY_URL}?${searchParams.toString()}`,
+      {
+        signal: controller.signal,
+      },
+    );
 
     clearTimeout(timeoutId);
 

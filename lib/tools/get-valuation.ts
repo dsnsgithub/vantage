@@ -70,6 +70,16 @@ export async function getValuation(propertyId: string): Promise<ValuationResult>
       assessment: "Property not found in database.",
     };
   }
+  if (property.sqft === 0) {
+    console.error(`[get-valuation] Property ${propertyId} has 0 sqft`);
+    return {
+      asking_price_per_sqft: 0,
+      area_median_per_sqft: 0,
+      percentile: 50,
+      comparable_sales: [],
+      assessment: "Unable to compute valuation - property square footage is zero.",
+    };
+  }
 
   const nearbyComparableSales = allComparableSales
     .map((sale) => ({
@@ -101,9 +111,9 @@ export async function getValuation(propertyId: string): Promise<ValuationResult>
           .slice(0, 8);
 
   const askingPricePerSqft = property.price / property.sqft;
-  const compPricePerSqft = compPool.map(
-    ({ sale }) => sale.sold_price / sale.sqft,
-  );
+  const compPricePerSqft = compPool
+    .filter(({ sale }) => sale.sqft > 0)
+    .map(({ sale }) => sale.sold_price / sale.sqft);
   const areaMedianPerSqft =
     compPricePerSqft.length > 0 ? getMedian(compPricePerSqft) : askingPricePerSqft;
   const differenceRatio =

@@ -8,8 +8,20 @@ import {
   MAP_DEFAULT_ZOOM,
   MAP_STYLE,
 } from "@/lib/constants";
-import type { ScoredProperty } from "@/lib/types";
-import { renderAmenityMarkers } from "@/app/components/map/MapOverlays";
+import {
+  AMENITY_OVERLAY_DIMENSIONS,
+  DIMENSION_TO_AMENITY_TYPES,
+} from "@/app/components/map/overlay-config";
+import {
+  removeCrimeOverlay,
+  removeFloodOverlay,
+  renderAmenityMarkers,
+  renderCrimeOverlay,
+  renderFilteredAmenityMarkers,
+  renderFloodOverlay,
+} from "@/app/components/map/MapOverlays";
+import { removeWalkingPaths, renderWalkingPaths } from "@/app/components/map/WalkingPaths";
+import type { AmenityResult, ScoredProperty } from "@/lib/types";
 import { createGlowMarkerElement } from "@/app/components/map/GlowMarker";
 
 export interface MapViewProps {
@@ -17,6 +29,8 @@ export interface MapViewProps {
   selectedPropertyId?: string | null;
   onSelectProperty?: (id: string) => void;
   defaultAmenityOverlays?: string[];
+  visibleOverlays?: string[];
+  selectedProperty?: ScoredProperty | null;
 }
 
 const mapToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
@@ -30,11 +44,57 @@ export function MapView({
   selectedPropertyId,
   onSelectProperty,
   defaultAmenityOverlays = [],
+  visibleOverlays = [],
+  selectedProperty = null,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<mapboxgl.Marker[]>([]);
   const amenityMarkersRef = useRef<mapboxgl.Marker[]>([]);
+  const overlayAmenityMarkersRef = useRef<mapboxgl.Marker[]>([]);
+  const walkingPathPrefixRef = useRef<string | null>(null);
+  const walkingPathRunRef = useRef(0);
+
+  const clearOverlayMarkers = () => {
+    overlayAmenityMarkersRef.current.forEach((marker) => marker.remove());
+    overlayAmenityMarkersRef.current = [];
+  };
+
+  const clearOverlayLayers = (map: mapboxgl.Map) => {
+    removeCrimeOverlay(map);
+    removeFloodOverlay(map);
+
+    if (walkingPathPrefixRef.current) {
+      removeWalkingPaths(map, walkingPathPrefixRef.current);
+      walkingPathPrefixRef.current = null;
+    }
+  };
+
+  const getOverlayAmenities = (
+    amenities: AmenityResult[],
+    dimensionKeys: string[],
+  ): AmenityResult[] => {
+    const seen = new Set<string>();
+    const filtered: AmenityResult[] = [];
+
+    for (const dimension of dimensionKeys) {
+      const allowedTypes = DIMENSION_TO_AMENITY_TYPES[dimension] ?? [];
+      const markers = amenities.filter((amenity) =>
+        allowedTypes.includes(amenity.type),
+      );
+
+      for (const amenity of markers) {
+        const key = `${amenity.type}:${amenity.lat}:${amenity.lng}`;
+        if (seen.has(key)) {
+          continue;
+        }
+        seen.add(key);
+        filtered.push(amenity);
+      }
+    }
+
+    return filtered;
+  };
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current || !mapToken) {
@@ -54,6 +114,8 @@ export function MapView({
     return () => {
       markersRef.current.forEach((marker) => marker.remove());
       amenityMarkersRef.current.forEach((marker) => marker.remove());
+      clearOverlayMarkers();
+      clearOverlayLayers(map);
       map.remove();
       mapRef.current = null;
     };
@@ -133,6 +195,95 @@ export function MapView({
 
     amenityMarkersRef.current = renderAmenityMarkers(map, amenities);
   }, [defaultAmenityOverlays, properties]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+
+    if (!map) {
+      return;
+    }
+
+    let cancelled = false;
+    const overlayDimensions = AMENITY_OVERLAY_DIMENSIONS.filter((dimension) =>
+      visibleOverlays.includes(dimension),
+    );
+
+    const applyOverlays = async () => {
+      clearOverlayMarkers();
+      clearOverlayLayers(map);
+
+      if (!selectedProperty) {
+        return;
+      }
+
+      if (visibleOverlays.includes("safety")) {
+        renderCrimeOverlay(map);
+      }
+
+      if (visibleOverlays.includes("climate_risk")) {
+        renderFloodOverlay(
+          map,
+          selectedProperty.property.lat,
+          selectedProperty.property.lng,
+          selectedProperty.climate.risk_level,
+        );
+      }
+
+      for (const dimension of overlayDimensions) {
+        const markers = renderFilteredAmenityMarkers(
+          map,
+          selectedProperty.nearby_amenities,
+          dimension,
+        );
+        overlayAmenityMarkersRef.current.push(...markers);
+      }
+
+      const overlayAmenities = getOverlayAmenities(
+        selectedProperty.nearby_amenities,
+        overlayDimensions,
+      );
+
+      if (overlayAmenities.length > 0) {
+        const pathPrefix = `walking-path-${walkingPathRunRef.current + 1}`;
+        walkingPathRunRef.current += 1;
+        walkingPathPrefixRef.current = pathPrefix;
+
+        await renderWalkingPaths(
+          map,
+          selectedProperty.property.lat,
+          selectedProperty.property.lng,
+          overlayAmenities,
+          pathPrefix,
+        );
+
+        if (cancelled) {
+          removeWalkingPaths(map, pathPrefix);
+        }
+      }
+    };
+
+    if (!map.isStyleLoaded()) {
+      const handleLoad = () => {
+        void applyOverlays();
+      };
+      map.once("load", handleLoad);
+
+      return () => {
+        cancelled = true;
+        map.off("load", handleLoad);
+        clearOverlayMarkers();
+        clearOverlayLayers(map);
+      };
+    }
+
+    void applyOverlays();
+
+    return () => {
+      cancelled = true;
+      clearOverlayMarkers();
+      clearOverlayLayers(map);
+    };
+  }, [selectedProperty, visibleOverlays]);
 
   if (!mapToken) {
     return (
