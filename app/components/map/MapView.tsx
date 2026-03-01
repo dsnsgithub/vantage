@@ -26,7 +26,33 @@ import {
 } from "@/app/components/map/MapOverlays";
 import { removeWalkingPaths, renderWalkingPaths } from "@/app/components/map/WalkingPaths";
 import type { AmenityResult, ScoredProperty } from "@/lib/types";
-import { createGlowMarkerElement } from "@/app/components/map/GlowMarker";
+import { GLOW_THRESHOLDS, SCORE_COLORS } from "@/lib/constants";
+
+const PROPERTIES_SOURCE_ID = "properties";
+const PROPERTIES_CIRCLES_LAYER_ID = "properties-circles";
+const PROPERTIES_LABELS_LAYER_ID = "properties-labels";
+
+function buildPropertiesGeoJSON(
+  properties: ScoredProperty[],
+  selectedPropertyId: string | null,
+): GeoJSON.FeatureCollection<GeoJSON.Point, { id: string; rank: number; score: number; selected: number }> {
+  return {
+    type: "FeatureCollection",
+    features: properties.map((entry, index) => ({
+      type: "Feature" as const,
+      geometry: {
+        type: "Point" as const,
+        coordinates: [entry.property.lng, entry.property.lat],
+      },
+      properties: {
+        id: entry.property.id,
+        rank: index + 1,
+        score: entry.overall_score,
+        selected: selectedPropertyId === entry.property.id ? 1 : 0,
+      },
+    })),
+  };
+}
 
 export interface MapViewProps {
   properties?: ScoredProperty[];
@@ -55,8 +81,19 @@ export function MapView({
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
-  const markersRef = useRef<mapboxgl.Marker[]>([]);
+  const onSelectPropertyRef = useRef(onSelectProperty);
+  const propertiesRef = useRef<ScoredProperty[]>([]);
+  const selectedPropertyIdRef = useRef<string | null>(null);
   const amenityMarkersRef = useRef<mapboxgl.Marker[]>([]);
+
+  useEffect(() => {
+    onSelectPropertyRef.current = onSelectProperty;
+  }, [onSelectProperty]);
+
+  useEffect(() => {
+    propertiesRef.current = properties;
+    selectedPropertyIdRef.current = selectedPropertyId ?? null;
+  }, [properties, selectedPropertyId]);
   const amenityRoutesCleanupRef = useRef<(() => void) | null>(null);
   const overlayAmenityMarkersRef = useRef<mapboxgl.Marker[]>([]);
   const walkingPathPrefixRef = useRef<string | null>(null);
@@ -130,6 +167,83 @@ export function MapView({
       }
 
       map.setTerrain({ source: "mapbox-dem", exaggeration: 1.2 });
+
+      if (!map.getSource(PROPERTIES_SOURCE_ID)) {
+        map.addSource(PROPERTIES_SOURCE_ID, {
+          type: "geojson",
+          data: { type: "FeatureCollection", features: [] },
+        });
+        map.addLayer({
+          id: PROPERTIES_CIRCLES_LAYER_ID,
+          type: "circle",
+          source: PROPERTIES_SOURCE_ID,
+          paint: {
+            "circle-radius": [
+              "case",
+              ["==", ["get", "selected"], 1],
+              18,
+              15,
+            ],
+            "circle-color": [
+              "case",
+              [">=", ["get", "score"], GLOW_THRESHOLDS.great],
+              SCORE_COLORS.great,
+              [">=", ["get", "score"], GLOW_THRESHOLDS.decent],
+              SCORE_COLORS.decent,
+              SCORE_COLORS.low,
+            ],
+            "circle-stroke-width": [
+              "case",
+              ["==", ["get", "selected"], 1],
+              2.5,
+              2,
+            ],
+            "circle-stroke-color": "rgba(255,248,235,0.8)",
+          },
+        });
+        map.addLayer({
+          id: PROPERTIES_LABELS_LAYER_ID,
+          type: "symbol",
+          source: PROPERTIES_SOURCE_ID,
+          layout: {
+            "text-field": ["to-string", ["get", "rank"]],
+            "text-size": [
+              "case",
+              ["==", ["get", "selected"], 1],
+              14,
+              13,
+            ],
+            "text-font": ["Open Sans Bold", "Arial Unicode MS Bold"],
+            "text-allow-overlap": true,
+            "text-ignore-placement": true,
+          },
+          paint: {
+            "text-color": "#ffffff",
+          },
+        });
+        map.on("click", PROPERTIES_CIRCLES_LAYER_ID, (e) => {
+          const feature = e.features?.[0];
+          const id = feature?.properties?.id;
+          if (id && typeof id === "string") {
+            onSelectPropertyRef.current?.(id);
+          }
+        });
+        map.getCanvas().style.cursor = "";
+        map.on("mouseenter", PROPERTIES_CIRCLES_LAYER_ID, () => {
+          map.getCanvas().style.cursor = "pointer";
+        });
+        map.on("mouseleave", PROPERTIES_CIRCLES_LAYER_ID, () => {
+          map.getCanvas().style.cursor = "";
+        });
+      }
+
+      const source = map.getSource(PROPERTIES_SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
+      if (source) {
+        source.setData(
+          buildPropertiesGeoJSON(propertiesRef.current, selectedPropertyIdRef.current),
+        );
+      }
+
       onMapReady?.(map);
     };
 
@@ -141,7 +255,9 @@ export function MapView({
     mapRef.current = map;
 
     return () => {
-      markersRef.current.forEach((marker) => marker.remove());
+      if (map.getLayer(PROPERTIES_LABELS_LAYER_ID)) map.removeLayer(PROPERTIES_LABELS_LAYER_ID);
+      if (map.getLayer(PROPERTIES_CIRCLES_LAYER_ID)) map.removeLayer(PROPERTIES_CIRCLES_LAYER_ID);
+      if (map.getSource(PROPERTIES_SOURCE_ID)) map.removeSource(PROPERTIES_SOURCE_ID);
       amenityMarkersRef.current.forEach((marker) => marker.remove());
       if (amenityRoutesCleanupRef.current) {
         amenityRoutesCleanupRef.current();
@@ -156,35 +272,18 @@ export function MapView({
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) {
+    const source = map?.getSource(PROPERTIES_SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
+    if (!source) {
       return;
     }
-
-    markersRef.current.forEach((marker) => marker.remove());
-    markersRef.current = [];
 
     if (properties.length === 0) {
+      source.setData({ type: "FeatureCollection", features: [] });
       return;
     }
 
-    markersRef.current = properties.map((entry, index) => {
-      const propertyId = entry.property.id;
-      const element = createGlowMarkerElement(
-        entry.overall_score,
-        index + 1,
-        index === 0,
-        selectedPropertyId === propertyId,
-      );
-
-      element.addEventListener("click", () => {
-        onSelectProperty?.(propertyId);
-      });
-
-      return new mapboxgl.Marker({ element, anchor: "bottom" })
-        .setLngLat([entry.property.lng, entry.property.lat])
-        .addTo(map);
-    });
-  }, [onSelectProperty, properties, selectedPropertyId]);
+    source.setData(buildPropertiesGeoJSON(properties, selectedPropertyId ?? null));
+  }, [properties, selectedPropertyId]);
 
   useEffect(() => {
     const map = mapRef.current;
