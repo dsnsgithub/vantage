@@ -201,9 +201,13 @@ export function MapView({
 
     const emphSet = new Set(defaultAmenityOverlays);
 
-    let allAmenities = properties
-      .slice(0, 3)
-      .flatMap((property) => property.nearby_amenities);
+    const activeProperty =
+      properties.find((p) => p.property.id === selectedPropertyId) ??
+      properties[0];
+
+    let allAmenities = activeProperty
+      ? activeProperty.nearby_amenities
+      : properties.slice(0, 3).flatMap((p) => p.nearby_amenities);
 
     if (allAmenities.length === 0) {
       const IRVINE_AMENITIES: Array<{ type: string; name: string; lat: number; lng: number }> = [
@@ -259,7 +263,7 @@ export function MapView({
 
       const toRadians = (deg: number) => (deg * Math.PI) / 180;
       allAmenities = IRVINE_AMENITIES.map((a) => {
-        const closest = properties[0].property;
+        const closest = (activeProperty ?? properties[0]).property;
         const dLat = toRadians(a.lat - closest.lat);
         const dLng = toRadians(a.lng - closest.lng);
         const h =
@@ -302,16 +306,16 @@ export function MapView({
       ...renderAmenityMarkers(map, emphasized, true),
     ];
 
-    const topProperty = properties[0];
-    if (topProperty && toRender.length > 0) {
+    const routeOrigin = activeProperty ?? properties[0];
+    if (routeOrigin && toRender.length > 0) {
       amenityRoutesCleanupRef.current = renderAmenityRoutes(
         map,
-        topProperty.property.lat,
-        topProperty.property.lng,
+        routeOrigin.property.lat,
+        routeOrigin.property.lng,
         toRender,
       );
     }
-  }, [defaultAmenityOverlays, properties]);
+  }, [defaultAmenityOverlays, properties, selectedPropertyId]);
 
   useEffect(() => {
     const map = mapRef.current;
