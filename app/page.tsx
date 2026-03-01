@@ -65,7 +65,7 @@ export default function Home() {
   const droneCancelRef = useRef<(() => void) | null>(null);
   const statusQueueRef = useRef<StreamingStatus[]>([]);
   const statusDisplayedRef = useRef<StreamingStatus | null>(null);
-  const statusTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const statusTimeoutRef = useRef<number | ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
