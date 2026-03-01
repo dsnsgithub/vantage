@@ -378,20 +378,52 @@ export function removeFloodOverlay(map: mapboxgl.Map): void {
 }
 
 const ROUTE_PREFIX = "amenity-route";
+const DIRECTIONS_BASE = "https://api.mapbox.com/directions/v5/mapbox/driving";
 
-function buildArc(
+interface DirectionsRoute {
+  geometry?: { type: "LineString"; coordinates: [number, number][] };
+}
+
+async function fetchDrivingRoute(
   fromLng: number,
   fromLat: number,
   toLng: number,
   toLat: number,
-  steps: number = 40,
+): Promise<[number, number][] | null> {
+  const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+  if (!token) return null;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 4000);
+
+  try {
+    const url = `${DIRECTIONS_BASE}/${fromLng},${fromLat};${toLng},${toLat}?geometries=geojson&overview=full&access_token=${token}`;
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timeoutId);
+    if (!res.ok) return null;
+    const data = (await res.json()) as { routes?: DirectionsRoute[] };
+    return data.routes?.[0]?.geometry?.coordinates ?? null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+function straightLine(
+  fromLng: number,
+  fromLat: number,
+  toLng: number,
+  toLat: number,
 ): [number, number][] {
+  const steps = 30;
   const coords: [number, number][] = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
-    const lng = fromLng + (toLng - fromLng) * t;
-    const lat = fromLat + (toLat - fromLat) * t;
-    coords.push([lng, lat]);
+    coords.push([
+      fromLng + (toLng - fromLng) * t,
+      fromLat + (toLat - fromLat) * t,
+    ]);
   }
   return coords;
 }
@@ -406,30 +438,34 @@ export function renderAmenityRoutes(
     return () => {};
   }
 
+  let cancelled = false;
+  const sourceIds: string[] = [];
+  const layerIds: string[] = [];
+  let frameId: number | null = null;
+
   const closest = [...amenities]
     .sort((a, b) => a.distance_meters - b.distance_meters)
     .slice(0, 8);
 
-  const sourceIds: string[] = [];
-  const layerIds: string[] = [];
+  const addRoute = (
+    index: number,
+    coords: [number, number][],
+    color: string,
+  ) => {
+    if (cancelled || !canAccessStyle(map)) return;
 
-  for (const [index, amenity] of closest.entries()) {
-    const color = AMENITY_COLORS[amenity.type] ?? "#5a4a38";
-    const arc = buildArc(propertyLng, propertyLat, amenity.lng, amenity.lat);
     const sourceId = `${ROUTE_PREFIX}-src-${index}`;
     const baseLayerId = `${ROUTE_PREFIX}-base-${index}`;
     const pulseLayerId = `${ROUTE_PREFIX}-pulse-${index}`;
 
-    if (map.getSource(sourceId)) {
-      continue;
-    }
+    if (map.getSource(sourceId)) return;
 
     map.addSource(sourceId, {
       type: "geojson",
       data: {
         type: "Feature",
         properties: {},
-        geometry: { type: "LineString", coordinates: arc },
+        geometry: { type: "LineString", coordinates: coords },
       },
     });
 
@@ -439,8 +475,8 @@ export function renderAmenityRoutes(
       source: sourceId,
       paint: {
         "line-color": color,
-        "line-width": 2,
-        "line-opacity": 0.18,
+        "line-width": 2.5,
+        "line-opacity": 0.15,
         "line-blur": 1,
       },
     });
@@ -452,56 +488,63 @@ export function renderAmenityRoutes(
       paint: {
         "line-color": color,
         "line-width": 2.5,
-        "line-opacity": 0.55,
+        "line-opacity": 0.5,
         "line-dasharray": [2, 4],
       },
     });
 
     sourceIds.push(sourceId);
     layerIds.push(baseLayerId, pulseLayerId);
-  }
-
-  let offset = 0;
-  let frameId: number | null = null;
-  const pulseIds = layerIds.filter((id) => id.includes("-pulse-"));
-
-  const animate = () => {
-    offset = (offset + 0.15) % 6;
-    for (const id of pulseIds) {
-      if (map.getLayer(id)) {
-        map.setPaintProperty(id, "line-dasharray", [2, 4]);
-        map.setPaintProperty(id, "line-translate", [
-          Math.sin(offset) * 0.3,
-          Math.cos(offset) * 0.3,
-        ]);
-        map.setPaintProperty(
-          id,
-          "line-opacity",
-          0.35 + 0.2 * Math.sin(offset * 1.2),
-        );
-      }
-    }
-    frameId = requestAnimationFrame(animate);
   };
 
-  frameId = requestAnimationFrame(animate);
+  void Promise.all(
+    closest.map(async (amenity, index) => {
+      const color = AMENITY_COLORS[amenity.type] ?? "#5a4a38";
+      const coords = await fetchDrivingRoute(
+        propertyLng,
+        propertyLat,
+        amenity.lng,
+        amenity.lat,
+      );
+      addRoute(
+        index,
+        coords ?? straightLine(propertyLng, propertyLat, amenity.lng, amenity.lat),
+        color,
+      );
+    }),
+  ).then(() => {
+    if (cancelled) return;
+
+    const pulseIds = layerIds.filter((id) => id.includes("-pulse-"));
+    let offset = 0;
+
+    const animate = () => {
+      offset = (offset + 0.12) % (Math.PI * 2);
+      for (const id of pulseIds) {
+        if (map.getLayer(id)) {
+          map.setPaintProperty(
+            id,
+            "line-opacity",
+            0.3 + 0.25 * Math.sin(offset),
+          );
+        }
+      }
+      frameId = requestAnimationFrame(animate);
+    };
+    frameId = requestAnimationFrame(animate);
+  });
 
   return () => {
+    cancelled = true;
     if (frameId !== null) {
       cancelAnimationFrame(frameId);
     }
-    if (!canAccessStyle(map)) {
-      return;
-    }
+    if (!canAccessStyle(map)) return;
     for (const id of layerIds) {
-      if (map.getLayer(id)) {
-        map.removeLayer(id);
-      }
+      if (map.getLayer(id)) map.removeLayer(id);
     }
     for (const id of sourceIds) {
-      if (map.getSource(id)) {
-        map.removeSource(id);
-      }
+      if (map.getSource(id)) map.removeSource(id);
     }
   };
 }
