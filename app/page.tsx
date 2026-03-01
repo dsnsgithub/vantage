@@ -102,8 +102,8 @@ export default function Home() {
     if (prop && mapRef.current) {
       mapRef.current.flyTo({
         center: [prop.property.lng, prop.property.lat],
-        zoom: 16.5,
-        pitch: 65,
+        zoom: 15.4,
+        pitch: 60,
         bearing: -30,
         duration: 1800,
         essential: true,

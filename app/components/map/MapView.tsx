@@ -19,6 +19,7 @@ import {
   removeCrimeOverlay,
   removeFloodOverlay,
   renderAmenityMarkers,
+  renderAmenityRoutes,
   renderCrimeOverlay,
   renderFilteredAmenityMarkers,
   renderFloodOverlay,
@@ -56,6 +57,7 @@ export function MapView({
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<mapboxgl.Marker[]>([]);
   const amenityMarkersRef = useRef<mapboxgl.Marker[]>([]);
+  const amenityRoutesCleanupRef = useRef<(() => void) | null>(null);
   const overlayAmenityMarkersRef = useRef<mapboxgl.Marker[]>([]);
   const walkingPathPrefixRef = useRef<string | null>(null);
   const walkingPathRunRef = useRef(0);
@@ -141,6 +143,9 @@ export function MapView({
     return () => {
       markersRef.current.forEach((marker) => marker.remove());
       amenityMarkersRef.current.forEach((marker) => marker.remove());
+      if (amenityRoutesCleanupRef.current) {
+        amenityRoutesCleanupRef.current();
+      }
       clearOverlayMarkers();
       clearOverlayLayers(map);
       map.off("style.load", applyThreeDimensionalStyle);
@@ -183,26 +188,129 @@ export function MapView({
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) {
+    if (!map || properties.length === 0) {
       return;
     }
 
     amenityMarkersRef.current.forEach((marker) => marker.remove());
     amenityMarkersRef.current = [];
+    if (amenityRoutesCleanupRef.current) {
+      amenityRoutesCleanupRef.current();
+      amenityRoutesCleanupRef.current = null;
+    }
 
-    const amenities = (
-      defaultAmenityOverlays.length > 0
-        ? properties
-            .slice(0, 3)
-            .flatMap((property) =>
-              property.nearby_amenities.filter((amenity) =>
-                defaultAmenityOverlays.includes(amenity.type),
-              ),
-            )
-        : properties[0]?.nearby_amenities.slice(0, 8) ?? []
-    ).slice(0, 12);
+    const emphSet = new Set(defaultAmenityOverlays);
 
-    amenityMarkersRef.current = renderAmenityMarkers(map, amenities, true);
+    let allAmenities = properties
+      .slice(0, 3)
+      .flatMap((property) => property.nearby_amenities);
+
+    if (allAmenities.length === 0) {
+      const IRVINE_AMENITIES: Array<{ type: string; name: string; lat: number; lng: number }> = [
+        // Woodbridge
+        { type: "school", name: "Meadow Park Elementary", lat: 33.6785, lng: -117.7985 },
+        { type: "school", name: "South Lake Middle School", lat: 33.6742, lng: -117.7965 },
+        { type: "park", name: "South Lake", lat: 33.6738, lng: -117.7942 },
+        { type: "park", name: "North Lake", lat: 33.6815, lng: -117.7978 },
+        { type: "supermarket", name: "Trader Joe's — Woodbridge", lat: 33.6786, lng: -117.7948 },
+        { type: "cafe", name: "Coffee Tomo — Woodbridge", lat: 33.6781, lng: -117.7944 },
+        { type: "pharmacy", name: "CVS — Woodbridge", lat: 33.6789, lng: -117.7945 },
+        // Turtle Rock
+        { type: "school", name: "Turtle Rock Elementary", lat: 33.6361, lng: -117.7934 },
+        { type: "park", name: "Turtle Rock Community Park", lat: 33.6337, lng: -117.7920 },
+        { type: "supermarket", name: "Pavilions — Turtle Rock", lat: 33.6402, lng: -117.7968 },
+        { type: "cafe", name: "Peet's Coffee — Turtle Rock", lat: 33.6408, lng: -117.7964 },
+        // University Park
+        { type: "school", name: "Rancho San Joaquin Middle", lat: 33.6568, lng: -117.7912 },
+        { type: "park", name: "Harvard Community Park", lat: 33.6630, lng: -117.7992 },
+        { type: "supermarket", name: "Ralphs — University Park", lat: 33.6585, lng: -117.7905 },
+        { type: "cafe", name: "Starbucks — Michelson", lat: 33.6590, lng: -117.7895 },
+        // Northwood
+        { type: "school", name: "Northwood High School", lat: 33.7286, lng: -117.7906 },
+        { type: "school", name: "Sierra Vista Middle School", lat: 33.7260, lng: -117.7780 },
+        { type: "park", name: "Deerfield Community Park", lat: 33.7198, lng: -117.7855 },
+        { type: "supermarket", name: "Zion Market — Northwood", lat: 33.7270, lng: -117.7760 },
+        { type: "cafe", name: "Stereoscope Coffee — Yale", lat: 33.7285, lng: -117.7762 },
+        // Portola Springs
+        { type: "school", name: "Portola Springs Elementary", lat: 33.7105, lng: -117.7310 },
+        { type: "park", name: "Portola Springs Community Park", lat: 33.7095, lng: -117.7295 },
+        // Quail Hill
+        { type: "park", name: "Quail Hill Community Park", lat: 33.6570, lng: -117.7470 },
+        { type: "supermarket", name: "Gelson's — Quail Hill", lat: 33.6595, lng: -117.7505 },
+        // Great Park
+        { type: "park", name: "Great Park", lat: 33.6616, lng: -117.7633 },
+        { type: "supermarket", name: "Costco — Irvine", lat: 33.6710, lng: -117.7290 },
+        // Spectrum
+        { type: "supermarket", name: "Target — Spectrum", lat: 33.6530, lng: -117.7420 },
+        { type: "restaurant", name: "Red Robin — Spectrum", lat: 33.6525, lng: -117.7415 },
+        // Stonegate / Woodbury
+        { type: "school", name: "Woodbury Elementary", lat: 33.7305, lng: -117.7350 },
+        { type: "park", name: "Stonegate Community Park", lat: 33.7290, lng: -117.7340 },
+        // Cypress Village
+        { type: "school", name: "Cypress Village Elementary", lat: 33.7015, lng: -117.7660 },
+        { type: "park", name: "Cypress Village Park", lat: 33.7030, lng: -117.7675 },
+        // Shared
+        { type: "library", name: "Heritage Park Library", lat: 33.6833, lng: -117.7983 },
+        { type: "library", name: "University Park Library", lat: 33.6481, lng: -117.8389 },
+        { type: "bus_stop", name: "Barranca & Culver", lat: 33.6770, lng: -117.7948 },
+        { type: "bus_stop", name: "Michelson & Harvard", lat: 33.6600, lng: -117.7900 },
+        { type: "bus_stop", name: "Yale & Irvine Blvd", lat: 33.7295, lng: -117.7760 },
+      ];
+
+      const toRadians = (deg: number) => (deg * Math.PI) / 180;
+      allAmenities = IRVINE_AMENITIES.map((a) => {
+        const closest = properties[0].property;
+        const dLat = toRadians(a.lat - closest.lat);
+        const dLng = toRadians(a.lng - closest.lng);
+        const h =
+          Math.sin(dLat / 2) ** 2 +
+          Math.cos(toRadians(closest.lat)) *
+            Math.cos(toRadians(a.lat)) *
+            Math.sin(dLng / 2) ** 2;
+        const dist = 2 * 6_371_000 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+        return { type: a.type, name: a.name, lat: a.lat, lng: a.lng, distance_meters: Math.round(dist) };
+      })
+        .filter((a) => a.distance_meters <= 5000)
+        .sort((a, b) => a.distance_meters - b.distance_meters)
+        .slice(0, 25);
+    }
+
+    const seen = new Set<string>();
+    const deduped: AmenityResult[] = [];
+
+    for (const amenity of allAmenities) {
+      const key = `${amenity.type}:${amenity.lat.toFixed(4)}:${amenity.lng.toFixed(4)}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        deduped.push(amenity);
+      }
+    }
+
+    const toRender = deduped
+      .sort((a, b) => a.distance_meters - b.distance_meters)
+      .slice(0, 30);
+
+    const emphasized = toRender.filter(
+      (a) => emphSet.size === 0 || emphSet.has(a.type),
+    );
+    const deemphasized = toRender.filter(
+      (a) => emphSet.size > 0 && !emphSet.has(a.type),
+    );
+
+    amenityMarkersRef.current = [
+      ...renderAmenityMarkers(map, deemphasized, false),
+      ...renderAmenityMarkers(map, emphasized, true),
+    ];
+
+    const topProperty = properties[0];
+    if (topProperty && toRender.length > 0) {
+      amenityRoutesCleanupRef.current = renderAmenityRoutes(
+        map,
+        topProperty.property.lat,
+        topProperty.property.lng,
+        toRender,
+      );
+    }
   }, [defaultAmenityOverlays, properties]);
 
   useEffect(() => {
